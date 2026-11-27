@@ -1,0 +1,46 @@
+---
+// Runde 6b Phase 2: Abspann einer Projektseite (Schlüsselmoment am Ende) – ein ruhiges, großes Bild, das noch nicht auf
+// dem Scrollweg stand, darunter die Kenndaten (nur vorhandene Angaben) und im Slot ein Text (z. B. „Was ich gelernt habe“
+// unter „mehr lesen“). Danach folgt der Teaser auf das nächste Projekt (Weiter.astro).
+import { Image, getImage } from 'astro:assets';
+import { story } from '../../data/projektstory';
+import { breiten } from '../../scripts/bildbreiten';
+// Runde 6d: Bild optional (W&W: Ansicht Nord entfällt)
+interface Props { id: string; bild?: ImageMetadata; alt?: string; titel?: string; extra?: [string, string][] }
+const { id, bild, alt, titel, extra = [] } = Astro.props;
+const hier = story(id);
+const kd = hier.kenndaten;
+const zeilen = ([['Projekt', hier.titel], ['Ort', kd.ort], ['Jahr', kd.jahr], ['Modul', kd.modul], ['Maßstab', kd.massstab], ['Rolle', kd.rolle], ...extra] as [string, string | null][]).filter(([, w]) => w);
+const gross = bild ? (await getImage({ src: bild })).src : '';
+---
+
+<section class="blatt abspann-voll" aria-labelledby="abspann-t">
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  {bild && <figure class="ab-bild" style={`--ar:${(bild.width / bild.height).toFixed(4)}`} data-messbild data-lightbox>
+    <Image src={bild} alt={alt} widths={breiten(bild)} sizes="(min-width: 900px) 92vw, 100vw" loading="lazy" data-gross={gross} />
+    <figcaption class="mono">{titel}</figcaption>
+  </figure>}
+  <div class="ab-zeile">
+    <div class="ab-kd">
+      <h2 class="mono" id="abspann-t">{hier.titel} · Kenndaten</h2>
+      <dl class="schriftfeld mono">
+        {zeilen.map(([dt, dd]) => <div><dt>{dt}</dt><dd>{dd}</dd></div>)}
+      </dl>
+    </div>
+    <div class="ab-text"><slot /></div>
+  </div>
+</section>
+
+<style is:global>
+  .abspann-voll { padding: calc(var(--rand) + var(--grid)) calc(var(--rand) + var(--grid)) calc(var(--rand) + 1.5 * var(--grid)); }
+  /* Bild so groß wie möglich: volle Breite, höchstens Bildschirmhöhe minus Rand und eine Zeile */
+  .ab-bild { position: relative; margin: 0 auto; width: min(100%, (100svh - 2 * var(--rand) - 4 * var(--grid)) * var(--ar)); background: var(--grund); }
+  .ab-bild img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+  .ab-bild figcaption { padding-top: 6px; color: var(--grau); font-size: 0.75rem; }
+  .ab-zeile { display: grid; gap: var(--grid) calc(2 * var(--grid)); margin-top: calc(1.5 * var(--grid)); align-items: start; }
+  .abspann-voll > .ab-zeile:first-child, .abspann-voll > .rahmen + .ab-zeile { margin-top: 0; }
+  .ab-kd h2 { margin: 0 0 8px; font-size: 0.75rem; font-weight: 600; color: var(--akzent-text); }
+  .ab-kd .schriftfeld { background: var(--grund); }
+  .ab-text .kt { margin: 0; }
+  @media (min-width: 900px) { .ab-zeile { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+</style>

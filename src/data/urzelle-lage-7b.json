@@ -1,0 +1,39 @@
+{
+ "stand": "2026-11-27",
+ "hinweis": "Lage in Pixeln der neuen Bilder (src/assets/urzelle/r7b, Breite siehe render.json). q = Kreuzkorrelation (1 = perfekt).",
+ "p500in1000": {
+  "rechteck": {
+   "x": 1579.7,
+   "y": 1127.53,
+   "b": 593.69,
+   "h": 574.69
+  },
+  "ptVerhaeltnis": 0.998,
+  "q": 0.988,
+  "grob": {
+   "q": 0.988
+  }
+ },
+ "alt500": {
+  "hinweis": "neu = x0 + f · alt (Pixel 09-platz-s4 → Pixel lageplan-500)",
+  "f": 0.891,
+  "x0": 23.75,
+  "y0": 134.74,
+  "q": 0.975,
+  "grob": {
+   "f": 0.9,
+   "q": 0.936
+  }
+ },
+ "altHero": {
+  "hinweis": "neu = x0 + f · alt (Pixel/Einheiten 04-rein → Pixel hero)",
+  "f": 1.508,
+  "x0": 151.43,
+  "y0": -77.6,
+  "q": 0.98,
+  "grob": {
+   "f": 1.48,
+   "q": 0.492
+  }
+ }
+}

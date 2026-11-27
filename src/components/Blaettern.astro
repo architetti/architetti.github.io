@@ -1,0 +1,190 @@
+---
+// Durchblättern: Diagramme liegen deckungsgleich an einer Stelle und wechseln beim Scrollen mit Scan-Effekt.
+// Das Bild ist immer vollständig sichtbar (Bühne im Seitenverhältnis des Bildes). Bewegte Pfeile liegen als SVG darüber.
+// Optional steht ein Auftaktbild als Schritt 0 im selben Rahmen (Konzept: Ansicht Süd 03 vor den Diagrammen 09–12).
+// Ohne JS / bei reduzierter Bewegung: alle Diagramme untereinander.
+import { Image, getImage } from 'astro:assets';
+import PfeilSvg from './PfeilSvg.astro';
+import Schimmer from './Schimmer.astro';
+import ZeichenSvg from './ZeichenSvg.astro';
+// Runde 6i: Schnitte 09–12 neu aus den Original-PDFs (data/ww-schnitte.ts) – ersetzen die nachbearbeiteten Bilder und die
+// frei nachgebauten Pfeile (PfeileHinten) aus Runde 6d
+import { schnitte, ansichtSued } from '../data/ww-schnitte';
+import { basis, titel, konzeptSued } from '../data/wohnenWachsen';
+import { breiten } from '../scripts/bildbreiten';
+// Dynamik-Redesign Schritt 1 (statt Scan): Schichtwechsel mit Tiefe – das neue Blatt kommt aus leichter Tiefe nach vorn
+// (opacity, translateY, scale) und wirft dabei einen dezenten Schatten, der beim Landen verschwindet; das alte Blatt
+// weicht leicht zurück. Danach zeichnen sich die Piktogramme einmal ein (gestaffelt, an den Scroll gekoppelt) und stehen.
+// Schritt 1b: Ansicht Süd ist jetzt deckungsgleich mit den Schnitten (scripts/ww-konzept-sued.mjs) → alle Wechsel
+// überblenden an Ort und Stelle mit nur feiner Tiefe. Zeitachse über szene() (scripts/szene.ts), nur transform/opacity.
+
+interface Props {
+  name: string; // Text im Label-Balken
+  nummern: string[]; // Bildnummern, z. B. ['20', '21', '22']
+  kopf?: boolean; // liegt ein Plankopf über dem Abschnitt?
+  id?: string;
+  auftakt?: { nr: string; alt: string; schluss?: boolean; deckend?: boolean }; // deckend: Auftaktbild = konzeptSued (3200 × 1600, deckungsgleich mit den Diagrammen, W3); // schluss: dasselbe Bild steht am Ende noch einmal (Sequenz endet wie sie beginnt). Bild, das als Schritt 0 im selben Rahmen steht (vollständig eingepasst), z. B. Ansicht Süd 03
+}
+const { name, nummern, kopf = false, id, auftakt } = Astro.props;
+const reihe = [...(auftakt ? [auftakt.nr] : []), ...nummern, ...(auftakt?.schluss ? [auftakt.nr] : [])];
+const ebenen = await Promise.all(reihe.map(async (nr, i) => {
+  const vorneweg = !!auftakt && nr === auftakt.nr && (i === 0 || i === reihe.length - 1);
+  const sn = vorneweg ? undefined : schnitte[nr];
+  const bild = vorneweg && auftakt!.deckend ? konzeptSued : (sn?.bild ?? basis(nr));
+  const label = titel[nr] ?? `[Beschriftung Bild ${nr}]`;
+  const vorweg = !!auftakt && (i === 0 || i === reihe.length - 1 && !!auftakt.schluss);
+  const schluss = !!auftakt?.schluss && i === reihe.length - 1;
+  // Lightbox/Lupe zeigt das Original mit Pfeilen (auf der Bühne liegen die Pfeile als eigene Ebene unter dem Bild)
+  // Lightbox/Lupe: das Original (Schnitt mit Pfeilen; Auftakt: die ganze Ansicht Süd aus der PDF)
+  const gross = vorneweg ? (auftakt!.deckend ? ansichtSued : bild) : (sn?.original ?? basis(nr));
+  return { nr, bild, label, vorweg, schluss, pfeile: sn?.pfeile, schimmer: sn?.schimmer, zeichnen: sn?.zeichnen, alt: vorweg ? auftakt!.alt : `${label} – Diagramm zu WOHNEN & WACHSEN`, gross: (await getImage({ src: gross })).src };
+}));
+// Der Rahmen richtet sich nach den Diagrammen, nicht nach dem Auftaktbild
+const rahmen = ebenen[auftakt ? 1 : 0].bild;
+const ar = rahmen.width / rahmen.height;
+
+---
+
+<section class="blatt blatt--voll blaettern" id={id} data-blaettern data-lade="3">
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  <slot />
+  <div class:list={['buehne', 'buehne--gross', 'stapel', !kopf && 'ohne-kopf']} style={`--ar:${ar.toFixed(4)}`} data-messbild data-lightbox>
+    {ebenen.map((p, i) => (
+      <figure class:list={['ebene', i === 0 && 'ist-aktiv', p.vorweg && 'ebene--auftakt', p.schluss && 'ebene--schluss']} data-label={p.label}>
+        <i class="eb-schatten" aria-hidden="true"></i>
+        <div class="eb-maske"><div class="eb-innen">
+          {p.pfeile && <PfeilSvg daten={p.pfeile} liste="konzept" nr={i} />}
+          {p.zeichnen && <ZeichenSvg daten={p.zeichnen} />}
+          <Image
+            class:list={[i === 0 && 'ist-aktiv']}
+            src={p.bild}
+            alt={p.alt}
+            widths={breiten(p.bild)}
+            sizes="(min-width: 900px) min(92vw, 184svh), 92vw"
+            loading="lazy"
+            data-gross={p.gross}
+          />
+          {p.schimmer && <Schimmer daten={p.schimmer} id={`sch${p.nr}`} />}
+        </div></div>
+        <figcaption class="mono">{p.label}</figcaption>
+      </figure>
+    ))}
+    <p class="bild-fuss mono"><span>{name} · WOHNEN &amp; WACHSEN</span></p>
+  </div>
+  <aside class="infokasten">
+    <!-- Runde 6c: Szene wie vor-runde-6; Infokasten weiter ohne Kapitelwort/Zähler (Runde 6b), ohne Lupe-Hinweis (Lupe nur an einem Plan) -->
+    <div class="infokasten-text"><p class="mono" data-name>{ebenen[0].label}</p></div>
+  </aside>
+</section>
+
+<style is:global>
+  .ebene { margin: 0; background: var(--grund); }
+  .eb-maske, .eb-innen { position: relative; }
+  /* weißes Papier der Diagramme nimmt die Farbe des Planblatts an */
+  .ebene img { position: relative; display: block; width: 100%; height: 100%; mix-blend-mode: multiply; }
+  /* Runde 6d/6i: gestrichelte Pfeile (PfeilSvg) liegen unter dem Bild – das Bild multipliziert, Wände/Decken bleiben darüber;
+     der Schimmer (Schimmer.astro) liegt darüber, beschnitten auf die Pfeil-Pixel; Runde 6k: 09/11 zeichnen sich selbst
+     (ZeichenSvg.astro, ebenfalls unter dem Bild) */
+  /* Runde 6j: in den Schnitten deutlicher – ein Takt in 1,0 s (Städtebau bleibt bei 1,5 s; Sichtlinien in 12: 2,2 s am Pfad) */
+  .ebene .st-pfeile .pl { animation-duration: 1s; }
+  /* Auftaktbild (anderes Seitenverhältnis) steht vollständig im selben Rahmen */
+  .ebene--auftakt img { object-fit: contain; }
+  .stapel.ohne-kopf { --kopf: 0px; top: calc(var(--rand) + var(--grid)); }
+  /* mit Bewegung: Ebenen liegen übereinander; Wechsel = Tiefenwechsel (nur transform/opacity, setzt das Skript).
+     Nicht beteiligte Ebenen sind unsichtbar (visibility). Grund liegt in der Maske, nicht im ganzen Feld. */
+  .anim .ebene { position: absolute; inset: 0; background: none; transform-origin: 50% 55%; }
+  .anim .ebene:not(:first-of-type) { visibility: hidden; }
+  .anim .eb-maske, .anim .eb-innen { position: absolute; inset: 0; }
+  .anim .eb-maske { overflow: hidden; background: var(--grund); }
+  /* Schatten des kommenden Blatts: fest gezeichnet, nur seine Deckkraft ändert sich */
+  .eb-schatten { display: none; }
+  .anim .eb-schatten { display: block; position: absolute; inset: 0; opacity: 0; pointer-events: none; box-shadow: 0 18px 42px -14px rgb(30 30 20 / 0.28), 0 3px 8px -2px rgb(30 30 20 / 0.08); }
+  .anim .ebene figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* ohne Bewegung / ohne JS: alle Diagramme untereinander, vollständig */
+  html:not(.anim) .blaettern { height: auto; min-height: 0; overflow: visible; padding: calc(var(--rand) + 3 * var(--grid)) calc(var(--rand) + var(--grid)) calc(var(--rand) + var(--grid)); }
+  html:not(.anim) .stapel { position: static; width: auto; height: auto; display: grid; gap: var(--grid); }
+  html:not(.anim) .ebene { position: relative; }
+  html:not(.anim) .ebene--schluss { display: none; }
+  html:not(.anim) .stapel .bild-fuss, html:not(.anim) .blaettern .infokasten, html:not(.anim) .scan-linie { display: none; }
+  html:not(.anim) .ebene figcaption { color: var(--grau); padding-top: 6px; }
+  @media (max-width: 760px) {
+    .blaettern .buehne { --frei: 6; }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { bewegt, bit } from '../scripts/effekte';
+  import { szene, bereitMachen, nurSichtbar } from '../scripts/szene';
+
+  if (bewegt()) {
+    document.querySelectorAll<HTMLElement>('[data-blaettern]').forEach((sek) => {
+      const ebenen = Array.from(sek.querySelectorAll<HTMLElement>('.ebene'));
+      const schatten = ebenen.map((e) => e.querySelector<HTMLElement>('.eb-schatten')!);
+      const bilder = ebenen.map((e) => e.querySelector('img')!);
+      // Runde 6d: Pfeile bewegen sich nur auf dem sichtbaren Blatt und nur, solange die Szene im Bild ist
+      let imBild = false;
+      const pfeileSetzen = () => ebenen.forEach((e, k) => e.classList.toggle('pfeile-an', imBild && k === aktiv));
+      nurSichtbar(sek, (s) => { imBild = s; pfeileSetzen(); });
+      const name = sek.querySelector<HTMLElement>('[data-name]')!;
+      const n = ebenen.length;
+      const weich = gsap.parseEase('power2.inOut');
+      const kl = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x);
+      const schreibe = (el: HTMLElement, wert: string) => { if (el.style.transform !== wert) el.style.transform = wert; };
+      const deckkraft = (el: HTMLElement, v: number) => { const s = v <= 0 ? '0' : v >= 1 ? '1' : v.toFixed(3); if (el.style.opacity !== s) el.style.opacity = s; };
+      // Sichtbarkeit ausdrücklich setzen: die CSS-Regel blendet alle Ebenen außer der ersten aus (visibility: hidden)
+      const deck = (el: HTMLElement, v: number) => { deckkraft(el, v); const s = v <= 0 ? 'hidden' : 'visible'; if (el.style.visibility !== s) el.style.visibility = s; };
+      let aktiv = 0;
+
+      // Bilder laden + dekodieren, sobald die Szene näher als ein Bildschirm ist
+      const vorab = nurSichtbar(sek, (s) => { if (s) { vorab(); bereitMachen(bilder); } }, '100% 0px 100% 0px');
+
+      const zeige = (i: number) => {
+        if (i === aktiv) return;
+        aktiv = i;
+        ebenen.forEach((e, k) => {
+          e.classList.toggle('ist-aktiv', k === i);
+          bilder[k].classList.toggle('ist-aktiv', k === i);
+        });
+        pfeileSetzen();
+        delete name.dataset.laeuft;
+        name.dataset.bit = ebenen[i].dataset.label ?? '';
+        bit(name, 380);
+      };
+
+      // Zeitachse (gleiche Länge wie bisher, ENDE = 8 bei 6 Ebenen): Bild 0 steht bis RUHE0; Wechsel k (k−1 → k) beginnt
+      // bei RUHE0 + (k−1)·SCHRITT und dauert WECHSEL; gegen Ende des Wechsels zeichnen sich die Piktogramme ein (ZEICHNEN);
+      // danach steht das Bild. Scrollweg (n − 1) × 55 % Bildschirmhöhe.
+      const SCHRITT = 1.5, RUHE0 = 0.3, WECHSEL = 0.6;
+      const ENDE = RUHE0 + (n - 1) * SCHRITT + 0.2;
+      // Tiefenversatz: Maßstab und Weg (px) des kommenden Blatts. Klein, weil alle Blätter deckungsgleich liegen
+      // (Ansicht Süd seit Schritt 1b auf die Schnitte ausgerichtet, scripts/ww-konzept-sued.mjs) – sonst doppelte Linien.
+      const TIEFE = 0.008, HUB = 5;
+      const tl = szene({
+        trigger: sek, laenge: () => (n - 1) * 0.55 * window.innerHeight, scrub: 0.3, ende: ENDE,
+        ebenen: [...ebenen, ...schatten],
+        zeige: (t) => {
+          const k = Math.min(n - 1, Math.max(1, Math.floor((t - RUHE0) / SCHRITT) + 1)); // Wechsel k−1 → k
+          const q = kl((t - RUHE0 - (k - 1) * SCHRITT) / WECHSEL);
+          const e = weich(q);
+          ebenen.forEach((el, j) => {
+            if (j === k) {
+              deck(el, e);
+              schreibe(el, e >= 1 ? '' : `translate3d(0, ${((1 - e) * HUB).toFixed(2)}px, 0) scale(${(1 + (1 - e) * TIEFE).toFixed(4)})`);
+              deckkraft(schatten[j], Math.sin(Math.PI * q) * 0.6);
+            } else if (j === k - 1) {
+              deck(el, q >= 1 ? 0 : 1);
+              schreibe(el, '');
+              deckkraft(schatten[j], 0);
+            } else {
+              deck(el, 0);
+              deckkraft(schatten[j], 0);
+            }
+          });
+          // Piktogramme je Diagramm einmal einzeichnen (bleiben danach stehen, auch wenn das Blatt zurückweicht)
+          zeige(q >= 0.5 ? k : k - 1);
+        },
+      });
+    });
+  }
+</script>

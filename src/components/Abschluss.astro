@@ -1,0 +1,73 @@
+---
+// Gemeinsamer Abschlussblock (Lauf 1, G2) – auf W&W, URZELLE, FREITREPPE und Über mich gleich aufgebaut, Grund #FFFFFF.
+// Rechts oben (offen, Überschrift in Projektfarbe, Text 1:1): „Was ich gelernt habe“ – nur auf Projektseiten (Prop gelernt).
+// Darunter die Kontakt-Tabelle. Links: Kontakt-Aufforderung, Buttons, darunter die Icons W&W · URZELLE · FREITREPPE · Hut,
+// ganz unten klein Impressum · Datenschutz. Die frühere Reflexions-Box und alle Schlussbilder entfallen.
+interface Props {
+  id?: string;
+  gelernt?: { titel: string; text: string[] };
+  projekt?: string; // Zeile „Projekt“ in der Tabelle (nur Projektseiten)
+  anfang?: string; // Ziel von „Zum Anfang“
+}
+import Projektleiste from './Projektleiste.astro';
+import Vorname from './Vorname.astro';
+import { KONTAKT } from '../data/kontakt';
+const { id = 'kontakt', gelernt, projekt, anfang = '#top' } = Astro.props;
+---
+
+<footer class="blatt kapitel abschluss" id={id}>
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  <div class="ab-raster">
+    <div class="ab-links">
+      <p class="mono ab-label">Kontakt</p>
+      <p class="statement titel" data-drift="1">{KONTAKT.schluss}</p>
+      <p class="fuss-links">
+        <a class="feld mono" href={`mailto:${KONTAKT.mail}`}><i class="marker"></i>E-Mail schreiben</a>
+        <a class="feld mono" href={anfang}><i class="marker"></i>Zum Anfang</a>
+      </p>
+      <Projektleiste eingebettet />
+    </div>
+    <div class="ab-rechts">
+      {gelernt && (
+        <div class="ab-gelernt">
+          <h2 class="pixel ab-titel">{gelernt.titel}</h2>
+          <div class="fliess">{gelernt.text.map((a) => <p>{a}</p>)}</div>
+        </div>
+      )}
+      <dl class="schriftfeld mono">
+        <div><dt>Name</dt><dd><Vorname /> Chirchietti</dd></div>
+        <div><dt>Adresse</dt><dd>{KONTAKT.adresse}</dd></div>
+        <div><dt>E-Mail</dt><dd><a href={`mailto:${KONTAKT.mail}`}>{KONTAKT.mail}</a></dd></div>
+        {projekt && <div><dt>Projekt</dt><dd>{projekt}</dd></div>}
+      </dl>
+    </div>
+  </div>
+  <p class="ab-recht mono"><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a></p>
+</footer>
+
+<style is:global>
+  /* N4: Weiß nur innerhalb des Rahmens, außerhalb bleibt der Seitenhintergrund (Blatt-Grund + Raster) */
+  .abschluss .rahmen { background: #ffffff; z-index: -1; }
+  /* N16: Komponente ist eigenständig (Über mich lädt die Projekt-Styles nicht) – gleiche Maße wie auf den Projektseiten */
+  .abschluss { padding: calc(var(--rand) + var(--grid)); }
+  .abschluss .statement { max-width: 16em; margin: 0 0 var(--grid); font-size: clamp(1.5rem, 3.4vw, 3rem); }
+  .abschluss .fuss-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 var(--grid); }
+  .abschluss .fliess { max-width: 23rem; font-size: 0.875rem; line-height: 1.5; }
+  .abschluss .fliess p { margin: 0 0 0.85em; }
+  .abschluss .fliess p:last-child { margin-bottom: 0; }
+  .ab-raster { display: grid; gap: calc(2 * var(--grid)); align-items: start; }
+  @media (min-width: 900px) { .ab-raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .ab-label { margin: 0 0 8px; color: var(--akzent-text); }
+  .abschluss .schriftfeld { background: #ffffff; }
+  .abschluss .fuss-links .feld { background: #ffffff; }
+  .abschluss .fuss-links .feld:hover { background: var(--hell); }
+  .ab-titel { margin: 0 0 10px; color: var(--akzent-text); }
+  .ab-gelernt { margin: 0 0 calc(1.5 * var(--grid)); }
+  .ab-gelernt .fliess { max-width: 34rem; }
+  .ab-rechts { min-width: 0; }
+  .ab-recht { margin: calc(2 * var(--grid)) 0 0; font-size: 0.6875rem; color: var(--grau); }
+  .ab-recht a { color: inherit; text-decoration: none; background: linear-gradient(var(--akzent), var(--akzent)) 0 100% / 0 1px no-repeat; transition: background-size 0.25s ease, color 0.2s ease; }
+  .ab-recht a:hover, .ab-recht a:focus-visible { color: var(--akzent-text); background-size: 100% 1px; }
+  .abschluss .pl-felder { justify-content: flex-start; }
+  .abschluss .projektleiste-eingebettet { padding: 0; }
+</style>

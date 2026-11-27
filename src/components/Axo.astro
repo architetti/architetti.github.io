@@ -1,0 +1,311 @@
+---
+// Explosions-Axonometrie (freigegeben aus Test B): Die Geschoss-Piktogramme (Bilder 15–19) liegen als Ebenen
+// übereinander (CSS 3D, ohne Perspektive = echte Axonometrie) und fahren beim Scrollen auseinander.
+// Danach wird Ebene für Ebene hervorgehoben, das Label steht daneben.
+// Rechts daneben (ab 900 px): Piktogramme Ansicht „Sockelzone“ → „Nutzung Vertikal“; das aktive Geschoss der
+// Axonometrie wird synchron hervorgehoben (übrige Geschosse treten zurück, die Farben rot/grün bleiben).
+// Runde 6e, Punkt 6b: Piktogramme neu aus „Pikto Ansicht/Schnitt Nutzung_46.pdf“ und „Schnitt Sokel_47.pdf“
+//   (scripts/ww-plaene-pdf.mjs, Ausschnitt ohne leeren Weißraum), rund 22 % größer als vorher.
+// Runde 6e, Punkt 6 – Ablauf nach den Geschossen, alles scroll-gekoppelt und rückwärts umkehrbar:
+//   1. Die aufgefächerten Geschosse falten sich wieder zum Stapel zusammen.
+//   2. Der Stapel rückt nach links (6f: ganz sichtbar, kleiner Abstand zum Rand); das Piktogramm rechts blendet aus.
+//   3. In der rechten Hälfte schiebt sich der Fassadenschnitt 30 von oben ein (Vorhangfassade).
+//   4. Danach läuft er von unten nach oben durch das Feld, bis sein Fuß zu sehen war; dann geht es weiter.
+import { Image, getImage } from 'astro:assets';
+import { geschosse, original } from '../data/wohnenWachsen';
+import { breiten } from '../scripts/bildbreiten';
+import piktoSockel from '../assets/wohnen-wachsen/plaene/pikto-sockel-ausschnitt.jpg';
+import piktoNutzung from '../assets/wohnen-wachsen/plaene/pikto-nutzung-ausschnitt.jpg';
+
+interface Props { id?: string }
+const { id } = Astro.props;
+const platten = geschosse;
+
+const diagramme = await Promise.all([{ bild: piktoSockel, label: 'Sockelzone' }, { bild: piktoNutzung, label: 'Nutzung Vertikal' }].map(async (d) => ({
+  ...d, gross: (await getImage({ src: d.bild })).src,
+})));
+// Ausschnitt der Piktogramme im Blatt (wie scripts/ww-plaene-pdf.mjs): x 16 % + 68 %, y 44 % + 29 %
+const A = { x: 0.16, y: 0.44, b: 0.68, h: 0.29 };
+// Geschossbänder (Anteile der Blatthöhe: oben, unten) – EG, ZG, 1. OG, 2. OG, 3. OG → umgerechnet auf den Ausschnitt
+const baender = [[0.65, 0.7], [0.606, 0.65], [0.565, 0.606], [0.525, 0.565], [0.475, 0.525]].map((b) => b.map((y) => +((y - A.y) / A.h).toFixed(4)));
+const bandRand = (((0.215 - A.x) / A.b) * 100).toFixed(2) + '%';
+const fassade = original['30'];
+const fassadeGross = (await getImage({ src: fassade })).src;
+---
+
+<section class="blatt blatt--voll axo-szene" id={id} data-axo data-lade="3" data-baender={JSON.stringify(baender)} style={`--dar:${(piktoNutzung.width / piktoNutzung.height).toFixed(4)};--brand:${bandRand}`}>
+  <slot />
+  <div class="axo-feld">
+    <div class="axo">
+      {platten.map((p, i) => (
+        <figure class="platte" style={`--i:${i}`} data-label={p.label}>
+          <Image
+            src={p.bild}
+            alt={`${p.label} – Ebene ${i + 1} von ${platten.length} der Axonometrie zu WOHNEN & WACHSEN`}
+            widths={[360, 540, 697]}
+            sizes="(min-width: 900px) 400px, 45vw"
+            loading="lazy"
+          />
+        </figure>
+      ))}
+    </div>
+  </div>
+  <div class="axo-diagramm" data-messbild data-lightbox>
+    {diagramme.map((d, i) => (
+      <Image
+        class:list={[i === 0 && 'ist-aktiv']}
+        src={d.bild}
+        alt={`${d.label} – Piktogramm Ansicht zu WOHNEN & WACHSEN`}
+        widths={breiten(d.bild, 1600)}
+        sizes="(min-width: 900px) 40vw, 92vw"
+        loading="lazy"
+        decoding="async"
+        data-gross={d.gross}
+        data-label={d.label}
+      />
+    ))}
+    <div class="axo-schleier"><i class="axo-band"></i></div>
+    <p class="bild-fuss mono"><span data-axo-diagramm>{diagramme[0].label}</span></p>
+  </div>
+  <div class="axo-fassade" data-messbild data-lightbox>
+    <Image class="af-bild" src={fassade} alt="Fassadenschnitt von WOHNEN & WACHSEN über alle Geschosse" widths={breiten(fassade, 1600)} sizes="(min-width: 900px) 48vw, 92vw" loading="lazy" decoding="async" data-gross={fassadeGross} />
+  </div>
+  <p class="axo-label mono" aria-hidden="true"><i class="marker"></i><span data-axo-name></span></p>
+  <aside class="infokasten">
+    <div class="infokasten-text"><p class="mono" data-name>Alle Ebenen</p></div>
+  </aside>
+</section>
+<!-- mobil / ohne Bewegung: die beiden Piktogramme und der Fassadenschnitt stehen unter der Axonometrie -->
+<div class="blatt axo-statisch">
+  {diagramme.map((d) => (
+    <figure class="bild" data-messbild data-lightbox>
+      <Image src={d.bild} alt={`${d.label} – Piktogramm Ansicht zu WOHNEN & WACHSEN`} widths={[480, 960, 1600]} sizes="(min-width: 760px) 46vw, 92vw" loading="lazy" decoding="async" data-gross={d.gross} />
+      <figcaption class="mono">{d.label}</figcaption>
+    </figure>
+  ))}
+  <figure class="bild" data-messbild data-lightbox>
+    <Image src={fassade} alt="Fassadenschnitt von WOHNEN & WACHSEN über alle Geschosse" widths={breiten(fassade, 1600)} sizes="(min-width: 760px) 30vw, 92vw" loading="lazy" decoding="async" data-gross={fassadeGross} />
+    <figcaption class="mono">Fassadenschnitt</figcaption>
+  </figure>
+</div>
+
+<style is:global>
+  .axo-feld {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--rand) + var(--kopf));
+    bottom: var(--rand);
+    width: 0;
+  }
+  @media (max-width: 1280px) {
+    /* schmalere Fenster: Stapel rückt nach oben, damit der Infokasten frei bleibt */
+    .axo-feld { bottom: calc(var(--rand) + 4 * var(--grid)); }
+  }
+  .axo {
+    --s: round(down, min(42cqw, 40svh), var(--grid));
+    position: absolute;
+    left: calc(var(--s) / -2);
+    top: 50%;
+    width: var(--s);
+    height: var(--s);
+    margin-top: calc(var(--s) / -2);
+    transform-style: preserve-3d;
+    transform: translateY(var(--senk, 0px)) rotateX(55deg) rotateZ(-45deg);
+  }
+  .platte {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    transform: translateZ(calc(var(--i) * var(--abstand, 0px)));
+    transition: opacity 0.3s ease;
+  }
+  .platte img { width: 100%; height: 100%; }
+  .axo.hat-aktiv .platte:not(.ist-aktiv) { opacity: 0.22; }
+  /* ohne Bewegung / ohne JS: fest auseinandergezogen */
+  html:not(.anim) .axo { --abstand: calc(var(--s) * 0.3); --senk: calc(var(--s) * 0.45); }
+
+  .axo-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 4px 8px;
+    background: var(--grund);
+    border: 1px solid var(--text);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.3s ease;
+    z-index: 3;
+  }
+  .axo-label.an { opacity: 1; }
+
+  .axo-diagramm, .axo-fassade { display: none; }
+  .axo-statisch { display: grid; gap: calc(2 * var(--grid)) var(--grid); padding: var(--grid) calc(var(--rand) + var(--grid)) calc(var(--rand) + 2 * var(--grid)); }
+  .axo-statisch .bild { max-width: calc(14 * var(--grid)); background: none; }
+  .axo-statisch img { mix-blend-mode: multiply; }
+  @media (min-width: 760px) { .axo-statisch { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) {
+    .anim .axo-statisch { display: none; }
+    /* --ds = bisheriges Diagrammfeld (quadratisches Blatt in voller Breite). Neu (6e): 22 % größer; der Ausschnitt ist
+       68 % der Blattbreite → --dw = 1,22 × 0,68 × --ds */
+    .anim .axo-szene {
+      --ds: round(down, min(40cqw, 100svh - 2 * var(--rand) - 4 * var(--grid)), var(--grid));
+      --dw: calc(var(--ds) * 1.22 * 0.68);
+    }
+    .anim .axo-szene .axo-feld { left: 30%; bottom: var(--rand); }
+    .anim .axo-szene .axo { --s: round(down, min(30cqw, 40svh), var(--grid)); }
+    .anim .axo-szene > .infokasten {
+      left: calc(var(--rand) + 6px);
+      bottom: calc(var(--rand) + 6px);
+      right: auto;
+      top: auto;
+      width: min(8 * var(--grid), var(--ds) * 0.56);
+    }
+    /* Piktogramm rechts, mittig an der Stelle des bisherigen Diagramms */
+    .anim .axo-diagramm {
+      display: block;
+      position: absolute;
+      right: calc(var(--rand) + var(--grid) + (var(--ds) - var(--dw)) / 2);
+      top: calc(50% - var(--dw) / var(--dar) / 2);
+      width: var(--dw);
+      aspect-ratio: var(--dar);
+      overflow: visible;
+    }
+    .axo-diagramm > img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.45s ease; mix-blend-mode: multiply; }
+    .axo-diagramm > img.ist-aktiv { opacity: 1; }
+    .axo-diagramm > .bild-fuss { position: absolute; left: 0; top: 100%; margin-top: calc(var(--grid) / 2); }
+    /* aktives Geschoss: grüner Rahmen, alles andere im Bild tritt zurück (Schleier in Blattfarbe) */
+    .axo-band {
+      position: absolute; left: var(--brand); right: var(--brand); top: var(--bo, 50%); height: var(--bh, 0%);
+      outline: 1.5px solid var(--akzent);
+      box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--grund) 60%, transparent);
+      opacity: 0;
+      transition: top 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+    }
+    .axo-band.an { opacity: 1; }
+    .axo-schleier { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+    /* Fassadenschnitt: Feld = rechte Hälfte; das Bild fährt nur per transform (Skript) */
+    .anim .axo-fassade {
+      display: block; position: absolute; left: 50%; right: calc(var(--rand) + var(--grid));
+      top: calc(var(--rand) + var(--kopf)); bottom: var(--rand); overflow: hidden; pointer-events: none; z-index: 3;
+    }
+    .anim .axo-fassade.an { pointer-events: auto; }
+    .af-bild { display: block; width: 100%; height: auto; transform: translateY(-101%); visibility: hidden; mix-blend-mode: multiply; }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { bewegt } from '../scripts/effekte';
+  import { szene, deck } from '../scripts/szene';
+
+  const sek = document.querySelector<HTMLElement>('[data-axo]');
+  if (sek && bewegt()) {
+    const feld = sek.querySelector<HTMLElement>('.axo-feld')!;
+    const axo = sek.querySelector<HTMLElement>('.axo')!;
+    const platten = Array.from(sek.querySelectorAll<HTMLElement>('.platte'));
+    const label = sek.querySelector<HTMLElement>('.axo-label')!;
+    const labelName = sek.querySelector('[data-axo-name]')!;
+    const name = sek.querySelector('[data-name]')!;
+    const diagramm = sek.querySelector<HTMLElement>('.axo-diagramm')!;
+    const diagramme = Array.from(sek.querySelectorAll<HTMLImageElement>('.axo-diagramm > img'));
+    const diagrammName = sek.querySelector('[data-axo-diagramm]');
+    const band = sek.querySelector<HTMLElement>('.axo-band');
+    const baender: number[][] = JSON.parse(sek.dataset.baender || '[]');
+    const fFeld = sek.querySelector<HTMLElement>('.axo-fassade')!;
+    const fBild = sek.querySelector<HTMLImageElement>('.af-bild')!;
+    const n = platten.length;
+    const weich = gsap.parseEase('power2.inOut');
+    const kl = (x: number) => Math.max(0, Math.min(1, x));
+    const SIN = Math.sin((55 * Math.PI) / 180);
+    const AUF = 0.3; // Anteil des Geschoss-Teils fürs Auseinanderfahren
+    // Scrollweg in Bildschirmhöhen: Geschosse · Zusammenfalten · nach links · Fassade rein · Ruhe; dazu der Durchlauf in px
+    const P = { geschosse: 1.5, falt: 0.45, links: 0.4, rein: 0.6, ruhe: 0.2 };
+    let vh = 1, lauf = 0, bildH = 0, schub = 0, gesamt = 1, versatz = 0;
+    const RAND = 32;
+    let aktiv = -2, breite = 0, abstandAlt = '', steht = false;
+    const vermessen = () => {
+      vh = window.innerHeight;
+      bildH = fBild.offsetHeight || (fFeld.offsetWidth * 3);
+      lauf = Math.max(0, bildH - fFeld.offsetHeight);
+      // Runde 6f: Stapel rückt nur bis kurz vor den linken Rand (ganz sichtbar, Abstand RAND) – Weg aus der gemessenen
+      // waagerechten Ausdehnung der Platten (alle Platten gleich breit, unabhängig vom Auffächern), ohne aktuellen Versatz
+      const r = platten[0].getBoundingClientRect(), s0 = sek.getBoundingClientRect();
+      schub = Math.max(0, r.left - s0.left + versatz - RAND);
+      gesamt = vh * (P.geschosse + P.falt + P.links + P.rein + 2 * P.ruhe) + lauf;
+    };
+    const labelSetzen = () => {
+      if (aktiv < 0) return;
+      const r = platten[aktiv].getBoundingClientRect();
+      const s = sek.getBoundingClientRect();
+      const d = diagramm.getBoundingClientRect();
+      const grenze = d.width ? d.left - s.left - 12 : s.width - 30;
+      let x = Math.min(r.right - s.left + 12, s.width - label.offsetWidth - 30);
+      if (x + label.offsetWidth > grenze) x = Math.max(12, r.left - s.left - 12 - label.offsetWidth);
+      label.style.transform = `translate(${Math.round(x)}px, ${Math.round(r.top + r.height / 2 - s.top - label.offsetHeight / 2)}px)`;
+    };
+
+    const zeige = (t: number) => {
+      const s = t * gesamt; // gescrollte Pixel in der Szene
+      const G = P.geschosse * vh, F = P.falt * vh, L = P.links * vh, R = P.rein * vh;
+      const tG = kl(s / G);
+      const falt = weich(kl((s - G) / F));
+      const links = weich(kl((s - G - F * 0.6) / L));
+      const s3 = G + F * 0.6 + L;
+      const rein = weich(kl((s - s3) / R));
+      const durch = lauf ? kl((s - s3 - R - P.ruhe * vh) / lauf) : 1;
+      // 1. auseinander · 6e: wieder zusammenfalten
+      const abstand = (weich(Math.min(1, tG / AUF)) * breite * 0.34 * (1 - falt)).toFixed(1);
+      if (abstand !== abstandAlt) {
+        abstandAlt = abstand;
+        axo.style.setProperty('--abstand', abstand + 'px');
+        axo.style.setProperty('--senk', (Number(abstand) * (n - 1) * SIN) / 2 + 'px');
+      }
+      // 2. Stapel nach links, Piktogramm blendet aus
+      versatz = schub * links;
+      feld.style.transform = links > 0 ? `translateX(${(-versatz).toFixed(1)}px)` : '';
+      deck(diagramm, 1 - links);
+      // 3./4. Fassadenschnitt: von oben herein, dann von unten nach oben durch das Feld
+      const y = rein < 1 ? -bildH * (1 - rein) : -lauf * durch;
+      fBild.style.transform = `translateY(${y.toFixed(1)}px)`;
+      fBild.style.visibility = rein > 0 ? 'visible' : 'hidden';
+      // Ebene für Ebene hervorheben (nur solange aufgefächert)
+      const i = falt > 0 || tG <= AUF + 0.02 ? -1 : Math.min(n - 1, Math.floor(((tG - AUF - 0.02) / (1 - AUF - 0.02)) * n));
+      const fs = rein > 0.5;
+      if (i !== aktiv || fs !== steht) {
+        const wechsel = i !== aktiv;
+        aktiv = i; steht = fs;
+        platten.forEach((p, k) => p.classList.toggle('ist-aktiv', k === i));
+        axo.classList.toggle('hat-aktiv', i >= 0);
+        label.classList.toggle('an', i >= 0);
+        const text = fs ? 'Fassadenschnitt' : i >= 0 ? platten[i].dataset.label ?? '' : 'Alle Ebenen';
+        name.textContent = text;
+        if (i >= 0) labelName.textContent = text;
+        // Piktogramm: erst „Sockelzone“, ab dem ersten Geschoss „Nutzung Vertikal“ (bleibt beim Zusammenfalten)
+        const nr = i >= 0 || falt > 0 ? 1 : 0;
+        diagramme.forEach((d, k) => d.classList.toggle('ist-aktiv', !fs && k === nr));
+        fBild.classList.toggle('ist-aktiv', fs);
+        fFeld.classList.toggle('an', fs);
+        if (diagrammName) diagrammName.textContent = diagramme[nr]?.dataset.label ?? '';
+        if (band) {
+          band.classList.toggle('an', i >= 0);
+          if (i >= 0 && baender[i]) {
+            band.style.setProperty('--bo', baender[i][0] * 100 + '%');
+            band.style.setProperty('--bh', (baender[i][1] - baender[i][0]) * 100 + '%');
+          }
+        }
+        if (wechsel) labelSetzen();
+      }
+    };
+
+    szene({
+      trigger: sek, laenge: () => { vermessen(); return gesamt; }, zeige,
+      messen: () => { breite = axo.offsetWidth; vermessen(); abstandAlt = ''; requestAnimationFrame(labelSetzen); },
+      ebenen: [...platten, feld, diagramm, fBild],
+      bilder: [fBild, ...diagramme],
+    });
+  }
+</script>

@@ -1,0 +1,45 @@
+﻿---
+// Biene (FREITREPPE): trägt die Marker „Ausführungsplan“ an ihren Platz. Eigene Linienzeichnung in Schwarz-Weiß (einfach, eigenständig),
+// Flug und Spur: src/scripts/biene.ts · Schalter: src/data/biene.ts (BIENE) bzw. ?biene=aus.
+// Bei BIENE = 'aus' rendert diese Komponente nichts, das Skript findet keine Ebene und tut nichts → alles wie vorher.
+import { BIENE } from '../data/biene';
+import '../styles/flug.css'; // gemeinsame Flug-Regeln (Ebene, Spur, Marker-Zustände) – auch vom Vogel genutzt
+---
+
+{BIENE === 'an' && (
+  <>
+    <div class="flug-ebene biene-ebene" data-biene-ebene aria-hidden="true"></div>
+    <template id="biene-vorlage">
+      <svg class="biene" viewBox="0 0 48 32" aria-hidden="true">
+        <!-- Flügel (flattern) -->
+        <ellipse class="fl" cx="21" cy="9" rx="8" ry="6" transform="rotate(-28 21 9)" />
+        <ellipse class="fl fl2" cx="29" cy="9" rx="7" ry="5" transform="rotate(-8 29 9)" />
+        <!-- Beine -->
+        <path d="M20 27l-1.5 3.5M25 27.5l0 3.5M30 27l1.5 3.5" />
+        <!-- Körper mit Streifen, Stachel -->
+        <path d="M10.5 18L4.5 19.5l6 2" />
+        <ellipse cx="23" cy="19" rx="13.5" ry="8.5" />
+        <path class="streifen" d="M18 11.4q-2 7.6 0 15.2M25 10.6q-1.6 8.4 0 16.8" />
+        <!-- Kopf, Auge, Fühler -->
+        <circle cx="39.5" cy="18" r="5" />
+        <circle class="auge" cx="41.5" cy="16.6" r="1" />
+        <path d="M41.5 13.4q2-4.6 5-5.6M38.4 13.4q-.4-4.6 2.4-6.8" />
+      </svg>
+    </template>
+  </>
+)}
+
+<style is:global>
+  .biene-ebene .biene { position: absolute; left: 0; top: 0; width: 44px; height: 29px; margin: -14px 0 0 -22px; overflow: visible; will-change: transform; }
+  .biene-ebene .biene * { fill: #fff; stroke: #000; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .biene-ebene .biene path { fill: none; }
+  .biene-ebene .biene .streifen { stroke-width: 2.6; }
+  .biene-ebene .biene .auge { fill: #000; stroke: none; }
+  .biene-ebene .biene .fl { transform-box: fill-box; transform-origin: 50% 100%; animation: biene-flattern 0.09s ease-in-out infinite alternate; }
+  .biene-ebene .biene .fl2 { animation-delay: -0.045s; }
+  @keyframes biene-flattern { from { transform: scaleY(1) rotate(0deg); } to { transform: scaleY(0.5) rotate(-6deg); } }
+</style>
+
+<script>
+  import '../scripts/biene';
+</script>

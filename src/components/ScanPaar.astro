@@ -1,0 +1,127 @@
+---
+// URZELLE Teil B, Abschnitt 5: zwei deckungsgleiche Zustände (Bestand 06 → Entwurf 08) wechseln beim Scrollen mit Scan-Effekt.
+// Szene (mit Bewegung, ab 900 px): kurz angeheftet; Bezeichnung + Legende wechseln synchron zum Scan.
+// Sitzung B (ANIMATIONEN NEU): Scan nur mit transform – jedes Bild sitzt in einer Maske (overflow: hidden), die Maske wird
+// verschoben und das Bild gegenläufig zurück (kein clip-path je Bild mehr); Zeitachse über szene() (scripts/szene.ts).
+// mittig (URZELLE Runde 2, Punkt 5): Bild so groß wie die Bildschirmhöhe erlaubt, Bezeichnung links, Titel rechts daneben.
+// Fadenkreuz/Lupe und Lightbox zeigen jeweils den sichtbaren Zustand.
+// Ohne Szene (mobil, ruhig, ohne JS): beide Zustände nebeneinander (mobil untereinander), jeweils mit Legende.
+import { Image, getImage } from 'astro:assets';
+import { breiten } from '../scripts/bildbreiten';
+
+interface Zustand { label: string; bild: ImageMetadata; alt: string; titel?: string }
+interface Props { zustaende: [Zustand, Zustand]; sizes?: string; schmal?: boolean; mittig?: boolean }
+const { zustaende, sizes = '(min-width: 900px) 60vw, 92vw', schmal = false, mittig = false } = Astro.props;
+const ar = zustaende[0].bild.width / zustaende[0].bild.height;
+const eintraege = await Promise.all(zustaende.map(async (z) => ({
+  ...z, gross: (await getImage({ src: z.bild })).src,
+  widths: breiten(z.bild),
+})));
+const hatLegende = [Astro.slots.has('legende-0'), Astro.slots.has('legende-1')];
+---
+
+<div class:list={['scanpaar', schmal && 'scanpaar--schmal', mittig && 'scanpaar--mittig']} data-scanpaar data-lade="2" style={`--ar:${ar.toFixed(4)}`}>
+  <div class="sp-zustaende">
+    {eintraege.map((z, i) => (
+      <div class:list={['sp-zustand', i === 0 && 'ist-aktiv']} data-z={i}>
+        <p class="mono sp-label">{z.label}</p>
+        <div class="sp-bild" data-messbild data-lightbox>
+          <div class="sp-maske"><div class="sp-innen">
+            <Image class="ist-aktiv" src={z.bild} alt={z.alt} widths={z.widths} sizes={sizes} loading="lazy" data-gross={z.gross} />
+          </div></div>
+          {i === 1 && <><i class="scan-schleier"></i><i class="scan-linie a"></i><i class="scan-linie b"></i></>}
+        </div>
+        {z.titel && <p class="mono sp-titel"><span>{z.titel}</span></p>}
+        {hatLegende[i] && <div class="sp-legende">{i === 0 ? <slot name="legende-0" /> : <slot name="legende-1" />}</div>}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style is:global>
+  .scanpaar { margin-bottom: calc(1.5 * var(--grid)); }
+  .sp-zustaende { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--grid); }
+  @media (min-width: 761px) { .sp-zustaende { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sp-zustand { min-width: 0; }
+  .sp-label { margin: 0 0 6px; color: var(--akzent-text); }
+  .sp-bild { position: relative; aspect-ratio: var(--ar); background: var(--grund); isolation: isolate; }
+  .sp-maske, .sp-innen { position: absolute; inset: 0; }
+  .sp-maske { overflow: hidden; mix-blend-mode: multiply; } /* weißes Papier → Blattfarbe */
+  .sp-bild img { display: block; width: 100%; height: 100%; }
+  .sp-titel { display: flex; justify-content: space-between; gap: 12px; margin: 6px 0 0; color: var(--grau); }
+  .sp-legende { margin-top: 4px; }
+
+  /* Szene: beide Zustände im selben Rasterfeld übereinander; Bild links (passt in die Bildschirmhöhe), Text rechts */
+  .scanpaar.szene-an .sp-zustaende { grid-template-columns: minmax(0, 1fr); }
+  .scanpaar.szene-an .sp-zustand {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: min(62%, (100svh - 2 * var(--rand) - 4 * var(--grid)) * var(--ar)) minmax(0, 1fr);
+    grid-template-areas: 'bild label' 'bild legende' 'titel legende';
+    grid-template-rows: auto 1fr auto;
+    column-gap: var(--grid);
+    align-content: start;
+  }
+  .scanpaar--schmal.szene-an .sp-zustand { grid-template-columns: min(70%, (100svh - 2 * var(--rand) - 4 * var(--grid)) * var(--ar)) minmax(0, 1fr); }
+  /* mittig: Bild so groß wie möglich (volle Bildschirmhöhe abzüglich Rand), Bezeichnung links unten, Titel rechts unten */
+  .scanpaar--mittig.szene-an .sp-zustand {
+    grid-template-columns: minmax(0, 1fr) min(100% - 18rem, (100svh - 2 * var(--rand) - 2 * var(--grid)) * var(--ar)) minmax(0, 1fr);
+    grid-template-areas: 'label bild titel' '. legende .'; grid-template-rows: auto auto; align-items: end;
+  }
+  .scanpaar--mittig.szene-an .sp-titel { flex-direction: column; justify-content: end; margin: 0; }
+  .scanpaar--mittig.szene-an .sp-label { margin: 0; text-align: right; }
+  .szene-an .sp-label { grid-area: label; font-size: 1rem; }
+  .szene-an .sp-bild { grid-area: bild; }
+  .szene-an .sp-titel { grid-area: titel; }
+  .szene-an .sp-legende { grid-area: legende; }
+  .szene-an .sp-zustand > :not(.sp-bild) { transition: opacity 0.25s ease; }
+  .szene-an .sp-zustand:not(.ist-aktiv) > :not(.sp-bild) { opacity: 0; visibility: hidden; }
+  .szene-an .sp-zustand:not(.ist-aktiv) .sp-bild { pointer-events: none; }
+  /* Scan: Entwurf wird von oben bis zur unteren Linie freigelegt, der Bestand verschwindet darunter.
+     Oberer Zustand ohne eigenen Grund: sein Papier multipliziert mit dem Grund des unteren Felds.
+     Lage der Masken setzt das Skript (transform); Ausgangslage: Entwurf ganz verdeckt. */
+  .szene-an .sp-zustand[data-z='1'] .sp-bild { background: transparent; isolation: auto; }
+  .szene-an .sp-zustand[data-z='1'] .sp-maske { transform: translateY(-100%); }
+  .szene-an .sp-zustand[data-z='1'] .sp-innen { transform: translateY(100%); }
+  /* Schleier zwischen den Linien: Band per transform (statt clip-path über das ganze Bild) */
+  .scanpaar .scan-schleier { clip-path: none; bottom: auto; height: 100%; transform-origin: 0 0; transform: translateY(var(--ya, 0px)) scaleY(var(--sk, 0)); }
+  .scanpaar:not(.szene-an) .scan-linie, .scanpaar:not(.szene-an) .scan-schleier { display: none; }
+</style>
+
+<script>
+  import { scan, scanWerte, szeneErlaubt } from '../scripts/effekte';
+  import { szene } from '../scripts/szene';
+
+  if (szeneErlaubt()) {
+    document.querySelectorAll<HTMLElement>('[data-scanpaar]').forEach((paar) => {
+      paar.classList.add('szene-an');
+      const zustaende = Array.from(paar.querySelectorAll<HTMLElement>('.sp-zustand'));
+      const neu = zustaende[1].querySelector<HTMLElement>('.sp-bild')!;
+      const [m0, m1] = zustaende.map((z) => z.querySelector<HTMLElement>('.sp-maske')!);
+      const [i0, i1] = zustaende.map((z) => z.querySelector<HTMLElement>('.sp-innen')!);
+      let aktiv = 0;
+      const wechsel = (i: number) => {
+        if (i === aktiv) return;
+        aktiv = i;
+        zustaende.forEach((z, k) => z.classList.toggle('ist-aktiv', k === i));
+      };
+      const y = (el: HTMLElement, p: number) => { const s = `translateY(${p.toFixed(3)}%)`; if (el.style.transform !== s) el.style.transform = s; };
+      // Zeitachse 0 … 1,5: 0,25 Ruhe · 1 Scan · 0,25 Ruhe (Scrollweg 70 % der Bildschirmhöhe wie bisher)
+      szene({
+        trigger: paar, start: 'center center', laenge: () => 0.7 * window.innerHeight, scrub: 0.3, ende: 1.5,
+        ebenen: [m0, m1, i0, i1],
+        zeige: (t) => {
+          const p = Math.max(0, Math.min(1, t - 0.25));
+          const sb = scanWerte(p)[1]; // untere Scanlinie in %
+          y(m1, sb - 100); y(i1, 100 - sb); // Entwurf sichtbar 0 … sb
+          y(m0, sb); y(i0, -sb);            // Bestand sichtbar sb … 100
+          scan(neu, p);
+          const [sa] = scanWerte(p); neu.style.setProperty('--sk', ((sb - sa) / 100).toFixed(4));
+          wechsel(p >= 0.5 ? 1 : 0);
+        },
+        bilder: zustaende.map((z) => z.querySelector('img')!),
+      });
+    });
+  }
+</script>
+

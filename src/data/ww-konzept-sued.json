@@ -1,0 +1,30 @@
+{
+ "piktogramm09": {
+  "links": 727,
+  "rechts": 2428,
+  "boden": 1230,
+  "turmdach": 514
+ },
+ "ansicht03": {
+  "links": 871,
+  "rechts": 3854,
+  "boden": 1995,
+  "turmdach": 709
+ },
+ "massstabBreite": 0.5702,
+ "massstabHoehe": 0.5568,
+ "abweichungProzent": 2.36,
+ "versatz": [
+  432,
+  263
+ ],
+ "ausgabe": "3200x1600",
+ "kleiner": 0.85,
+ "fuellen": false,
+ "ansichtPx": [
+  433,
+  276,
+  2714,
+  1363
+ ]
+}

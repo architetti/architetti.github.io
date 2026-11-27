@@ -1,0 +1,486 @@
+---
+// Projektseite Freitreppe Ebertplatz 0? – Runde 8a: nach PROJEKTSEITEN_STANDARD.md (Vorlage W&W / Urzelle).
+// Seitenrahmen: Hero → Auf einen Blick → Schlagzeilen → Mitte (Reihenfolge der bisherigen Seite) → Kenndaten mit
+// „Was ich gelernt habe“ → Fuß. Texte wortgleich von der bisherigen Seite (Quelle inhalte/projekte/freitreppe-ebertplatz/text.md),
+// nichts erfunden. Projektfarbe: ein einziges Orange #EF7D1B für alles (bewusste Ausnahme vom Kontrast 4,5 : 1, Prompt 8a).
+// Rücksprung: Git-Tag vor-runde-8a.
+// Runde 8c (Rücksprung vor-runde-8c): Preloader wie vor 8a (deckungsgleich zur Hero-Bildlage), Schlagzeilen wie W&W (immer nur
+// eine Zeile), Laufband + Textblöcke direkt unter dem Vorentwurf (Paar mittig), Image Trail länger sichtbar, Bild 18 volle Breite
+// mit Biene, Grundriss-Ebenen deckungsgleich (+ Biene), Karussell deckend mit Weißfilter, Fuß „Über mich“ statt „Nächstes Projekt“.
+import { Picture } from 'astro:assets';
+import { breiten } from '../../scripts/bildbreiten';
+import Blatt from '../../layouts/Blatt.astro';
+import HeroTitel from '../../components/HeroTitel.astro';
+import Textblock from '../../components/Textblock.astro';
+import MarkerOverlay from '../../components/MarkerOverlay.astro';
+import Bildreihe from '../../components/Bildreihe.astro';
+import AxoEbenen from '../../components/AxoEbenen.astro';
+import Vorentwurf from '../../components/Vorentwurf.astro';
+import Bauantrag from '../../components/Bauantrag.astro';
+import Abspann from '../../components/story/Abspann.astro';
+import Weiter from '../../components/story/Weiter.astro';
+import Fadenkreuz from '../../components/Fadenkreuz.astro';
+import FtModell from '../../components/FtModell.astro';
+import FtSpur from '../../components/FtSpur.astro';
+import FtKarussell from '../../components/FtKarussell.astro';
+import FtFertig from '../../components/FtFertig.astro';
+import Preloader from '../../components/Preloader.astro';
+import Biene from '../../components/Biene.astro';
+import heroLinien from '../../../inhalte/projekte/freitreppe-ebertplatz/plaene/hero-linien.svg?raw';
+import { Image } from 'astro:assets';
+import { original, ebene, titel, folge } from '../../data/freitreppe';
+import { story } from '../../data/projektstory';
+import markerDaten from '../../data/marker-freitreppe-ebertplatz.json';
+import axoDaten from '../../data/freitreppe-axo.json';
+import pfeilDaten from '../../data/freitreppe-pfeile.json';
+import pfeile03 from '../../data/freitreppe-pfeile03.json';
+import vorentwurfLinien from '../../../inhalte/projekte/freitreppe-ebertplatz/plaene/vorentwurf-linien.svg?raw';
+import textRoh from '../../../inhalte/projekte/freitreppe-ebertplatz/text.md?raw';
+import '../../styles/projekt.css';
+
+// Projektdaten aus dem Frontmatter von text.md
+const kopfdaten = Object.fromEntries(
+  Array.from((textRoh.split('---')[1] ?? '').matchAll(/^(\w+):\s*"?(.*?)"?\s*$/gm)).map((m) => [m[1], m[2]]),
+);
+
+const PROJEKT = 'Freitreppe Ebertplatz 0?';
+const hero = original['17'];
+
+// Lead (wie bisher, text.md Z. 19)
+const lead = 'Das Reallabor am Ebertplatz setzt eine neue Freitreppe als urbane Intervention, die den Platz direkt mit der Stadt und der nördlichen Straßenkante verbindet. Sitzpodeste und Aufenthaltszonen beleben den öffentlichen Raum und schaffen neue Treffpunkte. Die Intervention fungiert als realer Experimentierraum für partizipative Nutzung und neue Perspektiven der Stadtgestaltung.';
+
+// Leitfragen (text.md Z. 21) – Laufband wie bisher (ohne Fragezeichen, das setzt die Seite in der Projektfarbe)
+const fragen = [
+  'Wie sieht der Ebertplatz in Zukunft aus',
+  'Wie und von wem wird er genutzt',
+  'Was hat Potenzial und kann erhalten werden',
+  'Wie kann eine Partizipation des Ebertplatzes aussehen',
+  'Welche möglichen Ansätze gibt es',
+  'Und: wie können mögliche Ansätze erprobt werden',
+];
+
+const bloecke = {
+  // Z. 23 + Z. 25 (Ratsbeschluss mit Zitat der Pressemitteilung, Quelle steht im Text)
+  phase0: {
+    id: 'phase-0', nr: '01', titel: 'Phase 0',
+    text: [
+      'Fragen, die für die Zukunft des Ebertplatzes bedeutsam sind und jetzt, in der Planungsphase 0, der Vorbereitungsphase für einen Planungswettbewerb, die Stadt Köln, die Stadtöffentlichkeit, die Zwischennutzer*innen, die freien Kunsträume in der Passage und viele weitere Akteure und Akteurinnen am Ebertplatz beschäftigen.',
+      'Am 23. März 2021 beschloss der Rat der Stadt Köln, dass ein zweistufiger Wettbewerb für die Gestaltung des Ebertplatzes erfolgen soll. „In der Vorqualifizierungsphase, also der sogenannten ‚Phase 0‘, soll die Aufgabenstellung unter Einbindung der Erkenntnisse aus der temporären Nutzung (Zwischennutzungskonzept „INTERIM Ebertplatz 2018–2021“) erarbeitet werden. Das Projekt (Zwischennutzung) trägt dazu bei, den Platz wieder attraktiver zu gestalten, Möglichkeiten zur Mitgestaltung des öffentlichen Raumes zu schaffen und Nutzungsideen unter Realbedingungen für den parallel beginnenden Planungsprozess zu erproben.“ (Pressemitteilung: Stadt Köln – Die Oberbürgermeisterin, Amt für Presse- und Öffentlichkeitsarbeit, 29.03.2022)',
+    ],
+  },
+  // Z. 29, Z. 31 + 33 (ein Satz, auf der alten Seite über zwei Zeilen), Z. 35
+  interventionen: {
+    id: 'interventionen', nr: '02', titel: 'Interventionen',
+    text: [
+      'Dazu soll mit drei temporären Interventionen auf dem Ebertplatz ein Beitrag geleistet werden: eine Freitreppe vom Eigelstein, Sitzmöglichkeiten im Bereich der Passage und eine Installation zur Sichtbarkeit der Passage im Straßenraum. Die Interventionen sollen im Sommer 2023 für drei Monate realisiert werden. In dieser Zeit ist die Stadtöffentlichkeit eingeladen, den Bereich in, neben und über der Passage mit den drei Interventionen zu erleben und zu erproben – und Chancen und Potenziale für die mögliche Weiterentwicklung des Ebertplatzes zu diskutieren.',
+      'Die Interventionen wurden im Rahmen des Projektes „Ebertplatz 0?“ von Studierenden im Master Architektur der Technischen Hochschule Köln unter der Leitung von Frau Prof. Yasemin Utku, Dipl.-Ing. Susanne Kohte und Dipl.-Ing. Chris Schroeer-Heiermann geplant. Das Projekt „Ebertplatz 0?“ startete im Oktober 2021 in Kooperation mit dem Brunnen e.V. und Baukultur Nordrhein-Westfalen sowie in Abstimmung mit dem Kulturamt der Stadt Köln, dem Bürgerverein Kölner Eigelstein e.V., der Alten Feuerwache, Zwischennutzenden und weiteren Akteur*innen und Ämtern der Stadt Köln.',
+      'Ziel des Projektes ist es, mit Ideen und Impulsen in Form von eigenen Recherchen, Diskussionen und anhand konkreter Raumkonzepte und -experimente einen Beitrag zur Entwicklung von Möglichkeiten für die weitere Gestaltung und Nutzung des Ebertplatzes zu leisten.',
+    ],
+  },
+  // Z. 53 – Reflexion
+  gelernt: {
+    id: 'gelernt', nr: '03', titel: 'Was ich gelernt habe',
+    text: [
+      'In diesem Masterprojekt am Ebertplatz habe ich gelernt, wie wichtig die Koordination verschiedenster Beteiligter im Bauprozess ist, von Statikern über Bauämter bis hin zu politischen Akteuren. Ich habe erfahren, wie Bauabläufe flexibel angepasst werden müssen, um die unterschiedlichen Anforderungen zu integrieren. Dieses Zusammenspiel von Planung, Politik und Bauablauf hat meine Fähigkeit geschärft, komplexe Prozesse strategisch zu steuern.',
+    ],
+  },
+};
+const textBloecke = [bloecke.phase0, bloecke.interventionen];
+
+// ---- Bilder (jedes Bild nur einmal) ----
+// Fotogruppen (Runde 8a): Eröffnung 04–06 · Modell 07–12 · Vorstellungen 22–52 · Baustelle 56–83 · Fertige Treppe 85–93
+const eroeffnung = folge(4, 6, 'Eröffnung der Freitreppe am Ebertplatz');
+// Runde 8b: Image Trail = Modell 07–12 und Vorstellungen 22–52 in Nummernfolge (fehlende Nummern fallen weg)
+const vorstellungen = [...folge(7, 12, 'Modellfoto der Freitreppe'), ...folge(22, 40, 'Workshop an der TH Köln'), ...folge(41, 52, 'Beteiligung, Ausstellung und Veranstaltungen')];
+// Baustelle: Reihenfolge wie bisher (mit Jo abgestimmte Bau-Folge zuerst, Runde 4: Start mit 75; dann die übrigen nach Nummer).
+// Runde 8a: Bild 83 gehört wieder zur Baustelle (vorher bei der fertigen Treppe).
+const bauFolge = ['75', '69', '68', '70', '71', '76', '80', '81', '83'];
+const bauNummern = folge(56, 83, 'Vorbereitung, Anlieferung und Aufbau der Freitreppe');
+const baustelle = [...bauFolge.map((nr) => bauNummern.find((b) => b.nr === nr)!).filter(Boolean), ...bauNummern.filter((b) => !bauFolge.includes(b.nr))]
+  .map((b, i, alle) => ({ ...b, alt: `Vorbereitung, Anlieferung und Aufbau der Freitreppe – Bild ${i + 1} von ${alle.length}, ${PROJEKT}` }));
+const fertig = folge(85, 93, 'Die fertige Freitreppe am Ebertplatz');
+// Runde 8b: es öffnet sich das erste Querformat aus 85–93 (= 86), die übrigen laufen im Querband in Nummernfolge
+const fertigErst = fertig.find((b) => b.bild.width > b.bild.height) ?? fertig[0];
+const fertigRest = fertig.filter((b) => b !== fertigErst);
+
+// Bild 03 (Lageplan-Diagramm) mit den gezeichneten Pfeilen (Lauf 2, F2), Bild darunter ohne gedruckte Pfeile
+const achse = folge(3, 3, 'Lageplan-Diagramm')[0];
+const achseBild = ebene['03-ohne-pfeile'];
+// Piktogramme (Runde 8b): 20 „Sitzgelegenheiten“ → 13 → 14 → 15 → 16 → 19 „Lichthof“; in 14 und 16 laufen die Pfeile.
+// 19 und 20 haben keine Graufassung (stehen gleich farbig), sonst gleiche Darstellung (Messwerkzeug wie 13–16).
+const PIKTOS = ['20', '13', '14', '15', '16', '19'];
+const diagramme = PIKTOS.map((nr, i) => ({
+  nr, bild: ebene[`${nr}-farbe`] ?? original[nr], grau: ebene[`${nr}-grau`], titel: titel[nr], alt: `${titel[nr]} – Diagramm ${i + 1} von ${PIKTOS.length}, ${PROJEKT}`,
+}));
+// Vorentwurf-Perspektive 18 (Runde 8a: neu aus dem PDF); 19 und 20 stehen seit Runde 8b bei den Piktogrammen
+const p18 = folge(18, 18, 'Perspektive des Vorentwurfs');
+// Runde 8c: Bild 18 über die volle Fensterbreite (contain, nichts abgeschnitten), srcset bis 5120 px (2560 px × 2)
+const b18 = p18[0];
+const b18Breiten = [960, 1366, 1920, 2560, 3200, 3840, 5120].filter((w) => w < b18.bild.width).concat(b18.bild.width);
+// Runde 8c: Preloader-Strichzeichnung (Bild 17, 2048 × 1451) liegt wie das Hero-Bild: volle Fläche, cover, oben angesetzt
+const preLinien = heroLinien.replace('<svg ', '<svg preserveAspectRatio="xMidYMin slice" ');
+// Marker: Bild 18 → komplettes Bild 53, Bild 54 → komplettes Bild 55 (Lage unverändert auf denselben Bildstellen)
+const markerPerspektive = { '18': { schluessel: 'perspektive', feld: markerDaten.perspektive, zurueck: 'Zurück zur Perspektive', bilder: original, projekt: PROJEKT } };
+const markerPlan = { schluessel: 'plan', feld: markerDaten.plan, zurueck: 'Zurück zum Bauantrag', bilder: original, projekt: PROJEKT };
+
+// Auf einen Blick (Standard 5): Ort, Jahr, Team, Typologie, Kategorie, Maßstab – ohne Modul, Rolle, Kontext
+const kd = story('freitreppe-ebertplatz').kenndaten;
+const kopfKenndaten = ([
+  ['Ort', kd.ort], ['Jahr', kd.jahr], ['Team', kopfdaten.team], ['Typologie', kopfdaten.typologie], ['Kategorie', kopfdaten.kategorie],
+  ['Maßstab', kd.massstab],
+] as [string, string | null | undefined][]).filter((z): z is [string, string] => !!z[1]);
+// Kenndaten am Seitenende (Abspann wie W&W: Projekt, Ort, Jahr, Maßstab, dann die übrigen Angaben der bisherigen Seite)
+const abspannExtra: [string, string][] = ([
+  ['Team', kopfdaten.team],
+  ['Leitung', 'Prof. Yasemin Utku, Dipl.-Ing. Susanne Kohte, Dipl.-Ing. Chris Schroeer-Heiermann'],
+  ['Realisierung', 'Sommer 2023 (3 Monate)'],
+  ['Awards', 'polis Award 2024 (2. Platz) · DesignBuildXchange Award 2024'],
+  ['Typologie', kopfdaten.typologie],
+  ['Kontext', `${kopfdaten.kontext} TH Köln`],
+  ['Kategorie', kopfdaten.kategorie],
+  ['Fotos', 'Chris Schroeer-Heiermann'],
+] as [string, string | undefined][]).filter((z): z is [string, string] => !!z[1]);
+---
+
+<Blatt
+  titel="Freitreppe Ebertplatz 0? – Reallabor Köln, Ebertplatz – Jo Chirchietti"
+  beschreibung="Das Reallabor am Ebertplatz setzt eine neue Freitreppe als urbane Intervention, die den Platz direkt mit der Stadt und der nördlichen Straßenkante verbindet."
+  projekt="orange"
+  preloader={{ schluessel: 'jc-preloader-freitreppe', dauerhaft: false }}
+>
+  <!-- Runde 8c: Preloader wie vor 8a – einmal pro Browser-Sitzung, mindestens 4 s (?preloader=1 erzwingt ihn). Strichzeichnung und
+       Bild liegen bildschirmfüllend wie das Hero-Bild (cover, oben angesetzt), damit der Übergang Zeichnung → Bild → Hero passt. -->
+  <Preloader linien={preLinien} bild={hero} mindest={4} widths={[960, 1366, 1920, 2560, hero.width]} sizes={`max(100vw, ${(100 * hero.width / hero.height).toFixed(1)}vh)`} />
+
+  <!-- Orientierung nur als feine Fortschrittslinie in Projektfarbe (wie W&W). Keine Kapitelleiste, keine Kapitelmarken, kein Signet. -->
+  <div class="fortschritt" aria-hidden="true"><i></i></div>
+
+
+  <main class="ft">
+    <!-- 1 Hero: Bild 17 bildschirmfüllend ab Oberkante (cover), milchige Kopfzeile darüber. Keine Bewegung, keine Marker. -->
+    <section class="blatt blatt--voll hero hero--voll ft-hero">
+      <figure class="hero-bild" data-lightbox data-lade="1">
+        <Picture
+          src={hero}
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          alt="Vorentwurf der Freitreppe am Ebertplatz: breite Stufen und Sitzpodeste aus sechseckigen Körpern führen vom Platz hinauf zur Straße, davor skizzierte Figuren, im Hintergrund weiße Baukörper und orange Bäume."
+          widths={[960, 1366, 1920, 2560, hero.width]}
+          sizes={`max(100vw, ${(100 * hero.width / hero.height).toFixed(1)}vh)`}
+          loading="eager"
+          fetchpriority="high"
+          data-gross={hero.src}
+          class="ist-aktiv"
+        />
+      </figure>
+      <HeroTitel titel="Freitreppe Ebertplatz 0?" />
+    </section>
+
+    <!-- 2 Auf einen Blick (wie W&W): Einleitungssatz (Orange, Umbruch wie bisher bei 1920/2560 px) · Lead · Kenndaten -->
+    <section class="blatt kapitel" id="projekt">
+      <div class="auftakt ft-auftakt">
+        <p class="these">Eine Achse durch Erschließung und<br />Schichtbeziehung zwischen Eigelstein<br />und Agnesviertel schaffen.</p>
+        <p class="lead">{lead}</p>
+        <dl class="ft-kd mono">{kopfKenndaten.map(([dt, dd]) => <div><dt>{dt}</dt><dd>{dd}</dd></div>)}</dl>
+      </div>
+    </section>
+
+    <!-- 3 Schlagzeilen (Runde 8c: wie W&W/Urzelle): der Block heftet sich an, beide Zeilen im selben Feld. Die Frage blendet ein
+         (leicht wachsend) und wieder aus, dann erscheint „Erhalt statt Abriss!“ und bleibt – immer nur eine Zeile sichtbar.
+         Rückwärts beim Zurückscrollen. Ruhig / ohne JS: beide Zeilen untereinander (wie W&W). -->
+    <section class="blatt ft-wechsel" data-wechsel>
+      <div class="ft-wechsel-halter">
+        <p class="titel ft-wechsel-zeile">Wie sieht der Ebertplatz in Zukunft aus<b>?</b></p>
+        <p class="titel ft-wechsel-zeile">Erhalt statt Abriss<b>!</b></p>
+      </div>
+    </section>
+
+    <!-- 4 Mitte (Reihenfolge der bisherigen Seite) -->
+    <!-- Vorentwurf (Bild 21): Strichzeichnung → Bäume → Bild, unverändert; die Fotos darunter jetzt als Image Trail und Modell -->
+    <Vorentwurf
+      id="vorentwurf"
+      bild={ebene['21-farbe']}
+      linien={vorentwurfLinien}
+      alt="Vorentwurf – Draufsicht: die Freitreppe aus sechseckigen Podesten zwischen den Bäumen des Ebertplatzes."
+      titel={titel['21']}
+    />
+
+    <!-- Runde 8c: Laufband und Textblöcke direkt unter dem Vorentwurf (danach der Image Trail). Laufband: die Leitfragen wie bisher; für Bildschirmleser und ohne Bewegung als normaler Text -->
+    <p class="sr-only">{fragen.map((f) => `${f}?`).join(' ')}</p>
+    <div class="laufband laufband--fragen titel" aria-hidden="true">
+      <div class="laufband-zug">
+        {[0, 1].map((k) => fragen.map((f) => <span class:list={[k === 1 && 'doppel']}>{f}<b>?</b><i></i></span>))}
+      </div>
+    </div>
+
+    <!-- Textblöcke (Standard 6): Phase 0 · Interventionen nebeneinander, gleich groß, klappen nach unten auf, immer nur einer offen -->
+    <section class="blatt kapitel" id="texte">
+      <div class="klapp-zeile ft-textreihe">
+        {textBloecke.map((k) => (
+          <Textblock id={k.id} nr={k.nr} titel={k.titel} aufklappbar anriss={k.text[0]} gruppe="ft-texte">
+            <div class="fliess">{k.text.map((a) => <p>{a}</p>)}</div>
+          </Textblock>
+        ))}
+      </div>
+    </section>
+
+    <!-- Fotos 07–12 und 22–52: Image Trail (Runde 8b: mit den Modellfotos) -->
+    <section class="blatt kapitel ft-gruppe" id="vorstellungen">
+      <FtSpur bilder={vorstellungen} name="Vorstellungen des Entwurfs in Seminaren und Präsentationen" />
+    </section>
+
+    <!-- Fotos 04–06: Eröffnung – „Maus blättert“ (Runde 8b: statt der Modellfotos; die Reihe 04–06 entfällt) -->
+    <section class="blatt kapitel ft-gruppe" id="eroeffnung">
+      <FtModell bilder={eroeffnung} name="Eröffnung" />
+    </section>
+
+    <!-- Konzept: Bild 02 geteilt und animiert (unverändert) -->
+    <AxoEbenen
+      id="konzept"
+      oben={ebene['02-oben']}
+      unten={ebene['02-unten']}
+      orange={ebene['02-orange']}
+      ganz={original['02']}
+      daten={axoDaten}
+      alt="Explosions-Axonometrie des Ebertplatzes: oben die Platzebene, darunter die Passagenebene, die orangen Interventionen sind hervorgehoben."
+    />
+
+    <!-- Bild 03 mit den gezeichneten Pfeilen (unverändert; der Text „Interventionen“ steht jetzt in der Textreihe), Piktogramme -->
+    <section class="blatt kapitel" id="achse">
+      <figure class="ft-achse" style={`--ar:${(achse.bild.width / achse.bild.height).toFixed(4)}`}>
+        <div class="reihe-feld reihe--papier" data-messbild data-lightbox>
+          <Image src={achseBild} alt={achse.alt} widths={breiten(achseBild, undefined, 640)} sizes="92vw" loading="lazy" data-gross={achse.bild.src} />
+          <svg class="ft-pfeile03" viewBox={`0 0 ${pfeile03.w} ${pfeile03.h}`} aria-hidden="true" data-pfeile03>
+            {pfeile03.pfade.map((p: any) => p.spitze
+              ? <path class="pf03-spitze" d={p.d} fill={pfeile03.farbe} data-zu={p.zu} />
+              : <path class="pf03-linie" d={p.d} fill="none" stroke={pfeile03.farbe} stroke-width={p.b} stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-x={p.x} />)}
+          </svg>
+        </div>
+        <figcaption class="mono">{achse.titel}</figcaption>
+      </figure>
+      <Bildreihe bilder={diagramme} farbe mess mobil={2} pfeile={pfeilDaten} farbStart={0.85} />
+    </section>
+
+    <!-- Entwurf: Bild 18 (neu aus dem PDF, Marker „Ausführungsplan“ → Bild 53); 19 und 20 stehen jetzt bei den Piktogrammen -->
+    <!-- Runde 8c: über die volle Fensterbreite, nicht beschnitten (Höhe nach Seitenverhältnis); Marker passgenau (Prozent der Bildmaße),
+         die Biene trägt ihn beim ersten vollständigen Erscheinen an seinen Platz -->
+    <section class="blatt kapitel ft-18" id="entwurf">
+      <Bildreihe bilder={p18} mess avif marker={markerPerspektive} widths={b18Breiten} sizes="100vw" />
+    </section>
+
+    <!-- Planung: Bauantragspläne (Lageplan 1:500 → Grundriss 1:200 → Bild 54); über Plan 54 das CAD-Fadenkreuz -->
+    <Bauantrag id="planung" titel={titel['54']} marker={markerPlan} />
+
+    <!-- Fotos 56–83: Baustelle als Karussell (vorher Diashow + Raster) -->
+    <section class="blatt kapitel ft-gruppe" id="bau">
+      <FtKarussell bilder={baustelle} name="Baustelle" />
+    </section>
+
+    <!-- Fotos 85–93: Fertige Treppe – Öffnen + Querband, Abschluss der Seitenmitte -->
+    <FtFertig id="ergebnis" erst={fertigErst} rest={fertigRest} name="Fertige Treppe" nachweis="Fotos: Chris Schroeer-Heiermann" />
+
+    <!-- 5 Kenndaten am Seitenende (wie W&W) mit „Was ich gelernt habe“ zum Aufklappen, danach der Fuß -->
+    <Abspann id="freitreppe-ebertplatz" extra={abspannExtra}>
+      <Textblock id={bloecke.gelernt.id} nr={bloecke.gelernt.nr} titel={bloecke.gelernt.titel} aufklappbar anriss={bloecke.gelernt.text[0]}>
+        <div class="fliess">{bloecke.gelernt.text.map((a) => <p>{a}</p>)}</div>
+      </Textblock>
+    </Abspann>
+    <!-- Runde 8c: nur hier „Über mich“ (Porträt) statt „Nächstes Projekt“ -->
+    <Weiter id="freitreppe-ebertplatz" ueberMich />
+  </main>
+  <MarkerOverlay daten={markerDaten} datei="marker-freitreppe-ebertplatz.json" />
+  <!-- CAD-Fadenkreuz nur über Plan 54 (X/Y in Originalpixeln), außerhalb der normale Cursor -->
+  <Fadenkreuz bereich="[data-kreuz]" />
+  <!-- Runde 8c: Biene wie vor 8a – trägt die Marker „Ausführungsplan“ auf Bild 18 und Plan 54 an ihren Platz (Farbe #EF7D1B) -->
+  <Biene />
+</Blatt>
+
+<style is:global>
+  /* ---- Runde 8a: ein einziges Orange #EF7D1B für alles, was auf dieser Seite orange ist (Schrift, Linien, Rahmen, Scanlinie,
+     Marker, Fortschrittslinie, Cursor-Spur, Hover, Feld in der Kopfzeile). Bewusst ohne dunklere Text-Variante (Kontrast ca. 2,8 : 1). ---- */
+  html.p-orange:has(main.ft) { --akzent: #EF7D1B; --akzent-text: #EF7D1B; --akzent-flaeche: #EF7D1B; --hell: #EF7D1B; }
+  /* Mess-Linien des Bildwerkzeugs: vorher 55 % Deckkraft der Projektfarbe → volle Projektfarbe */
+  main.ft .mess-h, main.ft .mess-v { background: var(--akzent); }
+
+  /* ---- Standard: weißer Hintergrund, keine Rasterlinien, kein Planblatt-Rahmen, kein „[Überspringen]“ ---- */
+  html:has(main.ft) { --grund: #fff; --raster: transparent; }
+  main.ft .blatt { background-image: none; }
+  main.ft .rahmen { display: none; }
+  main.ft .skip { display: none; }
+  .fortschritt { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 60; pointer-events: none; }
+  .fortschritt i { position: absolute; inset: 0; background: var(--akzent); transform-origin: 0 50%; transform: scaleX(var(--weg, 0)); }
+
+  /* ---- 1 Hero: volle Fensterhöhe, Bild ab Oberkante (cover), milchige Kopfzeile, Titel auf Milchfeld oben ----
+     Runde 8b: Bildlage oben (50 % 0 %), Beschnitt nur unten. Titel unten rechts. Keine Bewegung: das Einfahren des Titels entfällt. */
+  .ft-hero { --milch: color-mix(in srgb, #fff 80%, transparent); --titel-gr: clamp(1.9rem, 4.4vw, 4rem); }
+  .ft-hero.hero--voll { height: 100vh; height: 100svh; min-height: 520px; }
+  .ft-hero .hero-bild picture { position: absolute; inset: 0; }
+  .ft-hero .hero-bild img { object-position: 50% 0%; } /* Runde 8b: Bild oben angesetzt, abgeschnitten wird nur unten */
+  /* Runde 8b: Titel unten rechts (Standard 27.11.), auf der leeren Platzfläche im Vordergrund */
+  .ft-hero .hero-text.hero-titel {
+    bottom: calc(var(--rand) + var(--grid) / 2);
+    padding: 6px 14px 8px; border-radius: 10px;
+    background: var(--milch); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .ft-hero .hero-titel h1 { font-size: var(--titel-gr); line-height: 1.05; }
+
+  /* ---- 2 Auf einen Blick wie W&W: Einleitungssatz · Lead · Kenndaten ---- */
+  main.ft .ft-auftakt .these { margin: 0; max-width: none; }
+  main.ft .ft-auftakt .lead { margin: 0 0 1em; max-width: 30rem; }
+  @media (min-width: 1024px) { main.ft .ft-auftakt { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 0.9fr); gap: var(--grid); } }
+  .ft-kd { display: grid; gap: 4px; margin: 0; font-size: 0.75rem; line-height: 1.35; }
+  .ft-kd div { display: grid; grid-template-columns: 6.5em 1fr; gap: 8px; border-bottom: 1px solid var(--linie); padding: 3px 0; }
+  .ft-kd dt { color: var(--grau); }
+  .ft-kd dd { margin: 0; }
+
+  /* ---- 3 Schlagzeilen (wie Urzelle Runde 7e: Einblenden beginnt schon beim Hereinscrollen, kein leerer Vorlauf) ----
+     Runde 8c: wie W&W – beide Zeilen im selben Feld (grid-area 1/1), nacheinander; nie beide gleichzeitig */
+  .ft-wechsel { padding: calc(var(--rand) + 2 * var(--grid)) calc(var(--rand) + var(--grid)); }
+  .ft-wechsel-halter { overflow-x: clip; }
+  .ft-wechsel-zeile { margin: 0 0 0.3em; font-size: clamp(1.4rem, 5vw, 4.6rem); text-transform: uppercase; }
+  .ft-wechsel-zeile b { font-weight: inherit; color: var(--akzent-text); }
+  .anim .ft-wechsel { height: 190svh; padding: 0; }
+  .anim .ft-wechsel-halter { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; text-align: center; padding: 0 calc(var(--rand) + var(--grid)); }
+  .anim .ft-wechsel-zeile { grid-area: 1 / 1; margin: 0; max-width: 15em; opacity: 0; }
+
+  /* ---- 4 Mitte ---- */
+  /* Vorentwurf: die frühere Diashow-Zeile darunter ist leer */
+  main.ft .ve-dias:empty { display: none; }
+  /* Fotogruppen: Bildzeile mit dem Gruppennamen (Typografie der Bildzeilen) */
+  main.ft .ft-gruppe .reihe-titel { margin-top: 5px; }
+  main.ft .ft-zeile { color: var(--grau); }
+  /* Textblöcke: zwei gleich große Blöcke in einer Reihe; der geöffnete nimmt die ganze Reihe ein (wie W&W/Urzelle) */
+  /* Runde 8b: Blockbreite wie bei Urzelle (ein Drittel von 36 Rastern), zwei Blöcke mittig; klarer Abstand unter dem Laufband */
+  .ft-textreihe { --blockbreite: calc((min(100vw - 2 * var(--rand) - 2 * var(--grid), 36 * var(--grid)) - 2 * var(--grid)) / 3); align-items: stretch; width: min(100%, 36 * var(--grid)); margin-inline: auto; gap: var(--grid); grid-template-columns: minmax(0, 1fr); }
+  main.ft #texte { padding-top: calc(2 * var(--grid)); }
+  main.ft .laufband--fragen { margin-top: calc(2 * var(--grid)); }
+  .ft-textreihe:has(.textblock.offen) { align-items: start; }
+  @media (min-width: 900px) {
+    .ft-textreihe { grid-template-columns: repeat(2, var(--blockbreite)); justify-content: center; }
+    .ft-textreihe .textblock.offen { grid-column: 1 / -1; order: -1; }
+  }
+  .ft-textreihe .klapp-titel { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: normal; word-break: normal; } /* keine Silbentrennung */
+  .ft-textreihe .fliess { max-width: none; }
+  /* Bild 03: Pfeile deckungsgleich (viewBox = Bildpixel) */
+  .ft-achse { margin: 0; }
+  .ft-achse .reihe-feld { aspect-ratio: var(--ar); }
+  .ft-achse figcaption { padding-top: 5px; color: var(--grau); }
+  .ft-pfeile03 { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* Fadenkreuz über Plan 54: der normale Cursor der Seite tritt dort zurück */
+  .fk-zeigt .cursor-quadrat, .fk-zeigt .cursor-spur { visibility: hidden; }
+
+  /* ---- 5 Seitenende wie W&W ---- */
+  main.ft .ab-text .textblock { margin: 0; }
+  main.ft .weiter { --grund: #000; --text: #fff; --grau: #b8b8b8; --linie: #555; background: #000; color: #fff; padding: calc(1.25 * var(--grid)) calc(var(--rand) + var(--grid)) var(--grid); }
+  main.ft .weiter .w-karte { width: min(100%, 15 * var(--grid)); margin-inline: auto; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); background: #000; }
+  main.ft .weiter .w-bild { aspect-ratio: 16 / 10; }
+  main.ft .weiter .w-text { gap: 6px; padding: 12px 14px; }
+  main.ft .weiter .w-titel { font-size: clamp(1.3rem, 2vw, 1.9rem); }
+  main.ft .weiter .w-ort, main.ft .weiter .w-satz { font-size: 0.8125rem; }
+  main.ft .weiter .w-knopf { min-height: 40px; padding: 0 12px; font-size: 0.875rem; }
+  main.ft .weiter .w-kontakt { width: min(100%, 15 * var(--grid)); margin: 8px auto 0; }
+  main.ft .weiter .w-karte:focus-visible { outline-color: #fff; }
+
+  /* ---- Runde 8c ---- */
+  /* Preloader: Bühne bildschirmfüllend wie das Hero-Bild (cover, oben angesetzt) → Zeichnung, Bild und Hero liegen deckungsgleich.
+     Die Angaben (Prozent, Linie, Schriftfeld) stehen auf Milchfeldern über der Zeichnung; kein Knopf „Überspringen“ (Standard 11),
+     Klick / Esc / Enter überspringen weiterhin. */
+  .preloader:has(~ main.ft) .buehne--fest { left: 0; top: 0; width: 100%; height: max(100%, 520px); --seite: 100vw; }
+  .preloader:has(~ main.ft) .pre-innen img { object-fit: cover; object-position: 50% 0%; }
+  .preloader:has(~ main.ft) .rahmen, .preloader:has(~ main.ft) .pre-skip { display: none; }
+  .preloader:has(~ main.ft) .blatt-fuss, .preloader:has(~ main.ft) .pre-prozent {
+    background: color-mix(in srgb, #fff 80%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 10px;
+  }
+  .preloader:has(~ main.ft) .pre-prozent { padding: 2px 12px 4px; }
+  .preloader:has(~ main.ft) .blatt-fuss { padding: 10px 14px; }
+  /* Bild 18 über die volle Fensterbreite (wie der Vorentwurf randlos), Höhe nach Seitenverhältnis, nichts abgeschnitten */
+  main.ft .ft-18 { padding-inline: 0; }
+  main.ft .ft-18 .reihe-bild { margin: 0; width: 100%; }
+  main.ft .ft-18 .reihe-feld { width: 100%; aspect-ratio: var(--ar); }
+  main.ft .ft-18 .reihe-picture, main.ft .ft-18 .reihe-feld img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  /* Biene in Projektfarbe (Linien und Spur #EF7D1B, Körper weiß) */
+  html:has(main.ft) .biene-ebene .biene * { stroke: var(--akzent); }
+  html:has(main.ft) .biene-ebene .biene .auge { fill: var(--akzent); }
+  html:has(main.ft) .biene-ebene .flug-spur path { stroke: var(--akzent); }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { projektseite } from '../../scripts/projektseite';
+  import { bewegt } from '../../scripts/effekte';
+  import { ebenenAktiv, nurSichtbar, deck, SCRUB } from '../../scripts/szene';
+
+  gsap.registerPlugin(ScrollTrigger);
+  projektseite();
+  import '../../scripts/story';
+  const kl = (x: number) => Math.max(0, Math.min(1, x));
+
+  if (bewegt()) {
+    // 3 Schlagzeilen (Runde 8c: genau wie die Statements bei W&W bzw. die Schlagzeilen der Urzelle): Zeile 1 blendet ein
+    //   (leicht wachsend) und wieder aus, dann Zeile 2; Zeile 2 bleibt stehen. Nie beide gleichzeitig sichtbar.
+    //   vor = Hereinscrollen (Zeile 1 blendet schon ein) · p = angehefteter Teil: Zeile 1 steht bis 0,3, geht bis 0,5 ·
+    //   Zeile 2 kommt 0,5 … 0,7 und bleibt. Nur opacity + transform, kein Layout-Lesen.
+    const wechsel = document.querySelector<HTMLElement>('[data-wechsel]');
+    if (wechsel) {
+      const zeilen = Array.from(wechsel.querySelectorAll<HTMLElement>('.ft-wechsel-zeile'));
+      let vor = 0, p = 0, zuletzt = '';
+      const zeige = () => {
+        const schluessel = vor.toFixed(4) + p.toFixed(4);
+        if (schluessel === zuletzt) return;
+        zuletzt = schluessel;
+        // Urzelle: Zeile 2 ab 0,45 (überlappt 0,45–0,5 mit dem Ausblenden von Zeile 1). Runde 8c: erst ab 0,5, damit nie
+        // beide gleichzeitig zu sehen sind; Dauer wie dort (0,2 aus, 0,2 ein).
+        const werte = [
+          { rein: vor, raus: kl((p - 0.3) / 0.2) },
+          { rein: kl((p - 0.5) / 0.2), raus: 0 },
+        ];
+        zeilen.forEach((z, i) => {
+          const { rein, raus } = werte[i];
+          deck(z, rein * (1 - raus));
+          const t = `scale(${(0.95 + 0.05 * rein + 0.05 * raus).toFixed(4)})`;
+          if (z.style.transform !== t) z.style.transform = t;
+        });
+      };
+      ScrollTrigger.create({ trigger: wechsel, start: 'top 100%', end: 'top 55%', scrub: SCRUB, onUpdate: (s) => { vor = s.progress; zeige(); }, onRefresh: (s) => { vor = s.progress; zeige(); } });
+      ScrollTrigger.create({
+        trigger: wechsel, start: 'top top', end: 'bottom bottom', scrub: SCRUB,
+        onUpdate: (s) => { p = s.progress; zeige(); }, onRefresh: (s) => { p = s.progress; zeige(); },
+        onToggle: (s) => ebenenAktiv(zeilen, s.isActive),
+      });
+      zeige();
+    }
+
+    // Laufband: außerhalb des Bildschirms anhalten
+    document.querySelectorAll<HTMLElement>('.laufband').forEach((lb) => nurSichtbar(lb, (s) => lb.classList.toggle('steht', !s)));
+
+    // Bild 03 (Lauf 2, F2): Pfeile zeichnen sich scrollgebunden von links nach rechts (stroke-dashoffset), die Spitze
+    //   erscheint, wenn ihre Linie ankommt. Ohne Bewegung / ohne JS stehen die Pfeile fertig da.
+    const svg = document.querySelector<SVGSVGElement>('[data-pfeile03]');
+    if (svg) {
+      const linien = Array.from(svg.querySelectorAll<SVGPathElement>('.pf03-linie'));
+      const spitzen = Array.from(svg.querySelectorAll<SVGPathElement>('.pf03-spitze'));
+      const werte = linien.map(() => NaN);
+      linien.forEach((l) => { l.style.strokeDasharray = '1'; l.style.strokeDashoffset = '1'; });
+      spitzen.forEach((s) => { s.style.opacity = '0'; });
+      const zeichne = (p: number) => {
+        linien.forEach((l, i) => {
+          const start = Number(l.dataset.x || 0) * 0.4; // weiter links beginnt früher
+          const v = kl((p - start) / 0.75);
+          if (v === werte[i]) return;
+          werte[i] = v;
+          l.style.strokeDashoffset = (1 - v).toFixed(4);
+        });
+        spitzen.forEach((s) => {
+          const o = werte[Number(s.dataset.zu || 0)] >= 0.98 ? '1' : '0';
+          if (s.style.opacity !== o) s.style.opacity = o;
+        });
+      };
+      ScrollTrigger.create({
+        trigger: svg, start: 'top 80%', end: 'bottom 35%', scrub: SCRUB,
+        onUpdate: (s) => zeichne(s.progress), onRefresh: (s) => zeichne(s.progress),
+      });
+      zeichne(0);
+    }
+  }
+</script>

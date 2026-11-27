@@ -1,0 +1,246 @@
+---
+// FREITREPPE Runde 6, Punkt 4: Szene „Bauantragspläne“ – steht allein auf der Seite (Prinzip W&W Grundriss.astro):
+//  1. Lageplan M 1:500 ohne Entwurf (A3_Lageplan_1_500_leer) – seit Lauf 2 (F5) das ganze Blatt, bühnenfüllend
+//     (scripts/freitreppe-runde6.mjs bauantrag, LAGEPLAN=ausschnitt = alter Ausschnitt 2,5 × Grundriss)
+//  2. Zoom auf den Grundriss M 1:200 ohne Entwurf (A3_Grundriss_1_200_leer), deckungsgleich – Lage per Formsuche
+//     (scripts/freitreppe-runde6.mjs bauantrag → src/data/freitreppe-bauantrag.json)
+//  3. langsam erscheint der Entwurf (Überblendung) → 4. Endzustand A3_Grundriss_1_200 (= Bild 54, gleicher Ausschnitt),
+//     Marker „Ausführungsplan“ (→ Bild 55) wie bisher auf Bild 54. Runde 8a: CAD-Fadenkreuz mit X/Y (Originalpixel), ohne Lupe.
+// Bühne hat das Seitenverhältnis von Bild 54; alle drei Bilder sind gleich groß gerendert (3784 × 2992), Blattfarbe eingerechnet.
+// Mobil / ohne Bewegung / ohne JS: Lageplan und Endzustand untereinander.
+// Übergang umschaltbar (wie URZELLE ?zoom=rahmen, UrzLageplan.astro):
+//   Standard (?zoom=rahmen): der Rahmen des Lageplans wächst beim Scrollen bis zum Vollbild (clip-path: inset() einer
+//     Vollbild-Ebene, keine width/height-Änderung), gleichzeitig Zoom auf dasselbe Ziel wie bisher. Danach erscheint im
+//     Rahmen in bisheriger Größe davor erst der leere Grundriss 1:200, dann der Entwurf darüber; der Lageplan bleibt als
+//     Vollbild dahinter, abgeblendet auf HINTERGRUND (Skript). Bildfuß blendet beim Wachsen aus, mit dem Rahmen wieder ein.
+//     ?ruhig=1 (ab 900 px): direkt der Endzustand.
+//   ?zoom=alt: bisheriger Zoom im festen Rahmen.
+import { Image, getImage } from 'astro:assets';
+import Marker from './Marker.astro';
+import { breiten } from '../scripts/bildbreiten';
+import lageplan from '../assets/freitreppe/r8b/bauantrag/lageplan-leer-blatt.jpg'; // Runde 8b: Blatt weiß
+// Runde 8c: leerer Grundriss affin auf Bild 54 ausgerichtet (war leicht skaliert/verdreht, bis 8 px Versatz),
+// Passung des Lageplans neu gemessen (scripts/freitreppe-r8c-grundriss.mjs, Prüfung _feedback/runde8c/)
+import leer from '../assets/freitreppe/r8c/bauantrag/grundriss-leer-blatt.jpg';
+import entwurf from '../assets/freitreppe/r8b/bauantrag/entwurf-blatt.jpg'; // = orig/54.jpg mit eingerechneter Blattfarbe
+import daten from '../data/freitreppe-bauantrag.json';
+
+interface Props {
+  titel: string; // „Bauantragspläne“
+  marker?: { feld: { breite: number; hoehe: number; marker: any[] }; zurueck?: string; bilder: Record<string, ImageMetadata>; projekt: string };
+  id?: string;
+}
+const { titel, marker, id } = Astro.props;
+const p = daten.passung;
+const ar = entwurf.width / entwurf.height;
+// Lageplan ist links/rechts auf den Planinhalt zugeschnitten (scripts/freitreppe-lageplan-zuschnitt.mjs); er liegt in der Bühne
+// an exakt derselben Stelle wie vorher (Anteile der alten, vollen Bildbreite) → Passung/Zoom-Ziel/Marker unverändert gültig
+const zs = (daten as any).lageplanZuschnitt as { w: number; x0: number; x1: number } | undefined;
+const lx = zs ? zs.x0 / zs.w : 0, lb = zs ? (zs.x1 - zs.x0) / zs.w : 1;
+const gross = async (b: ImageMetadata) => (await getImage({ src: b })).src;
+const sizes = '(min-width: 900px) min(92vw, (100svh - 120px) * 1.265), 92vw';
+---
+
+<section class="blatt bauantrag" id={id} data-bauantrag data-lade="3" data-passung={JSON.stringify(p)} data-zuschnitt={`${lx.toFixed(5)},${lb.toFixed(5)}`} style={`--ar:${ar.toFixed(4)};--lx:${(lx * 100).toFixed(4)}%;--lb:${(lb * 100).toFixed(4)}%`}>
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  <div class="ba-buehne">
+    <div class="ba-welt">
+      <figure class="ba-von" data-messbild>
+        <Image class="ist-aktiv" src={lageplan} alt="Lageplan des Ebertplatzes im Maßstab 1:500, ohne Entwurf." widths={breiten(lageplan)} sizes={sizes} loading="lazy" data-gross={await gross(lageplan)} />
+        <figcaption class="mono">Lageplan · M 1:500</figcaption>
+      </figure>
+      <!-- Runde 8a: über Plan 54 nur das CAD-Fadenkreuz mit X/Y in Originalpixeln (Fadenkreuz.astro, bereich="[data-kreuz]"),
+           ohne Lupe und ohne Mess-Werkzeug (vorher data-messbild) -->
+      <figure class="ba-nach" data-kreuz data-lightbox data-markerfeld={marker ? 'plan' : undefined}>
+        <Image class="ba-leer" src={leer} alt="" widths={breiten(leer)} sizes={sizes} loading="lazy" />
+        <Image class="ba-entwurf ist-aktiv" src={entwurf} alt={`${titel} – Grundriss der Freitreppe im Maßstab 1:200, FREITREPPE EBERTPLATZ 0?`} widths={breiten(entwurf)} sizes={sizes} loading="lazy" data-gross={await gross(entwurf)} />
+        {marker && <Marker feld={marker.feld} zurueck={marker.zurueck} bilder={marker.bilder} projekt={marker.projekt} />}
+        <figcaption class="mono">{titel} · M 1:200</figcaption>
+      </figure>
+    </div>
+    <p class="bild-fuss mono">
+      <span><span data-ba-titel>Lageplan</span> · <span data-ba-massstab>M 1:500</span><i class="zs-leiste"></i></span>
+      <span class="ba-hinweis">Marker öffnet den Ausführungsplan</span>
+    </p>
+  </div>
+</section>
+
+<style is:global>
+  /* ---- Grundzustand (mobil / ohne Bewegung / ohne JS): Lageplan und Endzustand untereinander ---- */
+  .bauantrag { padding: calc(var(--rand) + var(--grid)); }
+  .ba-welt { display: grid; gap: calc(2 * var(--grid)); }
+  .ba-von, .ba-nach { position: relative; margin: 0; background: var(--grund); }
+  .ba-von img, .ba-nach img { display: block; width: 100%; height: auto; }
+  .ba-nach .ba-leer { display: none; }
+  .ba-von figcaption, .ba-nach figcaption { padding-top: 5px; color: var(--grau); }
+  .ba-buehne > .bild-fuss { display: none; }
+
+  /* ---- Szene (angeheftet, ab 900 px mit Bewegung) ---- */
+  .bauantrag.szene-an { height: 100svh; min-height: 520px; overflow: hidden; padding: 0; display: grid; place-items: center; }
+  .szene-an .ba-buehne {
+    --bb: min(100cqw - 2 * var(--rand) - 2 * var(--grid), (100svh - 2 * var(--rand) - 3 * var(--grid)) * var(--ar));
+    position: relative; width: var(--bb); aspect-ratio: var(--ar);
+  }
+  .szene-an .ba-welt { position: absolute; inset: 0; display: block; overflow: hidden; outline: 1px solid var(--linie); }
+  .szene-an .ba-von, .szene-an .ba-nach { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: var(--ar); transform-origin: 0 0; }
+  .szene-an .ba-von img, .szene-an .ba-nach img { position: absolute; inset: 0; height: 100%; }
+  /* Lageplan nur als zugeschnittener Planinhalt, an derselben Stelle der Bühne wie das frühere volle Bild (Ränder bleiben leer) */
+  .szene-an .ba-von img { inset: 0 auto 0 var(--lx); width: var(--lb); }
+  .szene-an .ba-nach .ba-leer { display: block; }
+  .szene-an .ba-von figcaption, .szene-an .ba-nach figcaption { display: none; }
+  /* Lauf 2, F5: Grundriss leer + Entwurf erschienen nicht. Ursache: visibility: hidden im CSS – deck() (scripts/szene.ts)
+     setzt beim Einblenden nur die eigene Inline-Angabe zurück (''), das CSS galt weiter. Sichtbarkeit steuert jetzt allein deck(). */
+  .szene-an .ba-nach { opacity: 0; pointer-events: none; }
+  .szene-an .ba-entwurf { opacity: 0; }
+  .szene-an .ba-nach .gr-marker { opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+  .szene-an.ba-fertig .ba-nach { pointer-events: auto; }
+  .szene-an.ba-fertig .ba-welt { overflow: visible; } /* Marker-Label darf über den Planrand ragen */
+  .szene-an.ba-fertig .ba-von { pointer-events: none; }
+  .szene-an.ba-fertig .ba-nach .gr-marker { opacity: 1; pointer-events: auto; }
+  .szene-an .ba-buehne > .bild-fuss { display: flex; justify-content: space-between; gap: 12px; position: absolute; left: 0; right: 0; top: 100%; padding-top: 5px; color: var(--grau); }
+  /* Maßstabsleiste wächst mit dem Zoom (wie W&W Grundriss) */
+  .ba-buehne .zs-leiste { display: inline-block; width: calc(var(--grid) * var(--ml, 1)); height: 5px; margin-left: 12px; border: 1px solid var(--text); border-top: 0; vertical-align: middle; }
+  .ba-buehne .bild-fuss > span:first-child { padding: 2px 6px 2px 0; }
+  .ba-hinweis { opacity: 0; transition: opacity 0.25s ease; }
+  .ba-fertig .ba-hinweis { opacity: 1; }
+  @media (max-width: 1099px) { .ba-hinweis { display: none; } }
+  /* ?zoom=rahmen: Vollbild-Ebene mit dem Lageplan (Lage per Skript beim Vermessen), darüber der vordere Rahmen (.ba-welt),
+     Bildfuß darüber; [Überspringen] (z 6) und die festen Elemente bleiben oben. */
+  .ba-voll { position: absolute; z-index: 1; overflow: hidden; background: var(--grund); }
+  .szene-an.ba-rahmen .ba-welt { z-index: 2; }
+  .szene-an.ba-rahmen .ba-buehne > .bild-fuss { z-index: 3; }
+  .szene-an.ba-rahmen .ba-buehne > .bild-fuss > span { background: var(--grund); }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { bit, bewegt, szeneErlaubt, ueberspringen, zoomMatrix, type Passung } from '../scripts/effekte';
+  import { szene, deck } from '../scripts/szene';
+
+  // ?zoom=rahmen: Deckkraft des Lageplans (Vollbild) hinter dem vorderen Rahmen im Endzustand (0 … 1)
+  const HINTERGRUND = 0.25;
+
+  const art: 'rahmen' | 'alt' = /[?&]zoom=alt/.test(location.search) ? 'alt' : 'rahmen';
+  const ruhigEnde = art === 'rahmen' && !bewegt() && window.matchMedia('(min-width: 900px)').matches;
+  const sek = document.querySelector<HTMLElement>('[data-bauantrag]');
+  if (sek && (szeneErlaubt() || ruhigEnde)) {
+    sek.classList.add('szene-an');
+    if (art === 'rahmen') sek.classList.add('ba-rahmen');
+    const p: Passung = JSON.parse(sek.dataset.passung || '{}');
+    const buehne = sek.querySelector<HTMLElement>('.ba-buehne')!;
+    const von = sek.querySelector<HTMLElement>('.ba-von')!;
+    const nach = sek.querySelector<HTMLElement>('.ba-nach')!;
+    const entwurf = sek.querySelector<HTMLElement>('.ba-entwurf')!;
+    const titel = sek.querySelector<HTMLElement>('[data-ba-titel]')!;
+    const massstab = sek.querySelector<HTMLElement>('[data-ba-massstab]')!;
+    const leiste = sek.querySelector<HTMLElement>('.zs-leiste')!;
+    const namen = ['Lageplan', 'Grundriss', sek.querySelector('.ba-nach figcaption')!.textContent!.split(' · ')[0]];
+    const weich = gsap.parseEase('power2.inOut');
+    const kl = (x: number) => Math.max(0, Math.min(1, x));
+    let stufe = -1, fertigAlt = false, leisteAlt = '', breite = 0, pass = '';
+    const welt = sek.querySelector<HTMLElement>('.ba-welt')!;
+    const fuss = sek.querySelector<HTMLElement>('.ba-buehne > .bild-fuss')!;
+    // ?zoom=rahmen: Lageplan in eine Vollbild-Ebene; darin liegt er genau auf dem Bühnenrahmen (gleiche Zoom-Matrix wie bisher)
+    const [zl, zb] = (sek.dataset.zuschnitt || '0,1').split(',').map(Number); // Zuschnitt des Lageplans (Anteile der Bühnenbreite)
+    let fussL = 0, fussR = 0, fussAn = false;
+    let voll: HTMLElement | null = null, clipR = [0, 0, 0, 0], clipAlt = '';
+    if (art === 'rahmen') {
+      voll = document.createElement('div');
+      voll.className = 'ba-voll';
+      buehne.prepend(voll);
+      voll.append(von);
+    }
+    // Maße nur beim Vermessen (refresh), nicht beim Scrollen
+    const messen = () => {
+      breite = buehne.offsetWidth;
+      pass = `translate(${(p.tx * breite).toFixed(2)}px, ${(p.ty * breite).toFixed(2)}px) rotate(${p.grad}deg) scale(${p.s})`;
+      von.dataset.m = '';
+      if (voll) {
+        const s = sek.getBoundingClientRect(), b = buehne.getBoundingClientRect();
+        const vw = document.documentElement.clientWidth, vh = sek.offsetHeight;
+        const bx = b.left, by = b.top - s.top, bh = buehne.offsetHeight;
+        Object.assign(voll.style, { left: `${-bx}px`, top: `${-by}px`, width: `${vw}px`, height: `${vh}px` });
+        Object.assign(von.style, { left: `${bx}px`, top: `${by}px`, width: `${breite}px` });
+        // Start-Rahmen = nur der Planinhalt (Zuschnitt): links/rechts bündig mit dem Plan
+        clipR = [by, vw - bx - breite + (1 - zl - zb) * breite, vh - by - bh, bx + zl * breite];
+        fussL = zl * breite; fussR = (1 - zl - zb) * breite;
+        clipAlt = '';
+        // vorderer Rahmen: Grundriss/Entwurf stehen fest in ihrer bisherigen Endlage (Ende des Zooms)
+        nach.style.transform = `${zoomMatrix(1, p, breite)} ${pass}`;
+      }
+    };
+
+    // Zeitachse 0 … 2,4: Ruhe 0–0,15 · Zoom 0,15–1,25 (Grundriss leer blendet deckungsgleich ein) ·
+    // Entwurf erscheint langsam 1,35–2,15 · Endzustand (Marker, Lupe) ab 2,2
+    const stufeSetzen = (neu: number) => {
+      if (neu === stufe) return;
+      stufe = neu;
+      von.querySelector('img')!.classList.toggle('ist-aktiv', neu === 0);
+      titel.dataset.bit = namen[neu];
+      massstab.dataset.bit = neu ? 'M 1:200' : 'M 1:500';
+      [titel, massstab].forEach((el) => { delete el.dataset.laeuft; bit(el, 360); });
+    };
+    // ?zoom=rahmen – Zeitachse 0 … 2,4: Ruhe 0–0,15 · Rahmen wächst + Zoom 0,15–1,25 · vorderer Rahmen mit leerem Grundriss
+    // 1,3–1,65 (Lageplan blendet dabei auf HINTERGRUND ab) · Entwurf darüber 1,7–2,3 · Endzustand ab 2,32
+    const zeigeRahmen = (t: number) => {
+      const z = kl((t - 0.15) / 1.1);
+      const k = weich(z);
+      const m = zoomMatrix(k, p, breite);
+      if (von.dataset.m !== m) { von.dataset.m = m; von.style.transform = m; }
+      const g = 1 - k;
+      const c = `inset(${clipR.map((v) => (v * g).toFixed(1) + 'px').join(' ')})`;
+      if (c !== clipAlt) { clipAlt = c; voll!.style.clipPath = c; }
+      const a0 = kl((t - 1.3) / 0.35), a = a0 * a0 * (3 - 2 * a0);
+      deck(von, 1 - (1 - HINTERGRUND) * a);
+      deck(welt, a);
+      deck(nach, a > 0 ? 1 : 0);
+      const e = kl((t - 1.7) / 0.6);
+      deck(entwurf, e * e * (3 - 2 * e));
+      // Bildfuß: blendet beim Wachsen aus, kommt mit dem vorderen Rahmen (dann 1:200) zurück
+      deck(fuss, Math.max(1 - kl(z / 0.25), a));
+      // Beschriftung bündig unter dem jeweiligen Rahmen: am schmalen Plan-Rahmen eingerückt, am vorderen Rahmen volle Breite
+      const vorn = a > 0;
+      if (vorn !== fussAn || fuss.style.left === '') { fussAn = vorn; fuss.style.left = vorn ? '0px' : `${fussL.toFixed(1)}px`; fuss.style.right = vorn ? '0px' : `${fussR.toFixed(1)}px`; }
+      const ml = (a > 0 ? 2.5 : 1).toFixed(3);
+      if (ml !== leisteAlt) { leisteAlt = ml; leiste.style.setProperty('--ml', ml); }
+      stufeSetzen(e > 0.5 ? 2 : a < 0.5 ? 0 : 1);
+      const fertig = t > 2.32;
+      if (fertig !== fertigAlt) { fertigAlt = fertig; sek.classList.toggle('ba-fertig', fertig); }
+    };
+
+    const zeigeAlt = (t: number) => {
+      const z = kl((t - 0.15) / 1.1);
+      const k = weich(z);
+      const m = zoomMatrix(k, p, breite);
+      if (von.dataset.m !== m) { von.dataset.m = m; von.style.transform = m; nach.style.transform = `${m} ${pass}`; }
+      deck(nach, kl((k - 0.45) / 0.4));
+      deck(von, 1 - kl((k - 0.88) / 0.12));
+      const e = kl((t - 1.35) / 0.8);
+      deck(entwurf, e * e * (3 - 2 * e));
+      const ml = (1 + 1.5 * k).toFixed(3);
+      if (ml !== leisteAlt) { leisteAlt = ml; leiste.style.setProperty('--ml', ml); }
+      stufeSetzen(e > 0.5 ? 2 : z < 0.5 ? 0 : 1);
+      const fertig = t > 2.18;
+      if (fertig !== fertigAlt) { fertigAlt = fertig; sek.classList.toggle('ba-fertig', fertig); }
+    };
+    const zeige = art === 'rahmen' ? zeigeRahmen : zeigeAlt;
+
+    if (ruhigEnde) {
+      // ruhig: Endzustand sofort, ohne Anheften und ohne Animation (Beschriftung direkt, ohne Bit-Effekt)
+      stufe = 2;
+      von.querySelector('img')!.classList.remove('ist-aktiv');
+      titel.textContent = namen[2];
+      massstab.textContent = 'M 1:200';
+      const stand = () => { messen(); zeige(2.4); };
+      stand();
+      window.addEventListener('resize', stand);
+    } else {
+      const tl = szene({
+        trigger: sek, laenge: () => 2 * window.innerHeight, ende: 2.4, zeige, messen,
+        ebenen: art === 'rahmen' ? [von, welt, entwurf] : [von, nach, entwurf],
+        bilder: Array.from(sek.querySelectorAll<HTMLImageElement>('.ba-buehne img')),
+      });
+      ueberspringen(sek, () => tl.scrollTrigger!.end);
+    }
+  }
+</script>

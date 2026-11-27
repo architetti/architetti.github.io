@@ -1,0 +1,37 @@
+{
+ "15": {
+  "quelle": "Picto_06_laufen_sitzen.pdf S.1",
+  "bildBreite": 3200,
+  "bildHoehe": 2670,
+  "texte": [
+   {
+    "text": "sitzen",
+    "x": 0.4123,
+    "y": 0.5614,
+    "hoehe": 0.0134,
+    "grad": 0
+   },
+   {
+    "text": "laufen",
+    "x": 0.4689,
+    "y": 0.5392,
+    "hoehe": 0.0134,
+    "grad": 0
+   }
+  ]
+ },
+ "21": {
+  "quelle": "230114_WS2223_WM_InterventionEbertplatz_rhino6_master_GRUNDRISS_Fertig.pdf S.1",
+  "bildBreite": 3200,
+  "bildHoehe": 2178,
+  "texte": [
+   {
+    "text": "+ 4.94+ 4.75+/- 0.00+ 0.19+ 2.47+ 4.75+ 5.13+ 4.37+ 1.33+ 3.23+ 4.37+ 0.19",
+    "x": 0.4048,
+    "y": 0.333,
+    "hoehe": 0.0069,
+    "grad": 0
+   }
+  ]
+ }
+}

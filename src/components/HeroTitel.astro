@@ -1,0 +1,27 @@
+---
+// Projekttitel im Hero (rechts unten), gemeinsame Lösung für W&W, URZELLE und FREITREPPE:
+// der erste Buchstabe jedes Worts steht in der Projektfarbe (--hero-farbe = --akzent der Seite), der Rest in der Schriftfarbe;
+// ohne Hintergrund. Gleiten von links (1,1 s, ease-out) nach Preloader/Bildaufdeckung bzw. kurz nach dem Laden: Regeln in styles/global.css (.hero-titel).
+interface Props { titel: string }
+const { titel } = Astro.props;
+const woerter = titel.split(' ').filter(Boolean);
+---
+<div class="hero-text hero-titel"><h1 class="titel">{woerter.map((w, i) => (<>{i > 0 && ' '}<span class="wort"><span class="anfang">{[...w][0]}</span>{[...w].slice(1).join('')}</span></>))}</h1></div>
+
+<script>
+  // Runde 10e: Start der Gleitbewegung (.titel-an) – nach 'preloader-fertig' (W&W, Freitreppe), nach 'urz-hero-fertig' (Urzelle-Hero-Ladung),
+  // sonst kurz nach dem Laden. Einmal je Seitenaufruf.
+  const wurzel = document.documentElement;
+  const titel = document.querySelector<HTMLElement>('.hero-titel');
+  if (titel && wurzel.classList.contains('anim')) {
+    let los = false;
+    const start = () => { if (los) return; los = true; titel.classList.add('titel-an'); };
+    const warten = (ereignis: string) => window.addEventListener(ereignis, () => setTimeout(start, 80), { once: true });
+    if (wurzel.classList.contains('pre-an')) warten('preloader-fertig');
+    else requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
+      const urz = document.querySelector('.urz-pre.an');
+      if (urz && wurzel.dataset.urzHero !== 'fertig') warten('urz-hero-fertig'); else setTimeout(start, 150);
+    }, 0)));
+    setTimeout(start, 12000); // Notfall: nie dauerhaft verborgen
+  }
+</script>

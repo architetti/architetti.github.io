@@ -1,0 +1,84 @@
+---
+// Runde 6k: Konzept-Schnitte 09/11 – Pfeile und Strahlen „zeichnen sich selbst“, Wirbel drehen sich, Schallwellen laufen nach
+// außen (Daten: scripts/ww-zeichnen.mjs). Liegt wie PfeilSvg UNTER dem Bild ohne Pfeile (Bild multipliziert); die weißen
+// „Deckel“ halten die Linien dort verborgen, wo sie im Original hinter Decken, Wänden, Boden oder Fassade liegen.
+// Ruhezustand (ohne .pfeile-an, bei reduzierter Bewegung) = Original: Linien ganz, Spitzen, Wirbel, Schallbögen.
+//
+// Stellschrauben (Sekunden):
+const T = {
+  zeichnen: 1.6, // Linie wächst vom Anfang zur Spitze (ease-out)
+  kopf: 0.2, // Spitze blendet ein, sobald die Linie sie erreicht
+  stehen: 1.2, // alles steht vollständig
+  blassen: 0.5, // Linie und Spitze verblassen gemeinsam
+  pause: 0.4, // nichts zu sehen, dann von vorn
+};
+const WIRBEL = 6; // eine Umdrehung, linear
+const WELLE = 2.4, WELLEN = 4; // Dauer einer Schallwelle; Anzahl gleichzeitig (Versatz = WELLE / WELLEN)
+// Versatz der Linien eines Stroms: 0,2 s (scripts/ww-zeichnen.mjs, VERSATZ)
+
+interface Pfeil { d: string; farbe: string; b: number; kopf: string[]; v: number }
+interface Wirbel { d: string; farbe: string; cx: number; cy: number; dir: number; v: number }
+interface Schall { cx: number; cy: number; r0: number; r1: number; b: number; farbe: string; mitte: number; halb: number; ruhe: string[] }
+interface Props { daten: { viewBox: string; pfeile: Pfeil[]; wirbel: Wirbel[]; schall: Schall | null; deckel: string } }
+const { daten } = Astro.props;
+const s = daten.schall;
+
+// Zyklus beginnt mit „stehen“ (= Ruhezustand), damit der Start ohne Sprung aus dem Original heraus geschieht
+const Z = T.stehen + T.blassen + T.pause + T.zeichnen + T.kopf;
+const p = (t: number) => `${((100 * t) / Z).toFixed(2)}%`;
+const a1 = T.stehen, a2 = a1 + T.blassen, a3 = a2 + T.pause, a4 = a3 + T.zeichnen;
+const css = `
+@media (prefers-reduced-motion: no-preference) {
+  .pfeile-an .zs-linie { stroke-dasharray: 1000 1010; animation: zs-linie ${Z}s linear var(--v) infinite; }
+  .pfeile-an .zs-kopf { animation: zs-kopf ${Z}s linear var(--v) infinite; }
+  .pfeile-an .zs-wirbel { animation: zs-drehen ${WIRBEL}s linear var(--v) infinite; }
+  .pfeile-an .zs-ruhe { animation: zs-aus 0.6s ease-out forwards; }
+  .pfeile-an .zs-welle { visibility: visible; animation: zs-welle ${WELLE}s linear infinite; }
+}
+@keyframes zs-linie {
+  0%, ${p(a1)} { stroke-dashoffset: 0; opacity: 1; animation-timing-function: ease-in-out; }
+  ${p(a2)} { stroke-dashoffset: 0; opacity: 0; }
+  ${p(a2 + 0.01)}, ${p(a3 - 0.01)} { stroke-dashoffset: 1000; opacity: 0; }
+  ${p(a3)} { stroke-dashoffset: 1000; opacity: 1; animation-timing-function: cubic-bezier(0.25, 0.6, 0.35, 1); }
+  ${p(a4)}, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes zs-kopf {
+  0%, ${p(a1)} { opacity: 1; animation-timing-function: ease-in-out; }
+  ${p(a2)}, ${p(a4)} { opacity: 0; animation-timing-function: ease-out; }
+  100% { opacity: 1; }
+}
+@keyframes zs-drehen { to { transform: rotate(calc(var(--dir) * 360deg)); } }
+@keyframes zs-aus { to { opacity: 0; } }
+@keyframes zs-welle { 0% { r: var(--r0); opacity: 0; } 12% { opacity: 1; } 100% { r: var(--r1); opacity: 0; } }
+`;
+// Schallwelle als Kreis mit pathLength 360: sichtbar ist nur der Bogen mitte ± halb (Grad, Bildkoordinaten)
+const bogen = s ? { dash: `${(2 * s.halb).toFixed(1)} ${(360 - 2 * s.halb).toFixed(1)}`, off: (((s.halb - s.mitte) % 360) + 360) % 360 } : null;
+---
+
+<svg class="zs" viewBox={daten.viewBox} preserveAspectRatio="none" aria-hidden="true">
+  {daten.pfeile.map((pf) => (
+    <g style={`--v:${pf.v}s`}>
+      <path class="zs-linie" d={pf.d} stroke={pf.farbe} stroke-width={pf.b} pathLength="1000" />
+      {pf.kopf.map((k) => <path class="zs-kopf" d={k} fill={pf.farbe} />)}
+    </g>
+  ))}
+  {daten.wirbel.map((w) => <path class="zs-wirbel" d={w.d} fill={w.farbe} style={`--cx:${w.cx}px;--cy:${w.cy}px;--dir:${w.dir};--v:${w.v}s`} />)}
+  {s && bogen && (
+    <g>
+      {s.ruhe.map((d) => <path class="zs-ruhe" d={d} fill={s.farbe} />)}
+      {Array.from({ length: WELLEN }, (_, k) => (
+        <circle class="zs-welle" cx={s.cx} cy={s.cy} r={s.r1} pathLength="360" fill="none" stroke={s.farbe} stroke-width={s.b} stroke-dasharray={bogen.dash} stroke-dashoffset={bogen.off.toFixed(1)} style={`--r0:${s.r0}px;--r1:${s.r1}px;animation-delay:${((k * WELLE) / WELLEN).toFixed(2)}s`} />
+      ))}
+    </g>
+  )}
+  {daten.deckel && <path d={daten.deckel} fill="#fff" />}
+</svg>
+
+<Fragment set:html={`<style>${css}</style>`} />
+
+<style is:global>
+  .zs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .zs-linie { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .zs-wirbel { transform-box: view-box; transform-origin: var(--cx) var(--cy); }
+  .zs-welle { visibility: hidden; opacity: 0; }
+</style>

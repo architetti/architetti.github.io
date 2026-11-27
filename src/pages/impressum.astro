@@ -1,0 +1,40 @@
+---
+// Impressum (Lauf 1, G6): Grundlage inhalte/rechtliches/impressum.md, ergänzt um § 5 DDG und § 18 Abs. 2 MStV.
+// Keine Rechtsberatung – Jo prüft den Text.
+import Rechtsseite from '../layouts/Rechtsseite.astro';
+import { KONTAKT } from '../data/kontakt';
+---
+
+<Rechtsseite titel="Impressum" beschreibung="Impressum von Jo Chirchietti – Architektur, Köln.">
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <p>
+    Jo Chirchietti<br />
+    Pantaleonswall 24<br />
+    50676 Köln<br />
+    Deutschland
+  </p>
+  <p>Bachelor of Arts (B.A.) Architektur</p>
+
+  <h2>Kontakt</h2>
+  <p>
+    E-Mail: <a href={`mailto:${KONTAKT.mail}`}>{KONTAKT.mail}</a>
+  </p>
+
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+  <p>
+    Jo Chirchietti<br />
+    Pantaleonswall 24<br />
+    50676 Köln
+  </p>
+
+  <h2>Haftung für Inhalte</h2>
+  <p>Die Inhalte dieser Website wurden mit größtmöglicher Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte kann ich jedoch keine Gewähr übernehmen. Als Diensteanbieter bin ich nach § 7 Abs. 1 DDG für eigene Inhalte auf diesen Seiten verantwortlich. Nach §§ 8 bis 10 DDG bin ich jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen. Bei Bekanntwerden von Rechtsverletzungen entferne ich entsprechende Inhalte umgehend.</p>
+
+  <h2>Haftung für Links</h2>
+  <p>Diese Website enthält nur wenige Verweise auf externe Seiten, auf deren Inhalte ich keinen Einfluss habe. Für diese fremden Inhalte kann ich keine Gewähr übernehmen. Verantwortlich ist stets der jeweilige Anbieter oder Betreiber der Seiten.</p>
+
+  <h2>Urheberrecht und Bildnachweis</h2>
+  <p>Die auf dieser Website veröffentlichten Pläne, Zeichnungen, Visualisierungen und Texte sind, soweit nicht anders angegeben, eigene Arbeiten und urheberrechtlich geschützt. Die Bauprojekt-Fotos zur Freitreppe Ebertplatz stammen von Chris Schroeer-Heiermann. Eine Vervielfältigung, Bearbeitung oder Verbreitung bedarf der schriftlichen Zustimmung.</p>
+
+  <p class="recht-stand mono">Stand: November 2026</p>
+</Rechtsseite>

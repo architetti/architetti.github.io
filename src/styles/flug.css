@@ -1,0 +1,12 @@
+/* Gemeinsame Regeln für die Flug-Effekte Biene (FREITREPPE) und Vogel (W&W): Ebene, Spur, getragene Marker, Marker-Zustände */
+/* Ebene über dem Inhalt (unter Dialog/Lightbox/Kursor), fängt keine Klicks ab */
+.flug-ebene { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+/* Spur: dünne gestrichelte schwarze Linie hinter dem Tier */
+.flug-ebene .flug-spur { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.flug-ebene .flug-spur path { fill: none; stroke: #000; stroke-width: 1.2; stroke-dasharray: 3 6; stroke-linecap: round; }
+/* getragener Marker (Kopie des echten Markers, solange das Tier fliegt) */
+.flug-ebene .gr-marker { pointer-events: none; opacity: 1; z-index: auto; }
+/* echte Marker: bis zur Landung unsichtbar bzw. nicht klickbar (Zustand setzen biene.ts / vogel.ts; danach gelten die normalen Regeln) */
+.gr-marker[data-biene="vor"], .gr-marker[data-biene="flug"],
+.gr-marker[data-vogel="vor"], .gr-marker[data-vogel="flug"] { opacity: 0 !important; pointer-events: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .flug-ebene { display: none; } }

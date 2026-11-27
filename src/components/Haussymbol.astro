@@ -1,0 +1,46 @@
+---
+// Haus-Symbol (URZELLE Runde 1, Punkt 16): Gegenstück zum Brief-Symbol – fest oben LINKS, gleiche Größe, gleicher Stil,
+// gleiches Verhalten (unsichtbar, bis das Element `ab` erreicht ist – so bleibt die Kopfzeile frei –, dann weich eingeblendet).
+// Klick → Startseite. Farbe/Hover in der Projektfarbe (--akzent). Mobil kleiner. Ohne JS: immer sichtbar.
+interface Props {
+  ab: string; // CSS-Selektor des Elements, ab dem das Symbol erscheint (wie beim Brief-Symbol)
+}
+const { ab } = Astro.props;
+---
+
+<a class="haus" href="/" aria-label="Startseite" title="Startseite" data-haus-ab={ab}>
+  <svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+    <path d="M4.6 19.4V8.6L14 0.9l9.4 7.7v10.8z" />
+    <path d="M11.4 19.4v-6.6h5.2v6.6" stroke-width="0.6" />
+  </svg>
+</a>
+
+<style is:global>
+  .haus {
+    position: fixed; z-index: 45;
+    top: var(--rand); left: calc(var(--rand) + var(--grid) / 2);
+    display: grid; place-items: center;
+    width: calc(1.5 * var(--grid)); height: var(--grid);
+    background: var(--grund); color: var(--akzent-text);
+    box-shadow: 0 0 0 1px var(--linie);
+    transition: opacity 0.45s ease, visibility 0s linear 0s, background-color 0.2s ease, color 0.2s ease;
+  }
+  .haus svg { width: 62%; height: auto; overflow: visible; }
+  .haus:hover, .haus:focus-visible { background: var(--akzent-flaeche); color: var(--akzent-auf); box-shadow: 0 0 0 1px var(--akzent); }
+  .js .haus:not(.sichtbar) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.45s ease, visibility 0s linear 0.45s; }
+  .pre-an .haus { visibility: hidden; }
+  @media (max-width: 760px) {
+    .haus { width: var(--grid); height: calc(0.75 * var(--grid)); left: var(--rand); }
+  }
+</style>
+
+<script>
+  const haus = document.querySelector<HTMLElement>('.haus[data-haus-ab]');
+  const ziel = haus && document.querySelector<HTMLElement>(haus.dataset.hausAb!);
+  if (haus && ziel) {
+    const pruefen = () => haus.classList.toggle('sichtbar', ziel.getBoundingClientRect().top < window.innerHeight * 0.6);
+    pruefen();
+    window.addEventListener('scroll', pruefen, { passive: true });
+    window.addEventListener('resize', pruefen);
+  } else if (haus) haus.classList.add('sichtbar');
+</script>

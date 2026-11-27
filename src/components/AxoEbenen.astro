@@ -1,0 +1,86 @@
+---
+// Explosions-Axonometrie aus einem Bild (FREITREPPE EBERTPLATZ, Bild 02): Das Bild ist in zwei freigestellte Ebenen
+// getrennt (oben Platzebene, unten Passagenebene – scripts/freitreppe.mjs). Beim Scrollen:
+//  1. die Ebenen liegen zuerst aufeinander und fahren auseinander,
+//  2. die gestrichelten Verbindungslinien zeichnen sich von oben nach unten nach (SVG),
+//  3. die orangen Interventionen kommen dazu.
+// Am Ende steht genau das Originalbild. Mobil / ohne Bewegung / ohne JS: gleich der Endzustand.
+// (Die Axo-Komponente von WOHNEN & WACHSEN stapelt Geschoss-Piktogramme in CSS-3D – hier ist die Axonometrie schon
+// gezeichnet, deshalb eine eigene, schlanke Komponente mit demselben Szenen-Muster.)
+import { Image, getImage } from 'astro:assets';
+import { breiten } from '../scripts/bildbreiten';
+
+interface Props {
+  oben: ImageMetadata;
+  unten: ImageMetadata;
+  orange: ImageMetadata;
+  ganz: ImageMetadata; // Originalbild für die Lightbox
+  daten: { breite: number; hoehe: number; hub: number; linien: { x: number; y1: number; y2: number }[] };
+  alt: string;
+  id?: string;
+}
+const { oben, unten, orange, ganz, daten, alt, id } = Astro.props;
+const ar = daten.breite / daten.hoehe;
+const gross = (await getImage({ src: ganz })).src;
+const bild = { widths: breiten(daten.breite, undefined, 640),sizes: '(min-width: 900px) 60vw, 92vw' };
+---
+
+<section class="blatt szene axo-ebenen" id={id} data-axoebenen data-hub={(daten.hub / daten.hoehe).toFixed(4)} data-lade="3">
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  <figure class="szenenbild" style={`--ar:${ar.toFixed(4)}`} data-lightbox data-messbild>
+    <Image class="axo-unten" src={unten} alt="" {...bild} loading="lazy" />
+    <svg class="axo-linien" viewBox={`0 0 ${daten.breite} ${daten.hoehe}`} aria-hidden="true">
+      {daten.linien.map((l) => <line x1={l.x + 0.5} x2={l.x + 0.5} y1={l.y1} y2={l.y2} data-y1={l.y1} data-y2={l.y2} />)}
+    </svg>
+    <Image class="axo-oben" src={oben} alt="" {...bild} loading="lazy" />
+    <Image class="axo-orange ist-aktiv" src={orange} alt={alt} {...bild} loading="lazy" data-gross={gross} />
+  </figure>
+</section>
+
+<style is:global>
+  .axo-linien { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .axo-linien line { stroke: #77776f; stroke-width: 1.6; stroke-dasharray: 4.5 5; }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { szeneErlaubt, ueberspringen } from '../scripts/effekte';
+  import { szene, deck } from '../scripts/szene';
+
+  const sek = document.querySelector<HTMLElement>('[data-axoebenen]');
+  if (sek && szeneErlaubt()) {
+    sek.classList.add('blatt--voll', 'szene-an');
+    sek.querySelector('.szenenbild')!.classList.add('buehne', 'buehne--gross', 'ohne-kopf');
+    const oben = sek.querySelector<HTMLElement>('.axo-oben')!;
+    const unten = sek.querySelector<HTMLElement>('.axo-unten')!;
+    const orange = sek.querySelector<HTMLElement>('.axo-orange')!;
+    const linien = Array.from(sek.querySelectorAll<SVGLineElement>('.axo-linien line'));
+    const hub = Number(sek.dataset.hub) || 0.3; // Abstand der Ebenen als Anteil der Bildhöhe
+    const weich = gsap.parseEase('power2.inOut');
+    const teil = (t: number, von: number, bis: number) => Math.max(0, Math.min(1, (t - von) / (bis - von)));
+    const y1 = linien.map((l) => Number(l.dataset.y1)), y2 = linien.map((l) => Number(l.dataset.y2));
+    let zuAlt = '', lAlt = -1;
+
+    // Sitzung D: auf szene() (ein Ticker, will-change nur während der Szene, Bilder vorab dekodiert), Werte nur bei Änderung
+    const zeige = (t: number) => {
+      // 1. Ebenen fahren auseinander (zusammen: jede Ebene ist um den halben Abstand zur Mitte verschoben)
+      const zu = ((1 - weich(teil(t, 0.04, 0.46))) * hub * 50).toFixed(3);
+      if (zu !== zuAlt) { zuAlt = zu; oben.style.transform = `translateY(${zu}%)`; unten.style.transform = `translateY(-${zu}%)`; }
+      // 2. Verbindungslinien wachsen von der oberen Ebene nach unten
+      const l = teil(t, 0.48, 0.76);
+      if (l !== lAlt) {
+        lAlt = l;
+        linien.forEach((linie, i) => { linie.setAttribute('y2', (y1[i] + (y2[i] - y1[i]) * l).toFixed(1)); linie.style.opacity = l > 0 ? '1' : '0'; });
+      }
+      // 3. orange Interventionen
+      deck(orange, teil(t, 0.78, 0.97));
+    };
+
+    const tl = szene({
+      trigger: sek, laenge: () => 1.5 * window.innerHeight, zeige,
+      ebenen: [oben, unten, orange],
+      bilder: [oben, unten, orange] as HTMLImageElement[],
+    });
+    ueberspringen(sek, () => tl.scrollTrigger!.end);
+  }
+</script>

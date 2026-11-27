@@ -1,0 +1,96 @@
+node_modules/
+dist/
+.astro/
+.tools/
+.env
+.DS_Store
+backup/
+**/original pläne/
+**/original plÃ¤ne/
+**/_vorschau/
+
+# --- Nicht öffentlich (Veröffentlichung auf GitHub Pages) ---
+# interne Doku, Arbeitsaufträge, Anleitungen
+docs/
+referenz/
+CLAUDE.md
+LEITFADEN.md
+START.md
+# KI-/Werkzeug-Einstellungen
+.claude/
+claude-settings.json
+# Hilfsskripte für Windows (lokal)
+*.bat
+bilder-laden.ps1
+# gespeicherte alte Seite (Testkopie)
+Portfolio.html
+Portfolio_files/
+# persönliche Unterlagen (Lebenslauf, Anschreiben)
+inhalte/lebenslauf/
+# Zwischenstände
+scripts/_scratch/
+
+# nicht veröffentlichte Projekte und alte Seite
+inhalte/projekte/kreislauf-des-lebens/
+inhalte/projekte/siefengebirge/
+inhalte/projekte/treppenhaushof/
+inhalte/projekte/smartsport/
+inhalte/projekte/parameter-pflanze/
+inhalte/alte-seite-uebersichten/*
+!inhalte/alte-seite-uebersichten/startseite/
+inhalte/alte-seite-uebersichten/startseite/*
+!inhalte/alte-seite-uebersichten/startseite/01.jpg
+scripts/ghpages-check.mjs
+inhalte/start-alt.md
+inhalte/rechtliches/impressum.md
+inhalte/rechtliches/datenschutz-alt.md
+
+# Arbeitsauftrag (nicht veröffentlichen)
+AUFTRAG_OPTIMIERUNG.md
+PROMPT_Dynamik-Redesign.md
+PROMPT_Redesign_V3.md
+PROMPT_Redesign_V3_Auswahl.md
+PROMPT_Redesign_V3_Runde3.md
+PROMPT_Redesign_V3_Runde4.md
+PROMPT_Redesign_V3_Runde4b.md
+PROMPT_Runde5.md
+PROMPT_Runde6.md
+PROMPT_Runde6b.md
+PROMPT_Runde6c.md
+PROMPT_Runde6d.md
+_feedback/
+inhalte/projekte/wohnen-wachsen/Große Datei/
+PROMPT_Runde6e.md
+PROMPT_Runde6f.md
+PROJEKTSEITEN_STANDARD.md
+PROMPT_Runde6g.md
+PROMPT_Runde6h.md
+PROMPT_Runde6i.md
+inhalte/projekte/wohnen-wachsen/Große Datei/Ansicht/
+inhalte/projekte/wohnen-wachsen/Große Datei/Pikto Schnitt/
+PROMPT_Runde6j.md
+PROMPT_Runde6k.md
+
+# Runde 7b: Original-PDFs URZELLE (Hero, Lagepläne) – werden nicht ausgeliefert
+inhalte/projekte/urzelle/Große Pläne/
+
+# Runde 8a
+PROMPT_Runde8a.md
+inhalte/projekte/freitreppe-ebertplatz/Original Bilder/
+PROMPT_Runde8b.md
+PROMPT_Runde8c.md
+
+# Runde 9a
+PROMPT_Runde9a.md
+
+# Runde 9c
+PROMPT_Runde9c.md
+PROMPT_Runde9d.md
+
+# Veroeffentlichung: keine Dokumente/Notizen
+*.pdf
+*.docx
+PROMPT_*.md
+ZUSAMMENFASSUNG_*.md
+WW_TECHNIK.md
+URZ_TECHNIK.md

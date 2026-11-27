@@ -1,0 +1,25 @@
+---
+// Runde 6 / 6b: Text – sichtbar nur 1–2 ganze, wörtlich übernommene Sätze (kurz, erscheinen Wort für Wort), darunter
+// „mehr lesen“ mit dem vollständigen Originaltext (teile, unverändert; Schlagwörter nur hervorgehoben).
+// Tastatur: Knopf mit aria-expanded. Ohne JS: alles offen. Keine Kapitelbeschriftung (Runde 6b, Punkt 4).
+import '../../styles/film.css';
+import { worte } from '../../scripts/worte';
+export interface Teil { nr?: string; titel: string; html: string[] }
+interface Props { id: string; kurz: string[]; teile: Teil[]; tiefe?: number }
+const { id, kurz, teile, tiefe } = Astro.props;
+---
+
+<div class="kt" id={id} data-kt data-tiefe={tiefe}>
+  <p class="kt-kurz w-bau" set:html={worte(kurz.join(' '))} />
+  <button type="button" class="kt-mehr" aria-expanded="false" aria-controls={`${id}-voll`}><i aria-hidden="true"></i><span>mehr lesen</span></button>
+  <div class="kt-voll" id={`${id}-voll`}>
+    <div>
+      {teile.map((t) => (
+        <section class="kt-teil" aria-label={t.titel}>
+          <h2>{t.nr && <span>{t.nr}</span>}{t.titel}</h2>
+          {t.html.map((a) => <p set:html={a} />)}
+        </section>
+      ))}
+    </div>
+  </div>
+</div>

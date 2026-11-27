@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 871" fill="none" stroke="currentColor" stroke-linejoin="miter" stroke-linecap="square" role="img" aria-label="Vorentwurf der Freitreppe am Ebertplatz als Linienzeichnung, Draufsicht ohne Bäume">
+  <!-- Kanten aus bilder/21.jpg ohne Bäume (scripts/vorentwurf.mjs); Waben als regelmäßiges Sechseckraster ausgeglichen (scripts/vorentwurf-sechsecke.mjs) – deckungsgleich mit dem Bild. -->
+<g stroke-width="1.2">
+  <path class="l l-umgebung" pathLength="1" d="M325 0C325 11 325 47 327 67C330 87 332 103 340 120C348 137 364 147 373 167C382 187 389 215 395 240C401 266 402 298 407 320C412 342 425 358 427 373C429 389 423 397 419 413C415 429 406 458 403 467"/>
+  <path class="l l-umgebung" pathLength="1" d="M420 0C420 11 416 45 417 67C418 89 420 108 427 133C434 159 450 198 460 220C470 242 483 258 487 265"/>
+  <path class="l l-umgebung" pathLength="1" d="M70 118C63 127 40 150 30 170C20 190 12 213 8 240C4 267 3 300 5 330C7 360 12 392 20 420C28 448 42 476 55 500C68 524 87 547 100 565C113 583 129 603 135 610"/>
+  <path class="l l-umgebung" pathLength="1" d="M132 609L493 640"/>
+  <path class="l l-umgebung" pathLength="1" d="M486 -12L569 134L515 213"/>
+  <path class="l l-umgebung" pathLength="1" d="M882 160L921 102L1037 108L1080 188"/>
+  <path class="l l-umgebung" pathLength="1" d="M827 671L1275 710"/>
+  <path class="l l-umgebung" pathLength="1" d="M0 730L1290 737"/>
+  <path class="l l-umgebung" pathLength="1" d="M1068 162L1108 93L1201 96L1237 172L1190 243L1104 238Z"/>
+  <path class="l l-strasse" pathLength="1" d="M341.3 758.7L715.6 789.8"/>
+  <path class="l l-strasse" pathLength="1" d="M341.3 769.4L715.6 800.5"/>
+  <path class="l l-strasse" pathLength="1" d="M341.3 780.1L715.6 811.2"/>
+  <path class="l l-strasse" pathLength="1" d="M341.3 790.9L715.6 821.9"/>
+  <path class="l l-strasse" pathLength="1" d="M341.3 801.6L715.6 832.6"/>
+  <path class="l l-strasse" pathLength="1" d="M341.3 812.4L715.6 843.3"/>
+  <path class="l l-strasse" pathLength="1" d="M341.3 823.1L715.6 854"/>
+  <path class="l l-strasse" pathLength="1" d="M341.3 833.8L715.6 864.7"/>
+  <path class="l l-wege" pathLength="1" d="M843 406L1195 434"/>
+  <path class="l l-wege" pathLength="1" d="M861 459L1227 488"/>
+  <path class="l l-wege" pathLength="1" d="M839 511L925 517"/>
+  <path class="l l-wege" pathLength="1" d="M1275 316L1160 476"/>
+</g>
+<g stroke-width="1.6">
+  <path class="l l-treppe" pathLength="1" d="M678.8 552.1L585 602L554 649L733 659"/>
+  <path class="l l-treppe" pathLength="1" d="M611.4 180.1L671.8 183.9"/>
+  <path class="l l-treppe" pathLength="1" d="M577.9 230.5L611.4 180.1"/>
+  <path class="l l-treppe" pathLength="1" d="M671.8 183.9L698.7 238.1"/>
+  <path class="l l-treppe" pathLength="1" d="M517.4 226.6L577.9 230.5"/>
+  <path class="l l-treppe" pathLength="1" d="M698.7 238.1L759.1 242"/>
+  <path class="l l-treppe" pathLength="1" d="M483.9 277.1L517.4 226.6"/>
+  <path class="l l-treppe" pathLength="1" d="M604.8 284.7L577.9 230.5"/>
+  <path class="l l-treppe" pathLength="1" d="M665.2 288.5L698.7 238.1"/>
+  <path class="l l-treppe" pathLength="1" d="M759.1 242L786 296.2"/>
+  <path class="l l-treppe" pathLength="1" d="M604.8 284.7L665.2 288.5"/>
+  <path class="l l-treppe" pathLength="1" d="M786 296.2L846.5 300"/>
+  <path class="l l-treppe" pathLength="1" d="M510.8 331.3L483.9 277.1"/>
+  <path class="l l-treppe" pathLength="1" d="M571.2 335.1L604.8 284.7"/>
+  <path class="l l-treppe" pathLength="1" d="M692.1 342.8L665.2 288.5"/>
+  <path class="l l-treppe" pathLength="1" d="M752.5 346.6L786 296.2"/>
+  <path class="l l-treppe" pathLength="1" d="M846.5 300L873.4 354.3"/>
+  <path class="l l-treppe" pathLength="1" d="M510.8 331.3L571.2 335.1"/>
+  <path class="l l-treppe" pathLength="1" d="M692.1 342.8L752.5 346.6"/>
+  <path class="l l-treppe" pathLength="1" d="M477.3 381.7L510.8 331.3"/>
+  <path class="l l-treppe" pathLength="1" d="M598.1 389.4L571.2 335.1"/>
+  <path class="l l-treppe" pathLength="1" d="M658.5 393.2L692.1 342.8"/>
+  <path class="l l-treppe" pathLength="1" d="M779.4 400.9L752.5 346.6"/>
+  <path class="l l-treppe" pathLength="1" d="M873.4 354.3L839.8 404.7"/>
+  <path class="l l-treppe" pathLength="1" d="M598.1 389.4L658.5 393.2"/>
+  <path class="l l-treppe" pathLength="1" d="M779.4 400.9L839.8 404.7"/>
+  <path class="l l-treppe" pathLength="1" d="M504.2 436L477.3 381.7"/>
+  <path class="l l-treppe" pathLength="1" d="M564.6 439.8L598.1 389.4"/>
+  <path class="l l-treppe" pathLength="1" d="M658.5 393.2L685.4 447.5"/>
+  <path class="l l-treppe" pathLength="1" d="M745.9 451.3L779.4 400.9"/>
+  <path class="l l-treppe" pathLength="1" d="M839.8 404.7L866.7 458.9"/>
+  <path class="l l-treppe" pathLength="1" d="M564.6 439.8L504.2 436"/>
+  <path class="l l-treppe" pathLength="1" d="M685.4 447.5L745.9 451.3"/>
+  <path class="l l-treppe" pathLength="1" d="M591.5 494L564.6 439.8"/>
+  <path class="l l-treppe" pathLength="1" d="M651.9 497.9L685.4 447.5"/>
+  <path class="l l-treppe" pathLength="1" d="M745.9 451.3L772.8 505.5"/>
+  <path class="l l-treppe" pathLength="1" d="M866.7 458.9L833.2 509.4"/>
+  <path class="l l-treppe" pathLength="1" d="M651.9 497.9L591.5 494"/>
+  <path class="l l-treppe" pathLength="1" d="M833.2 509.4L772.8 505.5"/>
+  <path class="l l-treppe" pathLength="1" d="M678.8 552.1L651.9 497.9"/>
+  <path class="l l-treppe" pathLength="1" d="M772.8 505.5L739.2 555.9"/>
+  <path class="l l-treppe" pathLength="1" d="M739.2 555.9L678.8 552.1"/>
+</g>
+</svg>

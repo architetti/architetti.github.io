@@ -1,0 +1,118 @@
+﻿---
+// Bildreihe: Bilder nebeneinander in einer Zeile, gleiche Höhe, unbeschnitten (Breite nach Seitenverhältnis).
+//  - Standard: Klick → Lightbox (PhotoSwipe), durch die Reihe blättern.
+//  - mess: Pläne mit Messwerkzeug/Lupe (Bildwerkzeug, data-messbild) – Klick zeigt das Bild groß.
+//  - farbe: jedes Bild liegt als Graufassung + Originalfassung übereinander; beim Scrollen kommt die Farbe dazu.
+//  - marker: Marker auf einzelnen Bildern (Marker.astro), Schlüssel = Bildnummer.
+//  - pfeile: bewegte Pfeile über einzelnen Bildern (Pfeile.astro, Daten nach Bildnummer); sie kommen mit der Farbe
+// mess + farbe geht zusammen: Fadenkreuz/Lupe zeigen die Farbfassung.
+// Mobil: untereinander (mobil = 2 oder 3 → so viele nebeneinander).
+import { Image, Picture, getImage } from 'astro:assets';
+import { breiten } from '../scripts/bildbreiten';
+import Marker from './Marker.astro';
+import Pfeile from './Pfeile.astro';
+
+interface Eintrag { nr: string; bild: ImageMetadata; alt: string; titel?: string; grau?: ImageMetadata }
+interface Markerfeld { schluessel: string; feld: { breite: number; hoehe: number; marker: any[] }; zurueck?: string; bilder: Record<string, ImageMetadata>; projekt: string }
+interface Props {
+  bilder: Eintrag[];
+  mobil?: 1 | 2 | 3;
+  mess?: boolean;
+  farbe?: boolean;
+  papier?: boolean; // weißes Papier nimmt die Blattfarbe an
+  rahmen?: boolean; // Rahmenlinie um jedes Bild
+  hoch?: boolean; // Einzelbild: nicht höher als das Fenster
+  ohneTitel?: boolean; // Titel der einzelnen Bilder nicht zeigen (z. B. gemeinsamer Titel unter der Reihe)
+  titel?: string; // gemeinsamer Titel unter der Reihe
+  marker?: Record<string, Markerfeld>;
+  pfeile?: Record<string, any>;
+  sizes?: string;
+  platzhalter?: { text: string; ar: number }; // sichtbarer Platzhalter am Ende der Reihe (Bild fehlt noch)
+  avif?: boolean; // Runde 8a: mess-Bilder ohne Graufassung als <picture> mit AVIF + WebP (Standard aus: nur WebP)
+  farbStart?: number; // farbe/pfeile: Start, wenn die Oberkante der Reihe bei diesem Anteil der Fensterhöhe steht (Standard 0.4)
+  widths?: number[]; // Runde 8c (FREITREPPE Bild 18 volle Breite): eigene srcset-Breiten; ohne Angabe wie bisher
+}
+const { bilder, mobil = 1, mess = false, farbe = false, papier = false, rahmen = false, hoch = false, ohneTitel = false, titel, marker = {}, pfeile, sizes, platzhalter, farbStart, avif = false, widths } = Astro.props;
+
+const summe = bilder.reduce((s, b) => s + b.bild.width / b.bild.height, 0) + (platzhalter?.ar ?? 0);
+const eintraege = await Promise.all(bilder.map(async (b) => {
+  const ar = b.bild.width / b.bild.height;
+  return {
+    ...b,
+    ar,
+    gross: (await getImage({ src: b.bild })).src,
+    // Anteil an der Zeilenbreite → passende Bildgröße laden
+    sizes: sizes ?? `(min-width: 761px) ${Math.max(8, Math.round((ar / summe) * 92))}vw, ${Math.round(92 / mobil)}vw`,
+    widths: widths ?? breiten(b.bild),
+  };
+}));
+---
+
+<div
+  class:list={['reihe', papier && 'reihe--papier', rahmen && 'reihe--rahmen', hoch && 'reihe--hoch']}
+  data-pswp={!mess || undefined}
+  data-farbreihe={farbe}
+  data-farbstart={farbStart}
+  data-mobil={mobil}
+>
+  {eintraege.map((e) => {
+    const m = marker[e.nr];
+    return (
+      <figure class="reihe-bild" style={`--ar:${e.ar.toFixed(4)}`}>
+        <div class="reihe-feld" data-messbild={mess || undefined} data-lightbox={mess || undefined} data-markerfeld={m?.schluessel}>
+          {mess ? (
+            <>
+              {e.grau && <Image src={e.grau} alt="" widths={e.widths} sizes={e.sizes} loading="lazy" />}
+              {avif && !e.grau
+                ? <Picture class="ist-aktiv" pictureAttributes={{ class: 'reihe-picture' }} src={e.bild} formats={['avif', 'webp']} fallbackFormat="webp" alt={e.alt} widths={e.widths} sizes={e.sizes} loading="lazy" data-gross={e.gross} />
+                : <Image class:list={[e.grau && 'reihe-farbe', 'ist-aktiv']} src={e.bild} alt={e.alt} widths={e.widths} sizes={e.sizes} loading="lazy" data-gross={e.gross} />}
+            </>
+          ) : (
+            <a href={e.gross} data-pswp-width={e.bild.width} data-pswp-height={e.bild.height} target="_blank" rel="noopener">
+              <Image src={e.grau ?? e.bild} alt={e.grau ? '' : e.alt} widths={e.widths} sizes={e.sizes} loading="lazy" />
+              {e.grau && <Image class="reihe-farbe" src={e.bild} alt={e.alt} widths={e.widths} sizes={e.sizes} loading="lazy" />}
+            </a>
+          )}
+          {pfeile?.[e.nr] && <Pfeile nr={e.nr} daten={pfeile} />}
+          {m && <Marker feld={m.feld} zurueck={m.zurueck} bilder={m.bilder} projekt={m.projekt} />}
+        </div>
+        {e.titel && !ohneTitel && <figcaption class="mono">{e.titel}</figcaption>}
+      </figure>
+    );
+  })}
+  {platzhalter && (
+    <figure class="reihe-bild reihe-platzhalter" style={`--ar:${platzhalter.ar.toFixed(4)}`}>
+      <div class="reihe-feld"><p class="mono">{platzhalter.text}</p></div>
+    </figure>
+  )}
+</div>
+{titel &&<p class="reihe-titel mono">{titel}</p>}
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { bewegt } from '../scripts/effekte';
+  import { lichtbox } from '../scripts/lichtbox';
+
+  gsap.registerPlugin(ScrollTrigger);
+  lichtbox();
+
+  // Farbe kommt beim Scrollen langsam dazu (nur mit Bewegung und ab Tablet-Breite; sonst sind die Bilder gleich farbig).
+  // Runde 5 Freitreppe: erst starten, wenn die Reihe weit im Bild ist (Oberkante bei 40 % der Bildschirmhöhe).
+  // Runde 6: Startmarke je Reihe einstellbar (data-farbstart, Anteil der Fensterhöhe); Dauer bleibt 32 % der Fensterhöhe.
+  const marke = (reihe: HTMLElement, plus = 0) => `top ${Math.round((Number(reihe.dataset.farbstart) || 0.4) * 100 - plus)}%`;
+  if (bewegt() && window.matchMedia('(min-width: 761px)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-farbreihe="true"]').forEach((reihe) => {
+      gsap.fromTo(reihe, { '--farbe': 0 }, {
+        '--farbe': 1, ease: 'none',
+        scrollTrigger: { trigger: reihe, start: marke(reihe), end: marke(reihe, 32), scrub: 0.5 },
+      });
+    });
+  }
+  // bewegte Pfeile laufen erst ab derselben Marke, bis die Reihe oben hinaus ist
+  if (bewegt()) {
+    document.querySelectorAll<HTMLElement>('.reihe:has(.pfeile)').forEach((reihe) => {
+      ScrollTrigger.create({ trigger: reihe, start: marke(reihe), end: 'bottom top', toggleClass: 'pfeile-an' });
+    });
+  }
+</script>

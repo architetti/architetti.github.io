@@ -1,0 +1,1178 @@
+---
+// Startseite V3, Runde 3: Hero → EIN durchgehendes Maßband (Bachelor dunkel, ab M · 09/2022 hell, Master-Projekte groß nebeneinander)
+// → Über mich und Kontakt. Das Band läuft seitlich mit dem Scrollen, am Desktop ziehbar, am Handy wischbar.
+// Texte und Daten nur aus inhalte/… und src/data/lebenslauf.ts (Jahre der Bachelor-Projekte: inhalte/projekte/2021_Portfolio_Fertig_groß.pdf).
+// Bewegung ohne Bibliothek (eine Schleife mit requestAnimationFrame); die Projektseiten behalten GSAP.
+// Vorige Fassungen: Git-Commits 5bc4d38 (alt), 9ad8f8d (v3e).
+import fs from 'node:fs';
+import path from 'node:path';
+import { Image } from 'astro:assets';
+import Start from '../layouts/Start.astro';
+import Vorname from '../components/Vorname.astro';
+import Navleiste from '../components/Navleiste.astro';
+import { KONTAKT } from '../data/kontakt';
+import { original as wwOriginal } from '../data/wohnenWachsen';
+import { original as ftOriginal } from '../data/freitreppe';
+import urzHaupt from '../assets/urzelle/r7b/hero-voll.jpg'; // Runde 7c: Teaser = neuer Hero (vorher orig/10-rein.jpg)
+import foto from '../../inhalte/ueber-mich/bilder/01.jpg';
+import exSiefen from '../assets/exkurs/siefengebirge-25.png';
+import exTreppe from '../assets/exkurs/treppenhaushof-06.jpg';
+import exKreis from '../assets/exkurs/kreislauf-des-lebens-04.jpg';
+import icon1 from '../assets/start/icon1.png';
+import icon2 from '../assets/start/icon2.png';
+import icon3 from '../assets/start/icon3.png';
+import exSmart from '../assets/exkurs/smartsport-03.jpg';
+import exh2 from '../assets/start/exh2.webp';
+import exh3 from '../assets/start/exh3.webp';
+import exh4 from '../assets/start/exh4.webp';
+import exh5 from '../assets/start/exh5.webp';
+import kKreativ from '../assets/start/klein/kreativhaus.webp';
+import kPoly from '../assets/start/klein/polychromie.webp';
+import kOst from '../assets/start/klein/ostheim.webp';
+import kDeutz from '../assets/start/klein/deutz.webp';
+import kOmu from '../assets/start/klein/omu.webp';
+import kModell from '../assets/start/klein/modellbau.webp';
+import bIcons from '../data/bachelorIcons.json';
+import { galerien } from '../data/bachelorGalerie';
+import linie1 from '../assets/start/linie1.webp';
+import linie2 from '../assets/start/linie2-r7c.webp'; // Runde 7c: Linienzeichnung aus dem neuen Hero (vorher linie2.webp)
+import linie3 from '../assets/start/linie3.webp';
+import fassade from '../assets/start/fassade.webp';
+import axoBild from '../assets/start/axo-standbild.webp';
+import axoKlein from '../assets/start/axo-standbild-klein.webp';
+const galBilder = import.meta.glob<{ default: ImageMetadata }>('../assets/start/galerie/*.webp', { eager: true });
+const galBild = (d: string) => galBilder['../assets/start/galerie/' + d].default;
+// Icons der Bachelor-Projekte wie im Portfolio 2021 (S. 5): grau = Linie, grün = Akzent
+const icon = (k: keyof typeof bIcons) => { const v = bIcons[k]; return `<svg class="b-ic" viewBox="${v.vb}" aria-hidden="true">${v.teile.map((t) => `<path d="${t.d}" pathLength="1" class="${t.art}${t.f === 'gruen' ? ' gr' : ''}"${t.art === 's' ? ` stroke-width="${Math.max(.6, t.lw)}"` : ''} />`).join('')}</svg>`; };
+// Explosionszeichnung Smartspo(r)t (4 Bauebenen aus Explosion_1000x420.pdf): setzt sich in der Galerie zusammen
+const ebenen = [
+  { bild: exh5, l: 342, o: 225, w: 1316, h: 964, f: 1335.2 },
+  { bild: exh2, l: 344, o: 296, w: 1307, h: 808, f: 754 },
+  { bild: exh4, l: 765, o: 253, w: 806, h: 617, f: 377 },
+  { bild: exh3, l: 350, o: 231, w: 1300, h: 758, f: -102 },
+];
+
+const PDF = '/portfolio/2026_Portfolio_Jo_Chirchietti.pdf';
+const typ = (slug: string) => {
+  const roh = fs.readFileSync(path.join(process.cwd(), 'inhalte', 'projekte', slug, 'text.md'), 'utf8');
+  return (roh.match(/^typologie:\s*"?(.*?)"?\s*$/m)?.[1] ?? '').split(' / ')[0];
+};
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// Wort für Wort: jedes Wort ein eigenes Element, Leerzeichen bleiben echte Leerzeichen (Vorlesen unverändert)
+const worte = (s: string, ab = 0) => s.split(' ').map((w, i) => `<span class="w" style="--i:${i + ab}">${esc(w)}</span>`).join(' ');
+const icons = [icon1, icon2, icon3];
+// Unterzeilen und Kurzsätze aus inhalte/start-alt.md (Kacheln der alten Startseite)
+const projekte = [
+  { id: 'wohnen-wachsen', nr: '01', titel: 'Wohnen & Wachsen', ort: 'Stadtbaustein, Köln Ehrenfeld', satz: 'Ein lebendiger Stadtbaustein für modernes urbanes Leben.', bild: wwOriginal['04'], linie: linie1, alt: 'Ansicht West des Stadtbausteins Wohnen & Wachsen' },
+  { id: 'urzelle', nr: '02', titel: 'Urzelle', ort: 'Städtebau, Bergisch Gladbach', satz: 'Verschlossen: das Werk. Aufgeschlossen: die Stadt.', bild: urzHaupt, linie: linie2, alt: 'Erschließung: das Straßennetz von Bergisch Gladbach als rote Linien auf dem Stadtgrundriss' },
+  { id: 'freitreppe-ebertplatz', nr: '03', titel: 'Freitreppe Ebertplatz 0?', ort: 'Reallabor, Köln Ebertplatz', satz: 'Temporäre Architektur schafft neue Aufenthaltsqualitäten am Ebertplatz.', bild: ftOriginal['17'], linie: linie3, alt: 'Vorentwurf der Freitreppe am Ebertplatz' },
+].map((p, i) => ({ ...p, typ: typ(p.id), icon: icons[i], asp: +(p.bild.width / p.bild.height).toFixed(4) }));
+
+// ---------- Maßband: Jahr als Zahl (Monat/12). Bachelor im Maßstab --jb (px/Jahr), Master im Maßstab --jm ----------
+// Runde 4b: das Band zeigt nur Jahre. Projekte hängen am Jahresstrich (kein geschätzter Monat); mehrere Arbeiten
+// eines Jahres stehen in einer Gruppe am selben Lot. Ende 2017 bis Ende 2018 ohne Arbeiten: Bruchlinie (gekürzt).
+const J = (j: number, m = 1) => +(j + (m - 1) / 12).toFixed(4);
+const T0 = 2015, B1 = 2017.92, B2 = 2018.9, BR = 0.22, M = J(2022, 9), MEND = 2027.4;
+const ub = (t: number) => (t <= B1 ? t - T0 : t < B2 ? B1 - T0 + ((t - B1) / (B2 - B1)) * BR : B1 - T0 + BR + (Math.min(t, M) - B2));
+const um = (t: number) => Math.max(0, t - M);
+const at = (t: number) => `--ub:${ub(t).toFixed(4)};--um:${um(t).toFixed(4)}`;
+const seg = (a: number, b: number) => `${at(a)};--dub:${(ub(b) - ub(a)).toFixed(4)};--dum:${(um(b) - um(a)).toFixed(4)}`;
+const UBM = +ub(M).toFixed(4);
+// Bachelor-Arbeiten mit Jahr aus dem Portfolio-PDF 2021 (Kurs und Jahr je Projekt); Smartspo(r)t zeigt die Explosion
+// Bachelor-Projekte aus dem Portfolio 2021 (Inhalt S. 5). Nur das Jahr ist belegt: t = Jahr (Jahresstrich).
+const bachelor = [
+  { t: 2016, jahr: '2016', kurs: 'Entwerfen II', titel: 'Treppenhaushof', ort: 'Wohnquartier, Köln Ehrenfeld', bild: exTreppe, alt: 'Modell des Wohnquartiers Treppenhaushof von oben', ic: 'treppenhaushof', gal: 'treppenhaushof' },
+  { t: 2016, jahr: '2016', kurs: 'Entwerfen III', titel: 'Kreativhaus', ort: 'Köln Altstadt-Süd, Bonner Str. 29', bild: kKreativ, alt: 'Ansicht des Kreativhauses in der Häuserreihe der Bonner Straße', ic: 'kreativhaus', gal: 'kreativhaus' },
+  { t: 2019, jahr: '2019', kurs: 'Entwerfen V', titel: 'Kreislauf des Lebens', ort: 'Landschaftsarchitektur, Hamburg', bild: exKreis, alt: 'Modell Kreislauf des Lebens', ic: 'kreislauf', gal: 'kreislauf-des-lebens' },
+  { t: 2020, jahr: '2020', kurs: 'Entwerfen IV', titel: 'Smartspo(r)t', ort: 'Pavillon, Köln Decksteiner Weiher', bild: exSmart, alt: 'Ansicht Südwest des Pavillons Smartspo(r)t am Decksteiner Weiher', ic: 'smartsport', gal: 'smartsport' },
+  { t: 2021, jahr: '2021', kurs: 'Entwerfen VI, Bachelorarbeit', titel: 'Siefengebirge', ort: 'Rheinschwimmbad, Bonn-Beuel', bild: exSiefen, alt: 'Rheinschwimmbad Siefengebirge mit Badenden am Ponton', ic: 'siefengebirge', gal: 'siefengebirge' },
+] as const;
+// Modellbau Studentenwohnheim: Jahr und Kurs nicht belegt, daher weggelassen
+const klein: { jahr?: string; kurs?: string; titel: string; bild: ImageMetadata; alt: string }[] = [
+  { jahr: '2017', kurs: 'Architektur­theorie', titel: 'Studie Antike Poly­chromie', bild: kPoly, alt: 'Drei Tempelfronten in unterschiedlicher Farbfassung' },
+  { jahr: '2017', kurs: 'Städtebau II', titel: 'Platz­gestaltung Ostheim', bild: kOst, alt: 'Schwarzpläne zur Neugestaltung des Uta-Renn-Platzes in Köln-Ostheim' },
+  { jahr: '2017', kurs: 'Freihand­zeichnen', titel: 'Skizze Deutzer Bahnhof', bild: kDeutz, alt: 'Bleistiftskizze des Deutzer Bahnhofs' },
+  { jahr: '2017', kurs: 'Gestaltung', titel: 'Photoshop Collage OMU', bild: kOmu, alt: 'Collage nach Oswald Mathias Ungers' },
+  { titel: 'Modellbau Studenten­wohnheim', bild: kModell, alt: 'Holzmodell zur Nachverdichtung eines Studentenwohnheims in Köln-Kalk' },
+];
+// Galerien: das bisherige Bild vom Band zuerst (ergänzt), dann die Ausschnitte aus dem Portfolio 2021
+type GB = { bild?: ImageMetadata; titel: string; alt?: string; explo?: boolean };
+const zuerst: Record<string, GB[]> = {
+  treppenhaushof: [{ bild: exTreppe, titel: 'Modell von oben' }],
+  kreativhaus: [{ bild: galBild('kreativhaus-0.webp'), titel: 'Ansicht M 1:200' }],
+  'kreislauf-des-lebens': [{ bild: exKreis, titel: 'Modell' }],
+  smartsport: [{ explo: true, titel: 'Explosionszeichnung: Tragwerk, Boden und Wände, Glaskörper, Dach' }, { bild: exSmart, titel: 'Ansicht Südwest M 1:100' }],
+  siefengebirge: [{ bild: exSiefen, titel: 'Visualisierung Rheinschwimmbad' }],
+};
+const mappen = [
+  ...bachelor.map((b) => ({ key: b.gal, titel: b.titel, unter: `${b.kurs} · ${b.jahr} · ${b.ort}`, ic: b.ic as keyof typeof bIcons, bilder: [...zuerst[b.gal], ...galerien[b.gal].map((g) => ({ bild: galBild(g.datei), titel: g.titel }))] as GB[] })),
+  { key: 'klein', titel: 'Kleinprojekte', unter: 'Bachelor · fünf kleinere Arbeiten', ic: 'klein' as keyof typeof bIcons, bilder: klein.map((k) => ({ bild: k.bild, titel: [k.titel, k.kurs, k.jahr].filter(Boolean).join(' · '), alt: k.alt })) as GB[] },
+];
+const KLEIN_T = 2017; // gemeinsamer Eintrag am Jahresstrich 2017 (vier der fünf Arbeiten sind von 2017)
+const anzahl = (k: string) => mappen.find((m) => m.key === k)!.bilder.length;
+// Gruppen je Jahr: alle Arbeiten eines Jahres hängen am selben Lot
+type Eintrag = { gal: string; ic: keyof typeof bIcons; titel: string; ort: string; info: string };
+const gruppen = new Map<number, Eintrag[]>();
+for (const e of [...bachelor.map((b) => ({ t: b.t, gal: b.gal, ic: b.ic as keyof typeof bIcons, titel: b.titel, ort: b.ort, info: `${b.kurs} · ${b.jahr}` })), { t: KLEIN_T, gal: 'klein', ic: 'klein' as keyof typeof bIcons, titel: 'Kleinprojekte', ort: 'Polychromie, Ostheim, Deutzer Bahnhof, OMU, Modellbau', info: 'Bachelor' }].sort((a, b) => a.t - b.t)) {
+  if (!gruppen.has(e.t)) gruppen.set(e.t, []); gruppen.get(e.t)!.push(e);
+}
+
+// Marken am Band: nur Startdatum, Beschriftung senkrecht am Lot (chronologisch = Lesereihenfolge).
+// Belegter Monat (Lebenslauf) = Lage im Jahr; nur das Jahr belegt = am Jahresstrich (kein geschätzter Monat)
+const marken = [
+  { t: J(2015, 1), art: 'job', kopf: 'Praktikum · 01/2015', titel: 'Schreinerei Brassel, Ittenbach' },
+  { t: 2019, art: 'preis', kopf: 'Wettbewerb · 2019', titel: 'Raum für Trauer, Endrunde' },
+  { t: J(2020, 2), art: 'job', kopf: 'Praktikum · 02/2020', titel: 'Architekturbüro Schilling, Köln' },
+  { t: 2021, art: 'preis', kopf: 'Auszeichnung · 2021', titel: 'Iserlohner Haken Award' },
+  { t: J(2021, 11), art: 'job', kopf: 'Praktikum · 11/2021', titel: 'Lukas Baumewerd, Köln' },
+  { t: J(2022, 3), art: 'job', kopf: 'Beruf · 03/2022', titel: 'Mronz und Schaefer, Köln' },
+  { t: J(2023, 5), art: 'aus', kopf: 'Ausstellung · 05/2023', titel: 'Zanders-Areal, Bergisch Gladbach' },
+  { t: J(2023, 6), art: 'aus', kopf: 'Ausstellung · 06/2023', titel: 'ReThinking Zanders, Haus der Architektur Köln' },
+  { t: J(2023, 7), art: 'aus', kopf: 'Ausstellung · 07/2023', titel: 'Piazze di Torino, Stiftung Findeisen' },
+  { t: J(2024, 1), art: 'job', kopf: 'Beruf · 01/2024', titel: 'Markus Würker, Königswinter' },
+  { t: 2024, art: 'preis', kopf: 'Auszeichnungen · 2024', titel: 'polis Award, 2. Platz · DesignBuildXchange Award' },
+  { t: J(2024, 11), art: 'job', kopf: 'Beruf · 11/2024', titel: 'Pischke Architekten, Köln' },
+  { t: J(2026, 5), art: 'job', kopf: 'Beruf · 05/2026', titel: 'Römer Kögeler und Partner, Köln' },
+];
+// Lage der Marken: innerhalb ihres Jahres gleichmäßig verteilt (k Marken → bei (i + ½) / k), nur gerade senkrechte Lote.
+// Reicht ein Jahr dafür nicht, wird der Maßstab breiter (Master: im Skript, Bachelor: --jb ist groß genug).
+const proJahr = new Map<number, number>(); for (const m of marken) proJahr.set(Math.floor(m.t), (proJahr.get(Math.floor(m.t)) ?? 0) + 1);
+// Im Jahr der Grenze M (2022) liegt der Bachelor-Teil nur bis M: die Marken davor verteilen sich auf diese Spanne, nicht über die Grenze
+const markenLage = marken.map((m, i) => { const j = Math.floor(m.t), k = proJahr.get(j)!, n = marken.slice(0, i).filter((x) => Math.floor(x.t) === j).length; const ende = m.t < M && M < j + 1 ? M : j + 1, anfang = m.t >= M && M > j ? M : j; return +(anfang + ((n + 0.5) / k) * (ende - anfang) * (ende < j + 1 ? 0.8 : 1)).toFixed(4); });
+const MAX_JE_JAHR = Math.max(...proJahr.values());
+const jahre = [2015, 2016, 2017, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027];
+// Explosion Smartspo(r)t: vier Ebenen aus dem Original-PDF (Lage im 2000 × 1110-Feld, Versatz f in pt)
+const ueberText = 'Ich bin Jo Chirchietti, Masterstudent der Architektur an der TH Köln. Für mich bedeutet Architektur mehr als Bauen. Sie ist Verantwortung gegenüber Gesellschaft, Umwelt und den Menschen, für die sie entsteht.';
+const ueberSatz = 'Architektur erzählt Geschichten. Meine beginnen mit der Frage: Was braucht dieser Ort und die Menschen, die ihn beleben?';
+const PFEIL = '<svg class="pf" viewBox="0 0 22 16" aria-hidden="true"><path d="M1 8h19M14 2l6 6-6 6"/></svg>';
+---
+
+<Start titel="Jo Chirchietti – Architektur, Köln" beschreibung="Portfolio von Jo Chirchietti – Architektur, Köln. Bachelor und Master an der TH Köln: Wohnen & Wachsen, Urzelle, Freitreppe Ebertplatz 0?">
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+  <!-- Runde 11a: Intro „Jo“ (ersetzt den Preloader). Raster 1000 × 1000, Mitte = Bildschirmmitte. Strichstärke 50, Grundlinie 615.
+       J: Querstrich y 300, Schaft x 310, Bogen um (215 | 495) r 95 · o: Ring um (500 | 500) r 90 -->
+  <div class="io" aria-hidden="true">
+    <div class="io-schwarz"></div>
+    <svg class="io-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
+      <!-- Runde 11c: Scheibe unter den Linien. J und o wie V1, um 15 % vergrößert: Grundlinie 695, o-Mitte (500 | 563), Abstand J–o 57,5 -->
+      <ellipse class="io-ball" cx="500" cy="-100" rx="20" ry="20" />
+      <g class="io-jg" transform="translate(-75 -12.25) scale(1.15)">
+        <g class="io-hilf">
+          <path pathLength="1" d="M40 275H960" /><path pathLength="1" d="M40 615H960" /><path pathLength="1" d="M40 385H960" />
+          <path pathLength="1" d="M310 200V700" /><path pathLength="1" d="M215 200V700" /><path pathLength="1" d="M500 200V700" />
+          <circle pathLength="1" cx="500" cy="500" r="115" /><circle pathLength="1" cx="500" cy="500" r="65" /><path pathLength="1" d="M385 500H615" />
+          <circle pathLength="1" cx="215" cy="495" r="95" /><circle pathLength="1" cx="215" cy="495" r="120" /><circle pathLength="1" cx="215" cy="495" r="70" />
+          <path pathLength="1" d="M175 240V340M120 430V560" /><path pathLength="1" d="M215 495L310 300" />
+        </g>
+        <path class="io-j" pathLength="1" d="M175 300H310V495A95 95 0 0 1 120 495" />
+        <text class="io-zahl" x="362" y="318">0 %</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Runde 9c: gemeinsame schwebende Kopfzeile (components/Navleiste.astro) statt der eigenen Kopfzeile und des Handy-Menüs -->
+  <Navleiste />
+  <span class="weg" data-ton="hell" aria-hidden="true"></span>
+  <!-- Hebt das Beige des Axo-Standbilds (#EEEDE6) auf Weiß (je Kanal Verstärkung 255 / Wert) -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="axo-weiss" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.0714" /><feFuncG type="linear" slope="1.0759" /><feFuncB type="linear" slope="1.1087" /></feComponentTransfer></filter></svg>
+
+  <main id="inhalt">
+    <!-- HERO (bleibt stehen, das Maßband schiebt sich darüber) -->
+    <section class="hero" id="top" data-ton="hell" aria-labelledby="name">
+      <div class="hero-in">
+        <div class="raster" aria-hidden="true"></div>
+        <h1 class="name w-bau" id="name"><span class="w n1" style="--i:0"><Vorname /></span> <span class="w n2" style="--i:1">Chirchietti</span></h1>
+        <p class="wort w-bau"><span class="w" style="--i:2">Architektur</span></p>
+        <p class="unter w-bau" set:html={worte('von Holzkonstruktion bis Städtebau', 3)} />
+        <!-- Axonometrie Smartspo(r)t: nur das 3D-Linienmodell aus dem Rhino-Modell (orthografisch, feste Neigung, Drehung um die Hochachse).
+             Desktop: baut sich Ebene 10 → 01 auf. Handy/Touch: zuerst das Standbild (gleiche Ansicht, gleicher Rahmen), 3D erst bei Antippen
+             oder wenn sichtbar und das Gerät genug Leistung hat. Standbild auch bei reduzierter Bewegung und ohne WebGL. -->
+        <figure class="axo" data-fang data-zeiger="Smartspo(r)t, Axonometrie">
+          <div class="axo-feld">
+            <picture class="axo-bild">
+              <source media="(max-width: 700px)" srcset={axoKlein.src} width={axoKlein.width} height={axoKlein.height} />
+              <img src={axoBild.src} width={axoBild.width} height={axoBild.height} alt="Axonometrie des Pavillons Smartspo(r)t, Entwerfen IV 2020" loading="lazy" decoding="async" />
+            </picture>
+            <div class="axo-3d" hidden role="img" aria-label="Axonometrie des Pavillons Smartspo(r)t, Entwerfen IV 2020, aus dem 3D-Modell. Mit den Pfeiltasten drehbar, Plus und Minus zoomen, Escape zurück zur Axonometrie." aria-describedby="axo-tipp"></div>
+          </div>
+          <figcaption class="mono"><span>Smartspo(r)t · Entwerfen IV 2020</span> <span class="axo-tipp" id="axo-tipp" hidden></span> <button type="button" class="axo-an" hidden>In 3D drehen <span aria-hidden="true">↻</span></button> <button type="button" class="axo-fertig" hidden>fertig</button> <button type="button" class="axo-zurueck" hidden>Axo <span aria-hidden="true">↺</span></button></figcaption>
+        </figure>
+        <a class="portraet griffe" href="/ueber-mich" data-fang data-zeiger="Über mich">
+          <Image src={foto} alt="Porträt von Jo Chirchietti" widths={[240, 400, 640]} sizes="(min-width: 700px) 22vw, 40vw" loading="eager" fetchpriority="high" />
+          <span class="sr">, Über mich</span>
+          <i></i><i></i><i></i><i></i>
+        </a>
+        <nav class="layer" aria-label="Projekte im Überblick">
+          {projekte.map((p, i) => (
+            <a href={`/projekte/${p.id}`} class={`l${i + 1}`} data-zeiger="Projekt öffnen" data-fang>
+              <span class="ic" style={`--m:url(${p.icon.src})`} aria-hidden="true"></span>
+              <span><strong><em>{p.nr}</em> {p.titel}</strong><small>{p.ort}</small></span>
+              <span class={`s sch${i + 1}`} aria-hidden="true"></span>
+            </a>
+          ))}
+          <div class="feld" aria-hidden="true"><div>Verfasser<b>J. Chirchietti</b></div><div>Ort<b>Köln</b></div><div>Inhalt<b>Portfolio</b></div><div>Maßstab<b>1:50</b></div></div>
+        </nav>
+      </div>
+    </section>
+
+    <!-- MASSBAND: eine angeheftete Bühne, das Band läuft seitlich. Dunkel bis M · 09/2022, danach hell -->
+    <section class="zeit" id="bachelor" aria-labelledby="t-bachelor" data-mj={MAX_JE_JAHR} style={`--ubm:${UBM};--umend:${(MEND - M).toFixed(4)}`}>
+      <div class="kante" aria-hidden="true"></div>
+      <div class="buehne">
+        <div class="spur">
+          <div class="raster" aria-hidden="true"></div>
+          <!-- Köpfe -->
+          <div class="kopf-b">
+            <h2 class="ex-h w-bau" id="t-bachelor"><span class="w" style="--i:0">Bachelor</span></h2>
+            <p class="unterzeile mono">09/2015 – 07/2021 · TH Köln</p>
+            <p class="hinweis mono" aria-hidden="true"><span class="nur-touch">← wischen oder scrollen →</span><span class="nur-maus">ziehen oder scrollen →</span></p>
+          </div>
+          <span class="m-kreis h" aria-hidden="true">M</span>
+          <div class="kopf-m h" id="master">
+            <h2 class="master-h w-bau" id="t-master"><span class="w" style="--i:0">Master</span></h2>
+            <p class="unterzeile mono">seit 09/2022 · TH Köln · Abschluss voraussichtlich 04/2027</p>
+          </div>
+
+          <!-- Linie, Bruch, Jahre, Striche -->
+          <div class="lin" aria-hidden="true">
+            <span class="seg voll" style={seg(T0, B1)}></span>
+            <span class="seg bruch" style={seg(B1, B2)}><svg viewBox="0 0 60 24" preserveAspectRatio="none"><path d="M0 12h22l5-10 6 20 5-10h22" /></svg></span>
+            <span class="seg voll" style={seg(B2, J(2021, 7))}></span>
+            <span class="seg punkt" style={seg(J(2021, 7), M)}></span>
+            <span class="seg voll h" style={seg(M, MEND)}></span>
+            {jahre.map((t) => <span class={`tick gross${t >= M ? ' h' : ''}`} style={at(t)}></span>)}
+            {jahre.filter((j) => j < 2027).map((j) => <span class={`jahr mono${j >= M ? ' h' : ''}`} style={at(j)}>{j}</span>)}
+            <span class="dot" style={at(J(2021, 7))}></span>
+            <!-- Skala nur mit Jahren: Abschlussdaten stehen in den Unterzeilen (09/2015 – 07/2021, seit 09/2022 … 04/2027) -->
+            <span class="dot h" style={at(J(2027, 4))}></span>
+          </div>
+
+          <!-- Spuren: Beruf (zwei Zeilen im Wechsel), Ausstellungen, Auszeichnungen & Wettbewerbe -->
+          <ul class="spuren" aria-label="Beruf, Ausstellungen, Auszeichnungen und Wettbewerbe">
+            {marken.map((m, i) => (
+              <li class={`sp sp-${m.art}${markenLage[i] >= M ? ' h' : ''}`} style={at(markenLage[i])}>
+                <span class="sp-w"><span class="sp-t"><span class="mono">{m.kopf}</span> {m.titel}</span></span>
+              </li>
+            ))}
+          </ul>
+
+          <!-- Bachelor-Blätter am Lot -->
+          <ul class="blaetter-b" aria-label="Bachelor-Arbeiten">
+            {[...gruppen].map(([t, l]) => (
+              <li class={`blatt${l.length > 1 ? ' gruppe' : ''}`} style={at(t)}>
+                {l.map((b) => (
+                  <button type="button" class="b-auf" data-gal={b.gal} aria-haspopup="dialog" data-zeiger="Bilder ansehen" data-fang>
+                    <Fragment set:html={icon(b.ic)} />
+                    <strong>{b.titel}</strong><small>{b.ort}</small><small class="mono">{b.info} · <span class="mehr">{anzahl(b.gal)} Bilder<span class="sr"> ansehen</span> ↗</span></small>
+                  </button>
+                ))}
+              </li>
+            ))}
+          </ul>
+
+          <!-- Master-Projekte: groß, nebeneinander. Zeichnung → Bild -->
+          <div class="mks">
+            {projekte.map((p, i) => (
+              <article class={`mk p${i + 1}`} id={p.id} aria-labelledby={`t-${p.id}`} style={`--asp:${p.asp}`}>
+                <a class="mk-bild" href={`/projekte/${p.id}`} tabindex="-1" aria-hidden="true" data-zeiger="Projekt öffnen" data-fang>
+                  <span class="rv linie"><span class="rv-i"><img src={p.linie.src} alt="" width={p.linie.width} height={p.linie.height} loading="lazy" decoding="async" /></span></span>
+                  <span class="rv foto"><span class="rv-i"><Image src={p.bild} alt="" widths={[640, 1000, 1400]} sizes="(min-width: 700px) 60vw, 80vw" loading="lazy" /></span></span>
+                </a>
+                <div class="mk-t">
+                  <p class="mk-nr mono"><span class="ic" style={`--m:url(${p.icon.src})`} aria-hidden="true"></span>{p.nr} · Master</p>
+                  <h3 class="mk-titel w-bau" id={`t-${p.id}`} set:html={worte(p.titel)} />
+                  <p class="mk-ort">{p.ort}</p>
+                  <p class="mk-satz w-bau" set:html={worte(p.satz, 2)} />
+                  <a class="oe" href={`/projekte/${p.id}`} data-zeiger="Projekt öffnen" data-fang>Projekt öffnen<span class="sr">: {p.titel}</span> <Fragment set:html={PFEIL} /></a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+        <div class="dimm" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ÜBER MICH + KONTAKT (schiebt sich über das Band) -->
+    <section class="schluss" id="ueber-mich" data-ton="dunkel" aria-labelledby="t-ueber">
+      <div class="raster" aria-hidden="true"></div>
+      <div class="kante hell" aria-hidden="true"></div>
+      <div class="ue-t">
+        <h2 id="t-ueber" class="w-bau" set:html={worte(ueberSatz)} />
+        <p class="w-bau" set:html={worte(ueberText, 4)} />
+        <div class="ue-knoepfe">
+          <a class="knopf" href={`/projekte/${projekte[0].id}`} data-zeiger="Projekt öffnen" data-fang>Weiter zu den Projekten<span class="sr">: {projekte[0].titel}</span> <Fragment set:html={PFEIL} /></a>
+          <a class="knopf" href="/ueber-mich" data-zeiger="weiter" data-fang>Über mich <Fragment set:html={PFEIL} /></a>
+          <a class="knopf pdf" href={PDF} download="2026_Portfolio_Jo_Chirchietti.pdf" data-zeiger="PDF laden" data-fang>Portfolio (PDF) <svg class="pf" viewBox="0 0 16 18" style="width:.95em;height:1.05em" aria-hidden="true"><path d="M8 1v11M3 8l5 5 5-5M1 17h14" /></svg></a>
+        </div>
+      </div>
+      <div class="kontakt" id="kontakt">
+        <h2 class="sr">Kontakt</h2>
+        <a class="mail" href={`mailto:${KONTAKT.mail}`} data-zeiger="schreiben" data-fang>{KONTAKT.mail}</a>
+        <div class="k-zeile"><span>{KONTAKT.adresse}</span></div>
+        <p class="recht"><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a></p>
+      </div>
+      <img class="fassade" src={fassade.src} width={fassade.width} height={fassade.height} alt="" loading="lazy" decoding="async" />
+    </section>
+
+    <!-- Galerien der Bachelor-Projekte (Planblatt, schließbar mit Esc, Klick daneben oder Knopf) -->
+    {mappen.map((m) => (
+      <dialog class={`gal${m.bilder.length === 1 ? ' einzel' : ''}`} id={`gal-${m.key}`} aria-labelledby={`gal-t-${m.key}`}>
+        <div class="gal-blatt">
+          <header class="gal-kopf">
+            <Fragment set:html={icon(m.ic)} />
+            <div><h2 id={`gal-t-${m.key}`}>{m.titel}</h2><p class="mono">{m.unter}</p></div>
+            <button type="button" class="gal-zu" data-zeiger="schließen">Schließen <span aria-hidden="true">✕</span></button>
+          </header>
+          <ul class="gal-bilder" tabindex="0" aria-label={m.bilder.length > 1 ? `Bilder zu ${m.titel}, waagerecht blättern` : `Bild zu ${m.titel}`}>
+            {m.bilder.map((g, i, a) => (
+              <li class={g.explo ? 'gal-explo' : ''}><figure>
+                {g.explo ? (
+                  <div class="ex-bau" role="img" aria-label="Smartspo(r)t, Explosionszeichnung: Tragwerk, Boden und Wände, Glaskörper und Dach setzen sich zusammen"><div class="bau-in">
+                    {ebenen.map((e, k) => <img src={e.bild.src} alt="" loading="lazy" decoding="async" style={`--k:${k};--dy:${(((e.f - 1335.2) * 0.7056) / 11.1).toFixed(2)};left:${(e.l / 20).toFixed(2)}%;top:${((e.o - 225) / 11.1).toFixed(2)}%;width:${(e.w / 20).toFixed(2)}%;height:${((e.h / 1110) * 100).toFixed(2)}%`} />)}
+                  </div></div>
+                ) : (
+                  <Image src={g.bild!} alt={g.alt || `${m.titel}: ${g.titel}`} widths={[700, 1100, 1600]} sizes="(min-width: 1000px) 1100px, 92vw" loading="lazy" />
+                )}
+                <figcaption>{a.length > 1 && <span class="mono">Blatt {i + 1}/{a.length}</span>} {g.titel}</figcaption>
+              </figure></li>
+            ))}
+          </ul>
+          <footer class="gal-fuss">
+            {m.bilder.length > 1 && <button type="button" class="gal-zur" aria-label="Vorheriges Bild"><svg class="pf" viewBox="0 0 22 16" aria-hidden="true"><path d="M21 8H2M8 2 2 8l6 6" /></svg></button>}
+            {m.bilder.length > 1 && <span class="gal-z mono" aria-live="polite">1 / {m.bilder.length}</span>}
+            {m.bilder.length > 1 && <button type="button" class="gal-vor" aria-label="Nächstes Bild"><Fragment set:html={PFEIL} /></button>}
+            <span class="mono gal-q">Quelle: Portfolio 2021</span>
+          </footer>
+        </div>
+      </dialog>
+    ))}
+  </main>
+
+  <div class="kreuz" aria-hidden="true"><b class="h"></b><b class="v"></b><b class="box"></b><i class="fang"></i><span class="lab"></span></div>
+</Start>
+
+<style is:global>
+  :root { --lh: 112px; --grund: #efede6; --tinte: #141411; --g: oklch(0.506 0.137 138); --r: oklch(0.479 0.162 33.1); --o: #EF7D1B; --rand: 40px; --kopf: 56px; --spalte: calc((100vw - 2 * var(--rand)) / 12); --sans: 'Schibsted Grotesk Variable', system-ui, sans-serif; --mono: 'Geist Mono Variable', ui-monospace, monospace; --kurve: cubic-bezier(.25, 1, .5, 1); --aus: cubic-bezier(.23, 1, .32, 1); --hoehe: 100vh; --gross: clamp(2.75rem, 5.2vw, 5.25rem); }
+  @supports (height: 100svh) { :root { --hoehe: 100svh; } }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: auto; }
+  body { font: 400 1.0625rem/1.45 var(--sans); color: var(--tinte); background: var(--grund); overflow-x: clip; -webkit-text-size-adjust: 100%; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  ul, ol { list-style: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mono { font-family: var(--mono); font-size: 0.8125rem; line-height: 1.3; }
+  .vorname { text-transform: none; } .vorname-alt .vorname { text-transform: inherit; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .skip { position: fixed; left: 12px; top: -80px; z-index: 100; background: var(--tinte); color: var(--grund); padding: 12px 16px; font-weight: 700; }
+  .skip:focus { top: 12px; }
+  /* Touch: kein grauer Tipp-Blitz, dafür eine eigene sichtbare Rückmeldung beim Drücken (Befund 10); beim Ziehen des Bands nicht */
+  a, button, [tabindex] { -webkit-tap-highlight-color: transparent; }
+  :is(a, button):active { opacity: .62; transition: opacity 0s; }
+  .buehne.zieht :is(a, button):active { opacity: 1; }
+  /* Projekt-Knöpfe am Band: langer Druck markiert keinen Text (Befund 12) */
+  .b-auf, .mk-bild, .mk .oe { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* Markierung im Ton der Seite (Befund 15): Orange der Freitreppe, liest sich auf hellem und dunklem Grund */
+  ::selection { background: var(--o); color: var(--tinte); }
+  /* Sprung zu #kontakt: nicht unter der festen Kopfzeile (Befund 2) */
+  #kontakt { scroll-margin-top: calc(var(--kopf) + 24px); }
+  .ic { width: 1em; height: 1em; background: currentColor; -webkit-mask: var(--m) center/contain no-repeat; mask: var(--m) center/contain no-repeat; display: inline-block; flex: none; }
+  svg.pf { width: 1.1em; height: .8em; fill: none; stroke: currentColor; stroke-width: 1.8; flex: none; }
+  .sch1 { background-image: repeating-linear-gradient(45deg, currentColor 0 1.5px, transparent 1.5px 7px); }
+  .sch2 { background-image: repeating-linear-gradient(45deg, currentColor 0 1.2px, transparent 1.2px 8px), repeating-linear-gradient(-45deg, currentColor 0 1.2px, transparent 1.2px 8px); }
+  .sch3 { background-image: radial-gradient(currentColor 1.5px, transparent 1.8px); background-size: 8px 8px; }
+  .raster { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px var(--spalte)) var(--rand) 0 / calc(100% - 2 * var(--rand) + 1px) 100% no-repeat; opacity: .1; }
+  .skizze { position: absolute; background: currentColor; -webkit-mask: var(--m) 0 0/100% 100% no-repeat; mask: var(--m) 0 0/100% 100% no-repeat; }
+  /* Wort für Wort (nur mit Bewegung und laufendem Skript) */
+  .wb .w-bau .w { display: inline-block; transform: translateY(.55em); opacity: 0; transition: transform .4s var(--aus) min(calc(var(--i) * 30ms), 200ms), opacity .4s var(--aus) min(calc(var(--i) * 30ms), 200ms); }   /* Befund 4: Versatz gedeckelt, gesamt ≤ 600 ms */
+  .wb .w-bau.da .w { transform: none; opacity: 1; }
+
+  /* KOPF */
+  /* Runde 6b: gezeichnete Icons (Haus, Glühbirne) wie die Projekt-Icons; aktive Seite mit Balken auf der Linie */
+
+  /* Runde 9c: Fortschrittslinie der alten Kopfzeile, jetzt als feine Linie am oberen Fensterrand (über der Leiste) */
+  .weg { position: fixed; left: 0; top: 0; z-index: 60; height: 2px; width: 100%; background: var(--tinte); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; transition: background-color .4s var(--aus); }
+  .weg[data-ton='dunkel'] { background: var(--grund); }
+
+  /* PRELOADER */
+  /* Runde 11a: Intro „Jo“ – schwarzes Overlay, Loch per Maske; nur transform, opacity, mask und Striche bewegen sich */
+  .io { display: none; }
+  .intro .io { display: block; position: fixed; inset: 0; z-index: 100; cursor: pointer; }
+  html.intro { overflow: hidden; }
+  .io-schwarz { position: absolute; inset: 0; background: #000; }
+  .io-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .io-hilf * { fill: none; stroke: #6d6c66; stroke-width: 1.6; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: .55; }
+  .io-j { fill: none; stroke: #fff; stroke-width: 50; stroke-linejoin: miter; stroke-linecap: butt; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .io-zahl { fill: #a3a29b; font: 500 24px var(--mono); letter-spacing: -.02em; }
+  .io-ball { fill: #fff; opacity: 0; }
+  .io-verdeckt .hero-in > :not(.axo), .io-verdeckt .axo figcaption, .io-verdeckt .nl, .io-verdeckt .weg { visibility: hidden; }
+
+  /* HERO */
+  .hero { position: sticky; top: 0; height: var(--hoehe); min-height: 620px; overflow: hidden; z-index: 0; background: #fff; }
+  .hero-in { position: absolute; inset: 0; will-change: transform; }
+  .name { position: absolute; left: var(--rand); top: calc(var(--kopf) + 34px); font-weight: 900; font-size: 7.41vw; line-height: .78; letter-spacing: -.035em; text-transform: uppercase; white-space: nowrap; margin-left: -.006em; }
+  .wort { position: absolute; left: var(--rand); top: calc(var(--kopf) + 7.41vw * .78 + 112px); font: 500 clamp(2rem, 3.4vw, 3.375rem)/1 var(--mono); letter-spacing: -.05em; margin-left: -3px; }
+  .unter { position: absolute; left: var(--rand); max-width: calc(3.2 * var(--spalte)); top: calc(var(--kopf) + 7.41vw * .78 + 112px + clamp(2rem, 3.4vw, 3.375rem) + 14px); font-size: clamp(1.125rem, 1.6vw, 1.625rem); line-height: 1.2; font-weight: 500; letter-spacing: -.01em; }
+  .axo { position: absolute; left: calc(var(--rand) + 3.2 * var(--spalte)); width: calc(6 * var(--spalte)); bottom: calc(28px + var(--lh) + 18px); top: calc(var(--kopf) + 7.41vw * .78 + 112px); margin: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+  .axo-feld { position: relative; flex: 1 1 auto; min-height: 0; }
+  .axo figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 10px; font-size: 0.75rem; color: #55544d; min-height: 32px; }
+  /* 3D-Fassung: blendet ein, sobald sie sich aufbaut (nach dem Standbild ohne Überblendung, beide Bilder sind deckungsgleich) */
+  .axo-3d { position: absolute; inset: 0; opacity: 0; transition: opacity .4s var(--aus); touch-action: pan-y; cursor: grab; outline-offset: 4px; }
+  .axo-3d canvas { display: block; }
+  .axo.d3 .axo-3d { opacity: 1; } .axo.sofort .axo-3d { transition: none; }
+  /* Standbild (aus der 3D-Fassung, gleiche Ansicht und gleicher Rahmen): Handy zuerst, reduzierte Bewegung, schwaches Gerät, ohne WebGL */
+  .axo-bild { display: none; position: absolute; inset: 0; } .axo-bild img { width: 100%; height: 100%; object-fit: contain; max-width: none; filter: url(#axo-weiss); } /* Standbild hat Beige eingebacken (#EEEDE6): der Filter hebt es auf Weiß */
+  .axo.standbild .axo-bild { display: block; } .axo.d3 .axo-bild { display: none; }
+  html:not(.anim) .axo-bild { display: block; }
+  .axo-3d.aktiv { touch-action: none; outline: 1.5px dashed currentColor; }
+  .axo-zurueck, .axo-an, .axo-fertig { display: inline-flex; gap: 6px; align-items: center; min-height: 32px; padding: 0 10px; border: 1px solid currentColor; font: 500 0.75rem var(--mono); color: var(--tinte); background: #fff; }
+  .axo-zurueck[hidden], .axo-an[hidden], .axo-fertig[hidden] { display: none; }
+  .axo.tippbar:not(.d3) .axo-feld { cursor: pointer; }
+  .mit-zeiger .axo-3d { cursor: none; }
+  .portraet { position: absolute; margin: 0; display: block; }
+  .portraet img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; filter: grayscale(1) contrast(1.06); transition: filter .4s var(--aus); }
+  .hero .portraet { left: calc(var(--rand) + 9.4 * var(--spalte)); right: var(--rand); top: calc(var(--kopf) + 34px); bottom: calc(28px + var(--lh) + 22px); }
+  .portraet:focus-visible img, .portraet.farbig img { filter: none; }
+  .griffe i { position: absolute; width: 9px; height: 9px; background: #fff; border: 1.5px solid var(--tinte); display: none; }
+  .griffe:focus-visible i { display: block; }
+  .griffe i:nth-of-type(1) { left: -5px; top: -5px; } .griffe i:nth-of-type(2) { right: -5px; top: -5px; } .griffe i:nth-of-type(3) { left: -5px; bottom: -5px; } .griffe i:nth-of-type(4) { right: -5px; bottom: -5px; }
+  .layer { position: absolute; left: var(--rand); right: var(--rand); bottom: 28px; display: grid; grid-template-columns: repeat(3, 1fr) calc(3 * var(--spalte)); border: 1px solid currentColor; background: #fff; }
+  .layer > * { border-right: 1px solid currentColor; min-height: var(--lh); } .layer > *:last-child { border: 0; }
+  .layer a { display: grid; grid-template-columns: 30px minmax(0, 1fr) 40px; gap: 14px; padding-left: 18px; align-items: center; transition: background-color .4s var(--aus), color .4s var(--aus); }
+  .layer a .ic { width: 30px; height: 30px; } .layer strong { display: block; font-size: 1.25rem; line-height: 1.05; font-weight: 800; letter-spacing: -.015em; } .layer small { font-size: 0.875rem; line-height: 1.3; display: block; margin-top: 4px; }
+  .layer .s { align-self: stretch; border-left: 1px solid currentColor; opacity: .75; }
+  .layer em { font: 500 .62em var(--mono); letter-spacing: 0; vertical-align: .1em; margin-right: 4px; font-style: normal; }
+  .layer .l1:focus-visible { background: var(--g); color: #fff; } .layer .l2:focus-visible { background: var(--r); color: #fff; } .layer .l3:focus-visible { background: var(--o); color: #fff; } .layer .l3:focus-visible .s { color: var(--tinte); }   /* Runde 12f: Freitreppe-Feld orange → Schrift und Symbol weiß; das Muster bleibt dunkel */
+  .feld { display: grid; grid-template-columns: 1fr 1fr; font-size: 0.8125rem; line-height: 1.25; } .feld div { padding: 8px 12px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; } .feld div:nth-child(2n) { border-right: 0; } .feld div:nth-child(n+3) { border-bottom: 0; } .feld b { display: block; font-size: 0.9375rem; font-weight: 800; }
+
+  /* MASSBAND */
+  /* --jb: px je Bachelor-Jahr. Untergrenze = ein Eintrag (--bw) + 40 px Luft bis zum nächsten Jahresstrich (2016 → 2017, 2019 → 2020 → 2021);
+     zwei Arbeiten eines Jahres stehen übereinander. Ist der Bildschirm dafür zu niedrig, stehen sie nebeneinander und --jb wächst (siehe unten). */
+  /* Bachelor füllt beim Start die ganze Breite: die Grenze M (samt Kreis) liegt mindestens 64 px rechts außerhalb des Fensters */
+  .zeit { position: relative; z-index: 1; background: var(--tinte); color: var(--grund); --bw: 220px; --jb0: 260px; --jb: max(var(--jb0), calc((100vw - var(--rand) + 64px) / var(--ubm))); --jm: 640px; --x0: var(--rand); --Rpx: max(calc(var(--hoehe) * .44), calc(var(--kopf) + 374px)); }
+  .kante { position: absolute; left: 0; right: 0; top: 0; height: 14px; z-index: 3; transform-origin: 0 0; background: linear-gradient(currentColor, currentColor) 0 0 / 100% 1.5px no-repeat, repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 25%) 0 0 / 100% 14px no-repeat, repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 2.5%) 0 0 / 100% 7px no-repeat; pointer-events: none; }
+  .kante.hell { color: #fff; }
+  .buehne { position: sticky; top: 0; height: var(--hoehe); min-height: 600px; overflow: clip; touch-action: pan-y; }
+  .spur { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--x0) + var(--jb) * var(--ubm) + var(--jm) * var(--umend) + var(--rand)); will-change: transform; }
+  .spur::before { content: ''; position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--x0) + var(--jb) * var(--ubm)); background: var(--grund); }
+  .spur > * { z-index: 1; }
+  .spur > .raster { z-index: 0; opacity: .08; }
+  .h { color: var(--tinte); }
+  .spur [style*='--ub:'] { position: absolute; left: calc(var(--x0) + var(--jb) * var(--ub) + var(--jm) * var(--um)); }
+  .kopf-b, .kopf-m { position: absolute; top: calc(var(--kopf) + 26px); }
+  .kopf-b { left: var(--rand); } .kopf-m { left: calc(var(--x0) + var(--jb) * var(--ubm) + 48px); }
+  .ex-h, .master-h { font-weight: 900; font-size: var(--gross); line-height: .86; letter-spacing: -.04em; text-transform: uppercase; }
+  .unterzeile { margin-top: 14px; font-size: 0.875rem; font-weight: 500; }
+  .hinweis { margin-top: 6px; font-size: 0.8125rem; opacity: .85; } .nur-touch { display: none; }
+  @media (hover: none) { .nur-touch { display: inline; } .nur-maus { display: none; } }
+  .m-kreis { position: absolute; top: calc(var(--kopf) + 20px); left: calc(var(--x0) + var(--jb) * var(--ubm) - 23px); width: 46px; height: 46px; border: 1.5px solid currentColor; border-radius: 50%; display: grid; place-items: center; font: 600 1.0625rem var(--mono); background: var(--grund); }
+  .lin > * { top: var(--Rpx); }
+  .seg { height: 1.5px; margin-top: -.75px; width: calc(var(--jb) * var(--dub) + var(--jm) * var(--dum)); background: currentColor; }
+  .seg.punkt { background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 9px); }
+  .seg.bruch { background: none; height: 24px; margin-top: -12px; }
+  .seg.bruch svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .tick { height: 7px; width: 1px; background: currentColor; opacity: .55; }
+  .tick.gross { height: 24px; margin-top: -12px; opacity: 1; }
+  .lin .jahr { margin-top: 7px; margin-left: 5px; font-weight: 600; }
+  .dot { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: currentColor; }
+  .marke-u { margin-top: 7px; margin-left: 6px; } .marke-u.links { margin-left: 0; transform: translateX(calc(-100% - 7px)); }
+  .sp { top: var(--Rpx); width: 0; height: 0; }
+  .sp::before { content: ''; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .sp-preis::before { border-radius: 0; background: var(--tinte); border: 1.5px solid currentColor; transform: rotate(45deg); }
+  .sp-preis.h::before { background: var(--grund); }
+  .sp-aus::before { border-radius: 0; width: 9px; height: 9px; left: -4.5px; top: -4.5px; background: var(--grund); border: 1.5px solid currentColor; }
+  .sp-w { position: absolute; left: 0; bottom: 4px; padding: 0 0 36px 5px; border-left: 1px solid currentColor; }
+  .sp-t { display: block; writing-mode: vertical-rl; transform: rotate(180deg); max-height: 140px; font-size: 0.75rem; line-height: 1.22; white-space: normal; }
+  .sp-t .mono { display: block; font-size: 0.75rem; line-height: 1.22; }
+  /* Bachelor-Blätter: je Jahr eine Gruppe am Lot */
+  .blatt { top: var(--Rpx); width: var(--bw); }
+  .b-auf { display: block; width: 100%; margin-top: 34px; padding: 0; text-align: left; }
+  .gruppe .b-auf + .b-auf { margin-top: 16px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
+  .b-auf .b-ic { width: 76px; height: 46px; margin: 0 0 12px; } .klein .b-auf .b-ic { width: 34px; height: 38px; margin-bottom: 8px; }
+  .b-auf strong { display: block; font-size: 1.125rem; line-height: 1.1; font-weight: 800; } .b-auf small { font-size: 0.875rem; line-height: 1.3; display: block; } .b-auf small.mono { font-size: 0.7813rem; margin-top: 3px; opacity: .85; }
+  .klein .b-auf strong { font-size: 0.8125rem; line-height: 1.15; } .klein .b-auf small.mono { font-size: 0.75rem; } .klein .b-auf { hyphens: manual; overflow-wrap: break-word; }
+  .b-auf:focus-visible strong { text-decoration: underline; text-underline-offset: 4px; }
+  .b-auf:focus-visible { outline-offset: 6px; }
+  .b-auf .mehr { white-space: nowrap; }
+  /* Icons zeichnen sich, sobald sie ins Bild kommen */
+  .wb .b-auf .b-ic path.s { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s var(--kurve) .1s; }
+  .wb .b-auf .b-ic path.f { opacity: 0; transition: opacity .4s var(--aus) .6s; }
+  .wb .b-auf.da .b-ic path.s { stroke-dashoffset: 0; } .wb .b-auf.da .b-ic path.f { opacity: 1; }
+  .blatt::before { content: ''; position: absolute; left: 0; top: 0; height: 34px; width: 1px; background: currentColor; }
+  .ex { margin: 34px 0 0; }
+  .rv { display: block; position: relative; overflow: hidden; }
+  .rv-i { display: block; position: absolute; inset: 0; overflow: hidden; will-change: transform; }
+  .ex .rv { aspect-ratio: 3 / 2; background: #2a2a26; } .klein .rv { aspect-ratio: 4 / 3; } .klein .rv.ganz { background: #f4f3ee; } .klein .rv.ganz img { object-fit: contain; filter: none; }
+  .ex-auf { display: block; width: 100%; padding: 0; text-align: left; }
+  .ex-auf:focus-visible { outline-offset: 4px; }
+  .b-ic { display: block; width: 46px; height: 28px; margin-top: 10px; overflow: visible; } .b-ic path { fill: none; stroke: currentColor; opacity: .75; } .b-ic path.f { fill: currentColor; stroke: none; } .b-ic path.gr { stroke: #4fbf59; opacity: 1; } .b-ic path.f.gr { fill: #4fbf59; }
+  .ex .mehr { white-space: nowrap; }
+  .ex img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter .3s var(--kurve); will-change: transform; }
+  .ex-auf:focus-visible img { filter: none; } .klein figcaption { hyphens: manual; overflow-wrap: break-word; } .klein .ex strong { font-size: 0.8125rem; line-height: 1.15; margin-top: 7px; } .klein .ex small.mono { font-size: 0.75rem; }
+  .ex strong { display: block; font-size: 1.125rem; line-height: 1.1; font-weight: 800; margin-top: 10px; } .ex small { font-size: 0.875rem; line-height: 1.3; display: block; } .ex small.mono { font-size: 0.7813rem; margin-top: 3px; opacity: .85; }
+  /* Master-Karten */
+  .mks { position: absolute; top: calc(var(--Rpx) + 30px); left: calc(var(--x0) + var(--jb) * var(--ubm) + 48px); display: flex; width: max-content; gap: clamp(32px, 3vw, 56px); align-items: flex-start; color: var(--tinte); --kp: 14px; --hM: calc(var(--hoehe) - var(--Rpx) - 60px - 2 * var(--kp)); }
+  /* Karte: helleres Grau als der Grund */
+  .mk { display: flex; flex: none; gap: 26px; align-items: flex-start; padding: var(--kp); background: #f8f7f3; }
+  .mk-bild { position: relative; display: block; flex: none; overflow: hidden; height: min(var(--hM), calc((100vw - 2 * var(--rand) - 326px - 2 * var(--kp)) / var(--asp))); aspect-ratio: var(--asp); border: 1px solid currentColor; background: #fff; }
+  /* Runde 10a: Desktop – Bilder ca. 30 % kleiner (Seitenverhältnis bleibt), Karten senkrecht zentriert; Handy/Tablet unverändert */
+  @media (min-width: 1101px) and (min-aspect-ratio: 1/1) {
+    .mks { align-items: center; height: calc(var(--hoehe) - var(--Rpx) - 60px); }
+    .mk-bild { height: calc(.7 * min(var(--hM), calc((100vw - 2 * var(--rand) - 326px - 2 * var(--kp)) / var(--asp)))); }
+  }
+  .mk-bild .rv { position: absolute; inset: 0; }
+  .mk-bild img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+  .mk-bild .linie img { opacity: .9; }
+  .mk-t { width: 270px; flex: none; padding-top: 2px; }
+  .mk-nr { display: flex; gap: 10px; align-items: center; font-size: 0.8125rem; margin-bottom: 12px; } .mk-nr .ic { width: 26px; height: 26px; }
+  .mk-titel { font-size: clamp(1.5rem, 2.1vw, 2rem); line-height: 1.04; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+  .mk-ort { font-size: 0.9375rem; margin-top: 10px; } .mk-satz { font-size: 1.0625rem; line-height: 1.3; margin-top: 10px; }
+  .oe, .knopf { display: inline-flex; white-space: nowrap; align-items: center; gap: 12px; min-height: 48px; padding: 0 18px; border: 1.5px solid currentColor; font-weight: 700; margin-top: 18px; transition: background-color .4s var(--aus), color .4s var(--aus); }
+  .mk-t { transition: background-color .4s var(--aus), color .4s var(--aus); }
+  .p1.an .oe, .p1 .oe:focus-visible { background: var(--g); border-color: var(--g); color: #fff; } .p2.an .oe, .p2 .oe:focus-visible { background: var(--r); border-color: var(--r); color: #fff; } .p3.an .oe, .p3 .oe:focus-visible { background: var(--o); border-color: var(--o); }
+  .mk-nr::after { content: ''; flex: 1; height: 8px; border: 1px solid currentColor; }
+  .p1 .mk-nr::after { background: var(--g); } .p2 .mk-nr::after { background: var(--r); } .p3 .mk-nr::after { background: var(--o); }
+  .dimm { position: absolute; inset: 0; background: var(--tinte); opacity: 0; pointer-events: none; will-change: opacity; }
+
+  /* ÜBER MICH + KONTAKT */
+  .schluss { position: relative; z-index: 3; margin-top: calc(-1 * var(--hoehe)); min-height: var(--hoehe); overflow: hidden; background: #000; color: #fff; padding-top: calc(var(--kopf) + 46px); display: flex; flex-direction: column; }
+  .ue-t { position: relative; margin-left: calc(var(--rand) + 4 * var(--spalte)); width: calc(7.4 * var(--spalte)); }
+  .ue-t h2 { font-weight: 800; font-size: clamp(1.625rem, 2.6vw, 2.5rem); line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; } .ue-t p { font-size: 1.1875rem; line-height: 1.4; margin-top: 16px; max-width: 36em; }
+
+  .ue-knoepfe { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; } .ue-knoepfe .knopf { margin-top: 0; } .ue-knoepfe .pdf { margin-left: auto; }
+  .kontakt { position: relative; margin: 64px var(--rand) 0; }
+  .mail { display: inline-block; font-weight: 900; letter-spacing: -.04em; line-height: 1; font-size: 4.4vw; white-space: nowrap; }
+
+  .k-zeile { display: flex; justify-content: space-between; align-items: center; font-size: 1.25rem; }
+  .recht { margin-top: 18px; font-size: 0.9375rem; } .recht a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+  /* Fassadenband: Originalzeichnung Treppenhaushof, Himmel freigestellt, Gebäude weiß; ganze Breite, nichts beschnitten */
+  .fassade { position: relative; margin-top: auto; width: 100%; height: auto; flex: none; max-width: none; pointer-events: none; }
+  .recht { margin-bottom: 48px; }
+  .schluss::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: #fff; }
+
+  /* GALERIE (Planblatt) */
+  .gal { margin: auto; width: min(1180px, 94vw); height: min(880px, 92vh); max-width: none; max-height: none; padding: 0; border: 1.5px solid var(--tinte); background: var(--grund); color: var(--tinte); }
+  .gal::backdrop { background: rgb(20 20 17 / .78); }
+  .gal-blatt { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .gal-kopf { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 10px 14px 10px 18px; border-bottom: 1px solid currentColor; }
+  .gal-kopf .b-ic { margin: 0; width: 52px; height: 32px; } .gal-kopf .b-ic path.gr { stroke: #2f8a39; } .gal-kopf .b-ic path.f.gr { fill: #2f8a39; }
+  .gal-kopf h2 { font-size: 1.5rem; line-height: 1.05; font-weight: 800; letter-spacing: -.015em; } .gal-kopf p { margin-top: 3px; }
+  .gal-zu { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid currentColor; font-weight: 700; }
+
+  .gal-bilder { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+  .gal-bilder::-webkit-scrollbar { display: none; }
+  .gal-bilder li { flex: 0 0 100%; scroll-snap-align: center; min-width: 0; }
+  .gal-bilder figure { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 16px 18px 8px; }
+  .gal-bilder img { width: 100%; height: 100%; object-fit: contain; }
+  .gal-bilder figcaption { font-size: 0.9375rem; padding-top: 8px; } .gal-bilder figcaption .mono { margin-right: 10px; }
+  .gal-fuss { display: flex; gap: 12px; align-items: center; padding: 8px 14px; border-top: 1px solid currentColor; }
+  .gal-fuss button { min-width: 48px; min-height: 44px; display: grid; place-items: center; border: 1.5px solid currentColor; }
+ .gal-fuss button:disabled { opacity: .3; pointer-events: none; }
+  .gal-q { margin-left: auto; }
+  .ex-bau { width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; container-type: size; }
+  .bau-in { position: relative; width: min(100cqw, 100cqh * 2000 / 1110); aspect-ratio: 2000 / 1110; container-type: inline-size; }
+  .bau-in img { position: absolute; max-width: none; transform: translate3d(calc(var(--k) * 2.2cqw), calc(var(--dy) * .244cqw), 0) scale(calc(1 + var(--k) * .022)); opacity: .5; transition: transform 1.8s var(--kurve) calc(var(--k) * .15s), opacity .4s var(--aus) calc(var(--k) * .15s); }
+  .bau-in img:first-child { opacity: 1; }
+  /* Ebenen haben helle Linien (für dunklen Grund gezeichnet): auf dem hellen Blatt in Tusche-Schwarz */
+  .bau-in img { filter: brightness(.085); }
+  .gal-explo.zu .bau-in img, html:not(.anim) .bau-in img { transform: none; opacity: 1; }
+  html:has(.gal[open]) { overflow: hidden; }
+  .mit-zeiger .gal, .mit-zeiger .gal * { cursor: none; }
+
+  /* ZEIGER: CAD-Fadenkreuz mit Fang, Maßlinien und Beschriftung (nur Maus) */
+  .kreuz { display: none; }
+  /* Farbe je Abschnitt (kein mix-blend-mode): --k = Strich, --kh = Kontur in der Gegenfarbe; die Linien bekommen
+     ihre Farbwechsel als harte Verläufe (--gh/--gv bzw. --hh/--hv), berechnet aus den dunklen Flächen im Fenster */
+  /* Lage jedes Teils setzt das Skript direkt per transform am Element (Befund 5); Einblenden weich (Befund 3) */
+  .zeiger .kreuz { display: block; position: fixed; inset: 0; z-index: 80; pointer-events: none; --k: var(--tinte); --kh: rgb(255 255 255 / .7); color: var(--k); opacity: 0; transition: opacity .4s var(--aus); }
+  .mit-zeiger .kreuz { opacity: 1; }
+  .kreuz[data-ton='dunkel'] { --k: #fff; --kh: rgb(20 20 17 / .75); }
+  .mit-zeiger, .mit-zeiger a, .mit-zeiger button { cursor: none; }
+  .kreuz > b { position: absolute; opacity: .9; }
+  .kreuz .h { left: 0; right: 0; top: -1px; height: 3px; background: linear-gradient(var(--k), var(--k)) 0 1px / 100% 1px no-repeat, linear-gradient(var(--kh), var(--kh)) 0 0 / 100% 100% no-repeat; }
+  .kreuz .v { top: 0; bottom: 0; left: -1px; width: 3px; background: linear-gradient(var(--k), var(--k)) 1px 0 / 1px 100% no-repeat, linear-gradient(var(--kh), var(--kh)) 0 0 / 100% 100% no-repeat; }
+  .kreuz .box { left: -5px; top: -5px; width: 11px; height: 11px; border: 1.5px solid var(--k); box-shadow: 0 0 0 1px var(--kh), inset 0 0 0 1px var(--kh); opacity: 1; }
+  .kreuz.gefangen .box { display: none; }
+  .fang { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; display: none; border: 2px solid var(--k); box-shadow: 0 0 0 1px var(--kh), inset 0 0 0 1px var(--kh); }
+  .kreuz.gefangen .fang { display: block; }
+  .fang[data-art='mitte'] { border: 0; box-shadow: none; filter: drop-shadow(0 0 1px var(--kh)) drop-shadow(0 0 .5px var(--kh)); background: linear-gradient(to top right, transparent 48%, var(--k) 48% 56%, transparent 56%), linear-gradient(to top left, transparent 48%, var(--k) 48% 56%, transparent 56%), linear-gradient(var(--k), var(--k)) 0 100% / 100% 2px no-repeat; }
+  .fang[data-art='zentrum'] { border-radius: 50%; }
+  .lab { position: absolute; left: 0; top: 0; display: none; gap: 8px; align-items: center; background: var(--tinte); color: var(--grund); font-weight: 700; font-size: 0.875rem; padding: 5px 10px; white-space: nowrap; box-shadow: 0 0 0 1px var(--kh); }
+  .lab.mono { font-weight: 500; font-size: 0.75rem; background: var(--grund); color: var(--tinte); border: 1px solid var(--tinte); }
+  .kreuz[data-ton='dunkel'] .lab { background: var(--grund); color: var(--tinte); }
+  .kreuz[data-ton='dunkel'] .lab.mono { background: var(--tinte); color: var(--grund); border-color: var(--grund); }
+  .kreuz.mit-lab .lab { display: flex; }
+
+  @media (max-width: 1100px) and (min-width: 701px) { :root { --lh: 120px; } .layer { grid-template-columns: repeat(3, 1fr); } .layer > .feld { display: none; } .layer > a:nth-child(3) { border-right: 0; } .layer strong { font-size: 1.125rem; } .layer a { grid-template-columns: 26px minmax(0, 1fr) 22px; gap: 10px; padding-left: 12px; } .layer a .ic { width: 26px; height: 26px; } .layer small { font-size: 0.8438rem; } }
+  /* hohe Formate (Tablet hochkant): Text der Master-Karten unter dem Bild */
+  @media (max-aspect-ratio: 1/1) and (min-width: 701px) {
+    .mk { flex-direction: column; gap: 16px; width: calc(var(--bw) + 2 * var(--kp)); --bw: min(62vw, calc((var(--hoehe) - var(--Rpx) - 30px - 250px - 2 * var(--kp)) * var(--asp))); }
+    .mk-bild { width: var(--bw); height: auto; } .mk-t { width: auto; }
+    .hero .portraet { left: calc(var(--rand) + 8.4 * var(--spalte)); top: calc(var(--kopf) + 7.41vw * .78 + 112px); }
+    .axo { left: var(--rand); width: calc(8 * var(--spalte)); top: calc(var(--kopf) + 7.41vw * .78 + 300px); }
+  }
+  /* HANDY */
+  @media (max-width: 700px) {
+    :root { --rand: 16px; --kopf: 52px; --spalte: calc((100vw - 32px) / 4); --gross: 2.75rem; }
+    .hero { min-height: 600px; }
+    .name { top: calc(var(--kopf) + 26px); }
+    .wort { top: calc(var(--kopf) + 108px); font-size: min(2rem, 7.6vw); margin-left: -2px; } .unter { top: calc(var(--kopf) + 152px); font-size: 1.0625rem; max-width: calc(100vw - 190px); }
+    .hero .portraet { left: auto; right: 16px; width: 140px; top: calc(var(--kopf) + 108px); bottom: auto; height: min(180px, calc(var(--hoehe) - 560px)); }
+    .axo { left: 12px; width: calc(100vw - 24px); top: calc(var(--kopf) + 108px + min(180px, calc(var(--hoehe) - 560px)) + 16px); bottom: calc(16px + 3 * 72px + 12px); }
+    .axo figcaption { font-size: 0.75rem; margin-top: 4px; }
+    .layer { grid-template-columns: 1fr; bottom: 16px; } .layer > * { min-height: 72px; border-right: 0; border-bottom: 1px solid currentColor; } .layer > .feld { display: none; } .layer a:nth-child(3) { border-bottom: 0; }
+    .layer a { grid-template-columns: 28px minmax(0, 1fr) 28px; padding-left: 14px; } .layer strong { font-size: 1.125rem; white-space: nowrap; } .layer a .ic { width: 28px; height: 28px; } .layer em { font-size: .7em; }
+    .zeit { --bw: 168px; --jb0: 200px; --Rpx: max(calc(var(--hoehe) * .45), calc(var(--kopf) + 340px)); }
+    .kopf-b, .kopf-m { top: calc(var(--kopf) + 20px); }
+    .kopf-m { left: calc(var(--x0) + var(--jb) * var(--ubm) + 36px); max-width: 300px; }
+    .unterzeile { margin-top: 10px; font-size: 0.8125rem; } .hinweis { font-size: 0.7813rem; }
+    .m-kreis { top: calc(var(--kopf) + 14px); width: 40px; height: 40px; left: calc(var(--x0) + var(--jb) * var(--ubm) - 20px); font-size: 0.9375rem; }
+    .sp-t { font-size: 0.75rem; max-height: 140px; } .sp-t .mono { font-size: 0.75rem; }
+    .b-auf .b-ic { width: 60px; height: 36px; } .b-auf strong { font-size: 1rem; } .b-auf small { font-size: 0.8125rem; } .b-auf small.mono { font-size: 0.75rem; } .klein .b-auf strong { font-size: 0.75rem; } .klein .b-auf small.mono { font-size: 0.75rem; }
+    .ex strong { font-size: 1rem; margin-top: 8px; } .ex small { font-size: 0.8125rem; } .ex small.mono { font-size: 0.75rem; }
+    .mks { left: calc(var(--x0) + var(--jb) * var(--ubm) + 36px); gap: 28px; --kp: 10px; }
+    .mk { flex-direction: column; gap: 12px; width: calc(max(var(--bw), 212px) + 2 * var(--kp)); --bw: min(calc(80vw - 2 * var(--kp)), calc((var(--hoehe) - var(--Rpx) - 30px - 214px - 2 * var(--kp)) * var(--asp))); }
+    .mk-bild { width: var(--bw); height: auto; } .mk-t { width: auto; }
+    .mk-nr { margin-bottom: 6px; } .mk-titel { font-size: 1.375rem; } .mk-ort { font-size: 0.875rem; margin-top: 4px; } .mk-satz { font-size: 0.9375rem; margin-top: 4px; } .oe { margin-top: 10px; min-height: 44px; }
+    .schluss { padding-top: calc(var(--kopf) + 28px); }
+    .ue-t { width: auto; margin: 0 16px; } .ue-t h2 { font-size: 1.625rem; } .ue-t p { font-size: 1.0625rem; margin-top: 12px; }
+    .kontakt { margin: 40px 16px 0; }
+    .gal { width: 100vw; height: 100%; height: 100dvh; border: 0; } .gal-kopf { grid-template-columns: 1fr auto; padding: 8px 10px 8px 14px; } .gal-kopf .b-ic { display: none; } .gal-kopf h2 { font-size: 1.25rem; } .gal-bilder figure { padding: 10px 10px 6px; } .gal-q { display: none; }
+    .mail { font-size: 7.4vw; }
+    .k-zeile { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 1.125rem; }
+  }
+  @media (max-width: 700px) and (max-height: 760px) { .mk-satz { display: none; } .mk { --bw: min(calc(80vw - 2 * var(--kp)), calc((var(--hoehe) - var(--Rpx) - 30px - 196px - 2 * var(--kp)) * var(--asp))); } }
+  /* niedrige Bildschirme: zwei Arbeiten eines Jahres nebeneinander statt übereinander, dafür mehr px je Jahr */
+  @media (max-height: 779px) and (min-width: 701px) { .zeit { --jb0: calc(2 * var(--bw) + 64px); } }
+  /* niedrige Desktop-Fenster (z. B. 1366 × 650): Linie höher, Marken kürzer, Karte ohne Kurzsatz – damit jede Karte ganz ins Bild passt */
+  @media (max-height: 760px) and (min-width: 701px) {
+    .zeit { --Rpx: max(calc(var(--hoehe) * .44), calc(var(--kopf) + 318px)); }
+    .sp-t { max-height: 118px; }
+    .mk-satz { display: none; } .mk-titel { font-size: 1.5rem; } .mk-nr { margin-bottom: 8px; } .mk-ort { margin-top: 6px; } .mk .oe { margin-top: 12px; min-height: 44px; }
+  }
+  @media (max-height: 729px) and (max-width: 700px) { .zeit { --jb0: calc(2 * var(--bw) + 48px); } }
+  @media (max-height: 779px) and (min-width: 701px), (max-height: 729px) and (max-width: 700px) {
+    .blatt.gruppe { display: flex; gap: 20px; width: calc(2 * var(--bw) + 20px); } .gruppe .b-auf { flex: 1; min-width: 0; } .gruppe .b-auf + .b-auf { margin-top: 34px; padding-top: 0; border-top: 0; }
+    /* beide Arbeiten hängen sichtbar am selben Lot: Abzweig zum zweiten Eintrag */
+    .blatt.gruppe::after { content: ''; position: absolute; left: 0; top: 18px; width: calc(var(--bw) + 20px); height: 16px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; }
+  }
+
+  /* SEHR NIEDRIGE FENSTER (Befund 8: 200 % Zoom ≈ 720 × 450, kleines Handy 320 × 568): Köpfe kleiner, Marken kürzer,
+     Linie höher – damit Bachelor-Einträge und Master-Karten ganz unter der Kopfzeile ins Fenster passen */
+  @media (max-height: 600px) {
+    .buehne { min-height: 0; }
+    .zeit { --gross: 2.25rem; }
+    .kopf-b, .kopf-m { top: calc(var(--kopf) + 12px); } .m-kreis { top: calc(var(--kopf) + 8px); }
+    .unterzeile { margin-top: 6px; } .hinweis { display: none; }
+    .sp-t { max-height: 96px; } .sp-w { padding-bottom: 14px; }
+    .b-auf { margin-top: 22px; } .blatt::before { height: 22px; } .b-auf .b-ic { width: 44px; height: 26px; margin-bottom: 6px; }
+    .mk-nr { margin-bottom: 4px; } .mk-titel { font-size: 1.25rem; } .mk-ort { margin-top: 4px; font-size: 0.875rem; } .mk .oe { margin-top: 8px; }
+  }
+  @media (max-height: 600px) and (min-width: 701px) {
+    .zeit { --Rpx: calc(var(--kopf) + 196px); }
+    .mks { top: calc(var(--Rpx) + 18px); --hM: calc(var(--hoehe) - var(--Rpx) - 18px - 14px - 2 * var(--kp)); }
+    .blatt.gruppe::after { top: 8px; height: 14px; }
+  }
+  @media (max-height: 640px) and (max-width: 700px) {
+    .buehne { min-height: 0; }
+    .zeit { --gross: 2.25rem; --Rpx: calc(var(--kopf) + 190px); }
+    .kopf-b, .kopf-m { top: calc(var(--kopf) + 12px); } .m-kreis { top: calc(var(--kopf) + 6px); }
+    .unterzeile { margin-top: 6px; } .hinweis { display: none; }
+    .sp-t { max-height: 96px; } .sp-w { padding-bottom: 14px; }
+    .b-auf { margin-top: 22px; } .blatt::before { height: 22px; } .b-auf .b-ic { width: 44px; height: 26px; margin-bottom: 6px; }
+    .blatt.gruppe::after { top: 8px; height: 14px; }
+    .mks { top: calc(var(--Rpx) + 18px); }
+    .mk { gap: 8px; --bw: min(calc(80vw - 2 * var(--kp)), calc((var(--hoehe) - var(--Rpx) - 18px - 172px - 2 * var(--kp)) * var(--asp))); }
+    .mk-nr { margin-bottom: 4px; } .mk-titel { font-size: 1.25rem; } .mk-ort { margin-top: 2px; font-size: 0.875rem; } .mk .oe { margin-top: 8px; }
+  }
+  /* Handy niedrig/schmal (z. B. 320 × 568): Porträt behält eine Mindesthöhe, die Axo beginnt unter der Unterzeile,
+     lange Projekttitel im Schriftfeld dürfen umbrechen statt in die Schraffur zu laufen */
+  @media (max-width: 700px) {
+    .hero .portraet { height: clamp(90px, calc(var(--hoehe) - 560px), 180px); }
+    .axo { top: max(calc(var(--kopf) + 218px), calc(var(--kopf) + 124px + clamp(90px, calc(var(--hoehe) - 560px), 180px))); }
+  }
+  /* schmale Desktop-Fenster (auch 200 % Zoom): „Architektur“ ist breiter als seine Spalte – die Axo beginnt darunter */
+  @media (max-width: 1100px) and (min-width: 701px) and (min-aspect-ratio: 1/1) { .axo { top: calc(var(--kopf) + 7.41vw * .78 + 112px + clamp(2rem, 3.4vw, 3.375rem) + 14px); } }
+  @media (max-width: 360px) {
+    .hero .portraet { width: 110px; } .unter { max-width: calc(100vw - 160px); }
+    .layer strong { white-space: normal; font-size: 1rem; }
+  }
+  /* Hover nur mit Maus/Trackpad (Befund 11): auf Touch bleiben keine Hover-Zustände hängen */
+  @media (hover: hover) and (pointer: fine) {
+    .portraet:hover img { filter: none; }
+    .griffe:hover i { display: block; }
+    .layer .l1:hover { background: var(--g); color: #fff; }
+    .layer .l2:hover { background: var(--r); color: #fff; }
+    .layer .l3:hover { background: var(--o); color: #fff; } .layer .l3:hover .s { color: var(--tinte); }
+    .b-auf:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+    .ex:hover img { filter: none; }
+    .p1 .oe:hover { background: var(--g); border-color: var(--g); color: #fff; }
+    .p2 .oe:hover { background: var(--r); border-color: var(--r); color: #fff; }
+    .p3 .oe:hover { background: var(--o); border-color: var(--o); }
+    .knopf:hover { background: var(--tinte); color: var(--grund); }
+    .schluss .knopf:hover { background: #fff; color: #000; }
+    .mail:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
+    .gal-zu:hover { background: var(--tinte); color: var(--grund); }
+    .gal-fuss button:hover { background: var(--tinte); color: var(--grund); }
+    .axo-zurueck:hover, .axo-an:hover, .axo-fertig:hover { background: var(--tinte); color: var(--grund); }
+  }
+  /* Bewegung reduzieren: alles steht (das Band folgt weiter dem Scrollen, ohne Nachlauf) */
+  @media (prefers-reduced-motion: reduce) { .weg { display: none; } *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation-duration: .01ms !important; animation-delay: 0s !important; } }
+  /* ohne JavaScript: Band waagerecht scrollbar */
+  html:not(.js) .buehne { position: relative; overflow-x: auto; }
+  html:not(.js) .schluss { margin-top: 0; }
+</style>
+
+<script>
+  const d = document.documentElement;
+  const anim = d.classList.contains('anim');
+  const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
+  const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
+  const kopf = $('.nl'), weg = $('.weg'); // Runde 9c: neue Leiste (Navleiste.astro), Fortschrittslinie eigenständig
+  const hero = $('.hero'), heroIn = $('.hero-in');
+  const zeit = $('.zeit'), buehne = $('.buehne'), spur = $('.spur'), kante = $('.zeit > .kante'), dimm = $('.dimm');
+  const schluss = $('.schluss');
+  let W = innerWidth, H = innerHeight;
+  const handy = () => W <= 700;
+  const begrenzen = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+  if (anim) d.classList.add('wb');
+  // Bilder im Band liegen seitlich weit außerhalb: rechtzeitig laden, sobald das Band in die Nähe kommt (sonst würde ein leeres Feld aufgedeckt)
+  const vorladen = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { $$<HTMLImageElement>('.spur img[loading="lazy"]').forEach((i) => (i.loading = 'eager')); vorladen.disconnect(); } }, { rootMargin: '150% 0px' });
+  vorladen.observe($('.zeit'));
+  // Bilder und Fassaden-Maske im Leerlauf vorab dekodieren (sonst kostet das Dekodieren beim ersten Zeigen einen langen Frame)
+  const dekodieren = () => { const l = [...$$<HTMLImageElement>('.spur img, img.fassade')]; let k = 0; const weiter = () => { if (k >= l.length) return; const i = l[k++]; i.loading = 'eager'; (i.decode ? i.decode() : Promise.resolve()).catch(() => null).finally(() => ('requestIdleCallback' in window ? requestIdleCallback(weiter) : setTimeout(weiter, 30))); }; weiter(); };
+  addEventListener('load', () => setTimeout(dekodieren, 1200), { once: true });
+
+  // ---------- Wort für Wort: sobald sichtbar (funktioniert auch im seitlich verschobenen Band) ----------
+  const woerter = new IntersectionObserver((e) => e.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('da'); woerter.unobserve(x.target); } }), { rootMargin: '0px -8% -6% 0px' });
+  $$('.w-bau, .b-auf').forEach((e) => woerter.observe(e));
+
+  // ---------- 3D-Axo Smartspo(r)t ----------
+  // Desktop: nach dem ersten Bild im Leerlauf nachladen, baut sich Ebene 10 → 01 auf. Handy/Touch: Standbild zuerst, 3D erst bei Antippen
+  // (dann ohne Aufbau, deckungsgleich mit dem Standbild). Standbild bleibt bei reduzierter Bewegung, ohne WebGL und auf schwachen Desktop-Geräten.
+  // Bedienung wie Rhino: ziehen (linke oder rechte Maustaste) = drehen, Shift + ziehen oder mittlere Taste = verschieben, Rad
+  // (Trackpad-Pinch) = zoomen; normales Rad scrollt die Seite. Touch nach Antippen: ein Finger dreht, zwei Finger zoomen und verschieben.
+  // Tastatur: Pfeiltasten drehen, +/− zoomen, Esc = Ausgangsansicht. Doppelklick oder „Axo“ = Ausgangsansicht.
+  type Ax3 = Awaited<ReturnType<typeof import('../scripts/axo3d').starteAxo3d>>;
+  let ax3: Ax3 | null = null, axZieht = false, axMaus = 0;
+  // Runde 11a: Intro – der Aufbau wartet auf losFrei (true = sofort fertig); wackelt = Drehhinweis danach
+  const intro = anim && d.classList.contains('intro');
+  if (intro) d.classList.add('io-an');
+  let losFrei: (sofort: boolean) => void = () => {}, axBereit: Promise<unknown> | null = null, wackelt = false;
+  const introLos = intro ? new Promise<boolean>((r) => (losFrei = r)) : undefined;
+  const axoZiel = (e: number) => { if (anim && ax3 && !ax3.gedreht() && !wackelt && !d.classList.contains('intro')) ax3.mitdrehen(Math.round(Math.min(1, e / .6) * 24) / 24, axMaus); };
+  if (anim) addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || scrollY > innerHeight || axZieht || !ax3) return; axMaus = e.clientX / innerWidth - .5; axoZiel(Math.min(1, scrollY / innerHeight)); }, { passive: true });
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+  const technik = anim && 'DecompressionStream' in window && 'WebGL2RenderingContext' in window;   // ob WebGL wirklich läuft, zeigt erst das nachgeladene Modul (sonst Rückfall)
+  const leistung = !nav.connection?.saveData && (nav.deviceMemory ?? 8) >= 4 && (nav.hardwareConcurrency ?? 8) >= 4;
+  const standErst = matchMedia('(hover: none), (max-width: 700px)').matches;
+  const fig = $('.axo');
+  if (anim && (standErst || !technik || !leistung)) fig.classList.add('standbild');
+  if (technik && (leistung || standErst)) {
+    const feld = $('.axo-3d'), tipp = $('.axo-tipp'), zur = $<HTMLButtonElement>('.axo-zurueck'), an = $<HTMLButtonElement>('.axo-an'), fertigK = $<HTMLButtonElement>('.axo-fertig');
+    const touch = !matchMedia('(hover: hover)').matches;
+    const HINWEIS = 'ziehen = drehen · Shift = verschieben · Rad = zoomen';
+    const zeigeZurueck = () => { zur.hidden = !ax3?.gedreht(); };
+    const drehmodus = (an_: boolean) => { feld.classList.toggle('aktiv', an_); fertigK.hidden = !an_; tipp.textContent = an_ ? 'ein Finger dreht · zwei Finger zoomen und verschieben' : 'Antippen, dann drehen'; };
+    let laed: Promise<void> | null = null;
+    const start = (aufbauen: boolean) => laed ??= import('../scripts/axo3d').then(async (m) => {
+      feld.hidden = false;
+      if (!aufbauen) fig.classList.add('sofort');
+      ax3 = await m.starteAxo3d('/modelle/smartsport-axo.bin.gz', { feld, tinte: '#141411', grund: '#ffffff', aufbauen, ...(intro && aufbauen ? { dauer: 1700, los: introLos, faktor: .5 } : {}) });
+      if (!aufbauen) await ax3.aufbau;
+      if (intro && !d.classList.contains('intro')) ax3.introMass(1);   // Intro schon vorbei (übersprungen/Zeitlimit): Endgröße
+      fig.classList.add('d3'); fig.classList.remove('standbild'); fig.dataset.zeiger = touch ? 'drehen' : HINWEIS; an.hidden = true;
+      feld.tabIndex = 0; tipp.hidden = false; tipp.textContent = touch ? 'Antippen, dann drehen' : 'Doppelklick oder Esc = Axo';
+      axoZiel(Math.min(1, scrollY / innerHeight));
+    }).catch(() => { feld.hidden = true; ax3 = null; fig.classList.remove('sofort', 'tippbar'); fig.classList.add('standbild'); an.hidden = true; });
+    const imLeerlauf = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 50));
+    // Handy/Touch: 3D erst nach Antippen des Standbilds oder des Knopfs, dann gleich im Drehmodus
+    const antippen = () => { an.hidden = true; start(false).then(() => { if (!ax3) return; drehmodus(true); feld.focus({ preventScroll: true }); }); };
+    if (standErst) { fig.classList.add('tippbar'); an.hidden = false; an.addEventListener('click', antippen); $('.axo-bild').addEventListener('click', antippen); }
+    // Runde 11a: mit Intro sofort laden (Aufbau erst im weißen O)
+    else if (intro) axBereit = start(true);
+    // Desktop: selbst nachladen, nach dem Laden der Seite im Leerlauf, sobald die Axo zu sehen ist
+    else addEventListener('load', () => setTimeout(() => { const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { io.disconnect(); imLeerlauf(() => start(true)); } }); io.observe(fig); }, 1200), { once: true });
+    // Zeiger: Maus sofort, Finger erst im Drehmodus
+    const finger = new Map<number, [number, number]>(); let abstand = 0, mitte: [number, number] | null = null, bewegt = 0, schieben = false;
+    const zweiFinger = () => { const [a, b] = [...finger.values()]; return { n: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as [number, number] }; };
+    feld.addEventListener('contextmenu', (e) => { if (ax3) e.preventDefault(); });   // rechte Taste dreht: Kontextmenü nur über dem Modell aus
+    feld.addEventListener('pointerdown', (e) => {
+      if (!ax3) { bewegt = 0; return; }
+      // Runde 10b: Finger – ein Finger scrollt die Seite (außer im Drehmodus), zwei Finger zoomen und verschieben
+      if (e.pointerType === 'mouse') { if (e.button > 2) return; e.preventDefault(); feld.focus({ preventScroll: true }); schieben = e.button === 1 || e.shiftKey || (e.button === 0 && ax3.zielZoom() > 1.01); }   // vergrößert: Ziehen verschiebt; mittlere Taste: kein Auto-Scroll
+      finger.set(e.pointerId, [e.clientX, e.clientY]); if (e.pointerType === 'mouse' || feld.classList.contains('aktiv') || finger.size === 2) { finger.forEach((_, id) => feld.setPointerCapture(id)); axZieht = true; } bewegt = 0; feld.style.cursor = schieben ? 'move' : 'grabbing';
+      if (finger.size === 2) { const z = zweiFinger(); abstand = z.n; mitte = z.m; }
+    });
+    feld.addEventListener('pointermove', (e) => { const p = finger.get(e.pointerId); if (!p || !ax3) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; finger.set(e.pointerId, [e.clientX, e.clientY]); bewegt += Math.abs(dx) + Math.abs(dy);
+      if (finger.size === 2) { const z = zweiFinger(); if (abstand) { const r = feld.getBoundingClientRect(); ax3.zoomen(z.n / abstand, z.m[0] - r.left - r.width / 2, z.m[1] - r.top - r.height / 2); } if (mitte) ax3.verschieben(z.m[0] - mitte[0], z.m[1] - mitte[1]); abstand = z.n; mitte = z.m; }
+      else if (e.pointerType !== 'mouse' && !feld.classList.contains('aktiv')) return;
+      else if (schieben) ax3.verschieben(dx, dy);
+      else ax3.drehen(-dx * .009, dy * .008);
+      zeigeZurueck(); });
+    const los = (e: PointerEvent) => { finger.delete(e.pointerId); if (!finger.size) { axZieht = false; schieben = false; feld.style.cursor = ''; } abstand = 0; mitte = null; };
+    feld.addEventListener('pointerup', los); feld.addEventListener('pointercancel', los);
+    // Touch: Antippen schaltet den Drehmodus ein (Scrollen bleibt bis dahin frei); Antippen daneben, „fertig“ oder Wegscrollen beendet ihn
+    feld.addEventListener('click', (e) => { if (!ax3 || !touch || bewegt > 8 || feld.classList.contains('aktiv')) return; e.preventDefault(); drehmodus(true); });
+    fertigK.addEventListener('click', () => drehmodus(false));
+    document.addEventListener('pointerdown', (e) => { if (feld.classList.contains('aktiv') && !feld.contains(e.target as Node) && !fertigK.contains(e.target as Node)) drehmodus(false); });
+    addEventListener('scroll', () => { if (scrollY > innerHeight * .5 && feld.classList.contains('aktiv')) drehmodus(false); }, { passive: true });
+    const zurueck = () => { ax3?.zurueck(); zur.hidden = true; };
+    feld.addEventListener('dblclick', zurueck);
+    zur.addEventListener('click', () => { zurueck(); feld.focus(); });
+    // Runde 10b: Mausrad zoomt zur Mausposition (1× bis 4×); bei 1× scrollt das Rad nach unten die Seite weiter
+    feld.addEventListener('wheel', (e) => { if (!ax3 || (e.deltaY > 0 && ax3.zielZoom() <= 1.001)) return; e.preventDefault(); const r = feld.getBoundingClientRect(), d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; ax3.zoomen(Math.exp(-Math.max(-60, Math.min(60, d)) * .004), e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); zeigeZurueck(); }, { passive: false });
+    // zwei Finger: Seite nicht mitscrollen/-zoomen
+    feld.addEventListener('touchmove', (e) => { if (e.touches.length >= 2 && e.cancelable) e.preventDefault(); }, { passive: false });
+    feld.addEventListener('keydown', (e) => { if (!ax3) return; const k: Record<string, () => void> = { ArrowLeft: () => ax3!.drehen(.14), ArrowRight: () => ax3!.drehen(-.14), ArrowUp: () => ax3!.drehen(0, .12), ArrowDown: () => ax3!.drehen(0, -.12), '+': () => ax3!.zoomen(1.15), '=': () => ax3!.zoomen(1.15), '-': () => ax3!.zoomen(1 / 1.15), Escape: () => { zurueck(); if (feld.classList.contains('aktiv')) drehmodus(false); }, '0': zurueck, Home: zurueck }; const f = k[e.key]; if (f) { e.preventDefault(); f(); zeigeZurueck(); } });
+  }
+
+  // ---------- Runde 11a/11b: Intro „Jo“ ----------
+  // Desktop ≈ 12 s: J konstruieren und füllen (mit Prozent, gekoppelt ans Laden der Axo) → Punkt fällt und springt dreimal → wird zur vollen Scheibe (o) → „Jo“ steht
+  // → J weg, o wächst in die Mitte → Axo baut sich darin auf (Kamera-Zoom 50 % → 100 %) → Weiß füllt den Schirm, Axo gleitet an ihren Platz → Einflug, Kopfzeile → Wackeln.
+  // Handy ≈ 6 s: J, fallender Punkt, Scheibe, „Jo“, dann öffnet sich die Scheibe direkt auf die Seite. Klick, Tippen oder Taste: sofort fertig.
+  if (intro) {
+    const io = $('.io'), schwarz = $('.io-schwarz'), feldA = $('.axo-feld'), hilfG = $('.io-hilf'), jG = $('.io-jg'), bildEl = $('.axo-bild');
+    const hilf = $$<SVGElement>('.io-hilf > *'), jPfad = $<SVGPathElement>('.io-j'), zahl = $('.io-zahl'), ball = $<SVGElement>('.io-ball');
+    const klein = standErst;
+    const T = klein ? { j: 1800, grow: 800, still: 700, gross: 0, bau: 0, auf: 1100, ein: 1000 } : { j: 1800, grow: 1450, still: 1150, gross: 1450, bau: 2450, auf: 1150, ein: 1650 };
+    const k01 = (x: number) => Math.min(1, Math.max(0, x)), aus = (x: number) => 1 - (1 - x) ** 3, weich = (x: number) => (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+    // Fortschritt: echtes Laden (3D-Modell bzw. Standbild), spätestens nach 6 s weiter mit dem Standbild
+    if (!axBereit) { const b = $<HTMLImageElement>('.axo-bild img'); b.loading = 'eager'; axBereit = b.decode().catch(() => null); }
+    let bereit = false;
+    Promise.race([axBereit, new Promise((r) => setTimeout(r, 6000))]).then(() => { bereit = true; if (!ax3) { fig.classList.add('standbild'); $<HTMLImageElement>('.axo-bild img').loading = 'eager'; } });
+    // Raster 1000 × 1000 (Mitte = Bildschirmmitte), u = Pixel je Einheit. J (15 % größer) trägt die Grundlinie YB; o = Scheibe mit Radius RO, Unterkante auf YB, Mitte x = 500
+    // Maße aus der Transformation des J-Blocks (scale 1,15, Verschiebung y −12,25): Grundlinie, J-Höhe, o-Radius und Schnittpunkt der o-Mittelachsen (unskaliert 500 | 500)
+    const JS = 1.15, TY = -12.25, YB = JS * 615 + TY, HJ = JS * 340, R0 = 20, RO = JS * 115, MY = JS * 500 + TY;
+    // Ballphysik (Runde 11e): EINE Schwerkraft G (Einheiten/s²), Wurfparabel y = v0·t − ½·G·t². G so, dass der erste volle Sprung (Scheitel 90 % der J-Höhe) 1,1 s dauert.
+    // Ablauf: Fall von oben → Aufprall 1 → Sprung 90 % → Aufprall 2 → Sprung 70 % → Aufprall 3 → Sprung 55 %, auf dem Weg nach unten im Bild eingefroren, in dem die
+    // Ballmitte den Achsenschnittpunkt MY erreicht (Cut: kein Bremsen, kein Nachschwingen). Aufprall: 80 ms Bodenkontakt mit kurzer, dezenter Stauchung.
+    const boden = YB - R0, G = (2 * .9 * HJ) / .55 ** 2, STAUCH_MS = 80, stauch = [.12, .09, .07];
+    const hs = [.9, .7, .55].map((f) => f * HJ), v0s = hs.map((h) => Math.sqrt(2 * G * h)), tH = v0s.map((v) => (2 * v) / G);   // Flugzeiten in s
+    const tFang = (v0s[2] + Math.sqrt(v0s[2] * v0s[2] - 2 * G * (boden - MY))) / G;                                           // dritter Sprung: Zeit bis zum Achsenschnittpunkt beim Fallen, in s
+    let u = 1, D = 0, dx = 0, dy = 0, cx0 = 0, cy0 = 0, diagF = 1, oben = 0, tEnde = 0, P0 = 0, P1 = 0, P2 = 0, P3 = 0, P4 = 0, P5 = 0;
+    const tk = [0, 0, 0];   // Beginn der drei Aufprälle in ms
+    const messenIO = () => {
+      W = innerWidth; H = innerHeight; u = Math.min(W, H) / 1000;
+      const alt = feldA.style.transform; feldA.style.transform = 'none'; const r = feldA.getBoundingClientRect(); feldA.style.transform = alt;
+      cx0 = r.left + r.width / 2; cy0 = r.top + r.height / 2; diagF = Math.hypot(r.width, r.height);
+      D = klein ? 0 : Math.max(2.8 * RO * u, Math.min(.9 * Math.min(W, H), .8 * diagF));   // Durchmesser des großen O: umschließt die Axo bei 50 %
+      dx = klein ? 0 : W / 2 - cx0; dy = klein ? 0 : H / 2 - cy0;
+      // Zeitplan: Ballbewegung aus der Physik (Fallhöhe hängt vom Bildschirm ab), danach 0,4 s Stillstand, dann die übrigen Phasen
+      oben = 500 - H / 2 / u - R0 - 4; tk[0] = Math.sqrt(2 * (boden - oben) / G) * 1000;
+      for (let k = 0; k < 2; k++) tk[k + 1] = tk[k] + STAUCH_MS + tH[k] * 1000;
+      tEnde = tk[2] + STAUCH_MS + tFang * 1000;
+      P0 = tEnde + 400; P1 = P0 + T.grow; P2 = P1 + T.still; P3 = P2 + T.gross; P4 = P3 + T.bau; P5 = P4 + T.auf;
+    };
+    messenIO(); addEventListener('resize', messenIO);
+    const X = (x: number) => W / 2 + (x - 500) * u, Y = (y: number) => H / 2 + (y - 500) * u;
+    const loch = (x: number, y: number, r: number) => { const m = r > 0 ? `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, transparent ${r.toFixed(1)}px, #000 ${(r + 1).toFixed(1)}px)` : 'none'; schwarz.style.setProperty('-webkit-mask-image', m); schwarz.style.setProperty('mask-image', m); };
+    // Scheibe/Punkt in Pixeln (Mitte, Halbachsen)
+    const scheibe = (x: number, y: number, rx: number, ry = rx) => { ball.setAttribute('cx', ((x - W / 2) / u + 500).toFixed(2)); ball.setAttribute('cy', ((y - H / 2) / u + 500).toFixed(2)); ball.setAttribute('rx', (rx / u).toFixed(2)); ball.setAttribute('ry', (ry / u).toFixed(2)); };
+    const deckung = (x: number, y: number) => Math.max(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y)) + 2;
+    // Ball pro Bild aus der Zeit s (ms seit Ende des J): Pixelmitte und Halbachsen
+    const kugel = (s: number): [number, number, number, number] => {
+      let y: number, ry = R0, rx = R0;
+      if (s >= tEnde) y = MY;                                                    // eingefroren: exakt auf dem Achsenschnittpunkt, rund
+      else if (s < tk[0]) { const t = s / 1000; y = oben + .5 * G * t * t; }      // freier Fall von oben
+      else {
+        let k = 2; while (s < tk[k]) k--;
+        const c = s - tk[k];
+        if (c < STAUCH_MS) { const sq = stauch[k] * Math.sin(Math.PI * c / STAUCH_MS); ry = R0 * (1 - sq); rx = R0 * (1 + sq * .7); y = YB - ry; }   // Aufprall: Unterkante bleibt auf der Grundlinie
+        else { const t = (c - STAUCH_MS) / 1000; y = boden - (v0s[k] * t - .5 * G * t * t); }
+      }
+      return [X(500), Y(y), rx * u, ry * u];
+    };
+    // Axo: Kamera-Zoom (scharf, Linienstärke bleibt); ohne 3D-Modell skaliert das Standbild
+    const setzeZf = (f: number) => { if (ax3) ax3.introMass(f); else bildEl.style.transform = f >= .999 ? '' : `scale(${f.toFixed(4)})`; };
+    feldA.style.opacity = '0';
+    // Sperren: kein Scrollen/Zoomen/Drehen; Klick, Tippen oder Taste überspringt
+    const sperre = (e: Event) => { if (e.cancelable) e.preventDefault(); };
+    const anims: Animation[] = [];
+    let raf = 0, fertig = false, overlayWeg = false;
+    const entsperren = () => { removeEventListener('wheel', sperre, true); removeEventListener('touchmove', sperre, true); removeEventListener('pointerdown', ueberspringen, true); removeEventListener('keydown', ueberspringen, true); removeEventListener('resize', messenIO); };
+    const overlayEntfernen = () => { if (overlayWeg) return; overlayWeg = true; io.remove(); feldA.style.transform = feldA.style.opacity = ''; };
+    function ueberspringen() { if (fertig) return; fertig = true; cancelAnimationFrame(raf); overlayEntfernen(); losFrei(true); d.classList.remove('intro', 'io-verdeckt'); setzeZf(1); anims.forEach((a) => a.finish()); entsperren(); }
+    addEventListener('wheel', sperre, { capture: true, passive: false }); addEventListener('touchmove', sperre, { capture: true, passive: false });
+    addEventListener('pointerdown', ueberspringen, true); addEventListener('keydown', ueberspringen, true);
+    // Einflug: jedes Element von der nächstgelegenen Seite, leicht versetzt; Kopfzeile klappt von oben herunter
+    const einfliegen = () => {
+      const teile = $$('.hero-in > .name, .hero-in > .wort, .hero-in > .unter, .hero .portraet, .hero .layer, .axo figcaption');
+      teile.forEach((el, i) => {
+        const r = el.getBoundingClientRect(), ab = [r.left, W - r.right, r.top, H - r.bottom], n = ab.indexOf(Math.min(...ab));
+        const v = [`translate3d(${-(r.right + 24)}px,0,0)`, `translate3d(${W - r.left + 24}px,0,0)`, `translate3d(0,${-(r.bottom + 24)}px,0)`, `translate3d(0,${H - r.top + 24}px,0)`][n];
+        anims.push(el.animate([{ transform: v, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: T.ein * .7, delay: (i * T.ein * .3) / teile.length, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }));
+      });
+      const ra = $('.hero .raster'); anims.push(ra.animate([{ opacity: 0 }, { opacity: getComputedStyle(ra).opacity }], { duration: T.ein * .8, easing: 'ease-out', fill: 'backwards' }));
+      if (kopf) anims.push(kopf.animate([{ transform: `translate3d(0,${-(kopf.getBoundingClientRect().bottom + 6)}px,0)` }, { transform: 'none' }], { duration: T.ein * .6, delay: T.ein * .25, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }));
+      d.classList.remove('io-verdeckt');
+    };
+    // Danach: Axo kurz ±8° nach links und rechts, zurück in die Ausgangslage; bricht ab, sobald sie angefasst wird
+    const wackeln = () => {
+      if (!ax3 || klein) return;
+      const feld3 = $('.axo-3d'), t0 = performance.now(), A = 8 * Math.PI / 180, DAUER = 1700;
+      wackelt = true;
+      const halt = () => { if (!wackelt) return; wackelt = false; ['pointerdown', 'wheel', 'keydown'].forEach((t) => feld3.removeEventListener(t, halt, true)); const e = Math.min(1, scrollY / innerHeight); ax3?.mitdrehen(Math.round(Math.min(1, e / .6) * 24) / 24, axMaus); };
+      ['pointerdown', 'wheel', 'keydown'].forEach((t) => feld3.addEventListener(t, halt, true));
+      const bild = (j: number) => { if (!wackelt || !ax3) return; const q = k01((j - t0) / DAUER); ax3.mitdrehen(0, axMaus + (A * Math.sin(2 * Math.PI * weich(q))) / .22); if (q < 1) requestAnimationFrame(bild); else halt(); };
+      requestAnimationFrame(bild);
+    };
+    // Zeitleiste (s = Zeit seit Ende des J)
+    const tStart = performance.now(); let tAlt = tStart, p = 0, tJ = 0, bauLos = false, einLos = false;
+    const schritt = (jetzt: number) => {
+      if (fertig) return;
+      if (!d.classList.contains('intro')) return ueberspringen();
+      const dt = Math.min(64, jetzt - tAlt), t = jetzt - tStart; tAlt = jetzt;
+      if (!tJ) {
+        // 1 J: Hilfslinien, dann Füllung entlang der Strichführung; Prozent gleichmäßig, bremst vor dem Ende, solange die Axo noch lädt
+        hilf.forEach((h, i) => { h.style.strokeDashoffset = (1 - aus(k01((t - i * (T.j * .03)) / (T.j * .28)))).toFixed(4); });
+        let v = dt / T.j; if (!bereit) v *= k01((.92 - p) / .3); p = Math.min(1, p + v);
+        zahl.textContent = Math.floor(p * 100) + ' %';
+        jPfad.style.strokeDashoffset = (1 - k01((p - .2) / .8)).toFixed(4);
+        if (p >= 1) tJ = t;
+      } else {
+        const s = t - tJ, ox = W / 2, oy = H / 2, oy0 = Y(MY);
+        if (s < P0) {
+          // 2 Punkt fällt und springt; Prozent und Hilfslinien treten zurück
+          zahl.style.opacity = String(1 - k01(s / 700)); ball.style.opacity = '1';
+          const [x, y, rx, ry] = kugel(s); scheibe(x, y, rx, ry);
+        } else if (s < P1) {
+          // 3 Punkt wächst zur vollen Scheibe (o)
+          zahl.style.opacity = '0';
+          const r = R0 + (RO - R0) * weich((s - P0) / T.grow); scheibe(X(500), Y(MY), r * u);   // wächst aus dem Achsenschnittpunkt, Unterkante endet auf der Grundlinie
+        } else if (s < P2) scheibe(X(500), oy0, RO * u);   // „Jo“ steht
+        else if (s < P3) {
+          // 4 J verschwindet, o wächst voll weiß in die Mitte
+          const q = (s - P2) / T.gross, e = weich(q);
+          jG.style.opacity = String(1 - aus(q)); scheibe(ox, oy0 + (oy - oy0) * e, RO * u + (D / 2 - RO * u) * e);
+        } else if (s < P4) {
+          // 5 Axo baut sich im weißen O auf (vorhandener Aufbau, ≈ 1,7 s); die Scheibe weicht einem Loch gleicher Größe
+          if (!bauLos) { bauLos = true; jG.style.opacity = '0'; ball.style.display = 'none'; feldA.style.transform = `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0)`; loch(ox, oy, D / 2); anims.push(feldA.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ax3 ? 200 : 600, easing: 'ease-out', fill: 'forwards' })); losFrei(false); }
+          const x = (s - P3) / (T.bau + T.auf); setzeZf(Math.min(.5 + .5 * x * x, .97 * (D / 2) / (.5 * diagF)));
+        } else if (s < P5) {
+          // 6 Weiß füllt den Schirm; die Axo gleitet ohne Sprung an ihren Platz und wächst auf Endgröße (Handy: die Scheibe öffnet sich direkt auf die Seite)
+          if (!bauLos) { bauLos = true; ball.style.display = 'none'; feldA.style.opacity = ''; losFrei(false); }
+          const q = (s - P4) / T.auf, e = weich(q), r0 = klein ? RO * u : D / 2;
+          const hx = klein ? ox : ox - dx * e, hy = klein ? oy0 : oy - dy * e, r = r0 + (deckung(hx, hy) - r0) * (klein ? aus(q) : e);
+          if (klein) jG.style.opacity = String(1 - k01(q * 2.5));
+          else { feldA.style.transform = `translate3d(${(dx * (1 - e)).toFixed(1)}px,${(dy * (1 - e)).toFixed(1)}px,0)`; const x = (s - P3) / (T.bau + T.auf); setzeZf(Math.min(.5 + .5 * x * x, .97 * r / (.5 * diagF))); }
+          loch(hx, hy, r);
+        } else if (!einLos) {
+          // 7 Einflug und Kopfzeile, danach Wackeln
+          einLos = true; setzeZf(1); overlayEntfernen(); einfliegen();
+          setTimeout(() => { if (fertig) return; fertig = true; d.classList.remove('intro'); entsperren(); axoZiel(0); wackeln(); }, T.ein);
+          return;
+        }
+      }
+      raf = requestAnimationFrame(schritt);
+    };
+    raf = requestAnimationFrame(schritt);
+  }
+
+  // ---------- Porträt: auf Touch farbig, sobald es im Bild ist ----------
+  if (!matchMedia('(hover: hover)').matches) new IntersectionObserver((e) => e.forEach((x) => x.target.classList.toggle('farbig', x.isIntersecting)), { threshold: .6 }).observe($('.hero .portraet'));
+
+
+  // ---------- Maßband: Lage aus dem Scrollen (1 px Scrollen = F px Band) ----------
+  const MEND = 2027.4, M = 2022 + 8 / 12, MAX_JE_JAHR = +(zeit.dataset.mj || 3);
+  const F = () => (handy() ? 2 : 2.6);
+  let travel = 0, scrollLen = 1, zeitTop = 0, xM = 0;
+  type Teil = { el: HTMLElement; x: number; w: number };
+  let rvB: (Teil & { i: HTMLElement; img: HTMLElement })[] = [], karten: (Teil & { l: HTMLElement[]; f: HTMLElement[]; el: HTMLElement; fertig: boolean })[] = [];
+  const lage = (el: Element, off: number) => el.getBoundingClientRect().left - off;
+  let off = 0;
+  const messen = () => {
+    W = innerWidth; H = innerHeight;
+    spur.style.transform = 'none'; off = 0;
+    const mks = $('.mks');
+    const um = MEND - M;
+    // „Projekt öffnen“ bei allen Karten auf derselben Höhe: kürzere Texte bekommen oben mehr Abstand zum Knopf
+    const oes = $$('.mk .oe'); oes.forEach((o) => (o.style.marginTop = ''));
+    const oben = oes.map((o) => o.getBoundingClientRect().top), tief = Math.max(...oben);
+    oes.forEach((o, i) => { if (tief - oben[i] > .5) o.style.marginTop = (parseFloat(getComputedStyle(o).marginTop) + tief - oben[i]).toFixed(1) + 'px'; });
+    // Master-Maßstab: so breit, dass die Karten passen – und mindestens so breit, dass die Marken eines Jahres mit Abstand nebeneinander stehen
+    const markeB = Math.max(...$$('.sp-w').map((s) => s.offsetWidth)) + 12;
+    zeit.style.setProperty('--jm', Math.max((mks.offsetWidth + (handy() ? 36 : 48) + 40) / um, markeB * MAX_JE_JAHR).toFixed(2) + 'px');
+    const sw = spur.getBoundingClientRect().width;
+    travel = Math.max(0, sw - W); scrollLen = travel / F();
+    zeit.style.height = Math.round(scrollLen + 2.1 * H) + 'px';
+    zeitTop = zeit.offsetTop;
+    xM = lage($('.m-kreis'), 0) + ($('.m-kreis') as HTMLElement).offsetWidth / 2;
+    rvB = $$('.ex .rv').map((el) => ({ el, i: el.firstElementChild as HTMLElement, img: el.querySelector('img') as HTMLElement, x: lage(el, 0), w: el.offsetWidth }));
+    karten = $$('.mk').map((el) => { const b = el.querySelector('.mk-bild') as HTMLElement; return { el, x: lage(b, 0), w: b.offsetWidth, l: [b.querySelector('.linie') as HTMLElement, b.querySelector('.linie .rv-i') as HTMLElement], f: [b.querySelector('.foto') as HTMLElement, b.querySelector('.foto .rv-i') as HTMLElement], fertig: karten.find((k) => k.el === el)?.fertig || false }; });
+  };
+
+  // Aufdecken ohne clip-path: äußere Ebene schiebt, innere schiebt zurück (beides nur transform)
+  const decke = (aussen: HTMLElement, innen: HTMLElement, p: number, w: number, extra = '') => { aussen.style.transform = `translate3d(${((p - 1) * w).toFixed(1)}px,0,0)`; innen.style.transform = `translate3d(${((1 - p) * w).toFixed(1)}px,0,0)${extra}`; };
+
+  // ---------- Ziehen (Maus) und Wischen (Finger): bewegt die Seite, damit Band und Scrollen eins bleiben ----------
+  let ziehen: { x: number; y: number; id: number; t: number; v: number; aktiv: boolean } | null = null, gezogen = 0, schwung = 0;
+  buehne.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; ziehen = { x: e.clientX, y: e.clientY, id: e.pointerId, t: performance.now(), v: 0, aktiv: false }; schwung = 0; });
+  addEventListener('pointermove', (e) => {
+    if (!ziehen || e.pointerId !== ziehen.id) return;
+    const dx = e.clientX - ziehen.x;
+    if (!ziehen.aktiv) { if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - ziehen.y)) return; ziehen.aktiv = true; buehne.setPointerCapture?.(e.pointerId); buehne.classList.add('zieht'); }
+    const now = performance.now(); ziehen.v = dx / Math.max(1, now - ziehen.t); ziehen.t = now; ziehen.x = e.clientX;
+    scrollBy(0, -dx / F()); gezogen = now;
+  });
+  // Nachlauf zeitbasiert (Befund 6): Geschwindigkeit in px/ms, Abklingen mit Zeitkonstante – gleich auf 60 und 120 Hz
+  let tNach = 0;
+  const loslassen = () => { if (ziehen?.aktiv && anim) { schwung = -ziehen.v / F(); tNach = 0; requestAnimationFrame(nachlauf); } ziehen = null; buehne.classList.remove('zieht'); };
+  const nachlauf = (t: number) => { const dt = Math.min(64, tNach ? t - tNach : 16.7); tNach = t; if (Math.abs(schwung) * 16.7 < .5 || ziehen) return; scrollBy(0, schwung * dt); schwung *= Math.exp(-dt / 200); requestAnimationFrame(nachlauf); };
+  addEventListener('pointerup', loslassen); addEventListener('pointercancel', loslassen);
+  buehne.addEventListener('click', (e) => { if (performance.now() - gezogen < 250) { e.preventDefault(); e.stopPropagation(); } }, true);
+  buehne.addEventListener('dragstart', (e) => e.preventDefault());
+
+  // ---------- Hauptschleife ----------
+  const yFuerX = (x: number) => zeitTop + begrenzen(x / Math.max(1, travel), 0, 1) * scrollLen;   // Scrollstelle, an der das Band um x verschoben ist
+  let tonAlt = '';
+  const schritt = () => {
+    const y = scrollY;
+    const S = y - zeitTop;
+    // 1 Hero → Band: Hero weicht leicht nach oben, die Kante des Bands rollt sich aus
+    const e = begrenzen((S + H) / H, 0, 1);
+    heroIn.style.transform = anim ? `translate3d(0,${(-e * H * .07).toFixed(1)}px,0)` : '';
+    kante.style.transform = `scaleX(${anim ? (.15 + .85 * e).toFixed(3) : '1'})`;
+    // 2 Band läuft
+    const p = begrenzen(S / scrollLen, 0, 1);
+    off = -p * travel;
+    spur.style.transform = `translate3d(${off.toFixed(1)}px,0,0)`;
+    // 3 Bachelor-Bilder decken sich beim Hereinkommen auf, Bild läuft leicht nach (Parallaxe)
+    for (const r of rvB) { const sx = r.x + off; if (sx > W + 50 || sx + r.w < -50) continue; const q = anim ? begrenzen((W - sx) / (W * .28), 0, 1) : 1; const par = anim ? begrenzen((sx + r.w / 2 - W / 2) * -.025, -r.w * .06, r.w * .06).toFixed(1) : '0'; decke(r.el.firstElementChild as HTMLElement, r.img, q, r.w, ''); r.img.style.transform = `translate3d(${((1 - q) * r.w + +par).toFixed(1)}px,0,0) scale(${(anim ? 1.26 - .1 * q : 1).toFixed(3)})`; }
+    // 4 Hero-Axonometrie kippt beim Weiterscrollen leicht mit
+    axoZiel(e);
+    // 5 Master: erst die Zeichnung, dann wischt das Bild darüber
+    //   Das Bild ist spätestens fertig, wenn die Karte ganz im Bild steht (oder das Band am Ende ist); danach bleibt es fertig (auch beim Zurückscrollen)
+    for (const k of karten) { const sx = k.x + off;
+      if (!anim || p > .999 || (sx >= -2 && sx + k.w <= W + 2)) k.fertig = true;
+      if (sx > W + 50 || sx + k.w < -50) { if (sx > W && !k.fertig) { decke(k.l[0], k.l[1], 0, k.w); decke(k.f[0], k.f[1], 0, k.w); } continue; }
+      const q1 = k.fertig ? 1 : begrenzen((W - sx) / (k.w * .45 + 40), 0, 1); const q2 = k.fertig ? 1 : begrenzen((W - k.w * .3 - sx) / (k.w * .7 + 20), 0, 1);
+      decke(k.l[0], k.l[1], q1, k.w); decke(k.f[0], k.f[1], q2, k.w); if (!matchMedia('(hover: hover)').matches) k.el.classList.toggle('an', q2 > .99 && sx > -k.w * .3 && sx < W * .6); }
+    // 6 Über mich schiebt sich darüber: Band tritt leicht zurück
+    const c = begrenzen((S - scrollLen - .1 * H) / H, 0, 1);
+    dimm.style.opacity = anim ? (c * .35).toFixed(3) : '0';
+    // Kopfzeile: hell im Hero, dunkel im Bachelor-Teil, hell sobald die Grenze M die Mitte passiert hat
+    const sk = schluss.getBoundingClientRect().top;
+    let ton = 'hell';
+    if (S > -28 && sk > 28) ton = xM + off > W * .5 ? 'dunkel' : 'hell';
+    if (sk <= 28) ton = 'dunkel';   // Über mich ist schwarz: Leiste und Linie hell
+    if (ton !== tonAlt) { weg.dataset.ton = ton; tonAlt = ton; }
+    weg.style.transform = `scaleX(${(y / Math.max(1, d.scrollHeight - H)).toFixed(4)})`;
+  };
+  let geplant = false;
+  const anstossen = () => { if (!geplant) { geplant = true; requestAnimationFrame(() => { geplant = false; schritt(); }); } };
+  addEventListener('scroll', anstossen, { passive: true });
+  // Neu vermessen höchstens einmal je Bild (load, Schriften und Größenänderung fallen oft zusammen)
+  let rz = 0; const neuMessen = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { messen(); schritt(); }); };
+  addEventListener('resize', neuMessen);
+  messen(); schritt();
+  addEventListener('load', neuMessen);
+  document.fonts.ready.then(neuMessen);
+
+  // ---------- Tastatur: Fokus im Band holt das Ziel ins Bild; Fokus im verdeckten Hero nach oben ----------
+  spur.addEventListener('focusin', (e) => { const r = (e.target as HTMLElement).getBoundingClientRect(); if (r.left >= W * .06 && r.right <= W * .94 && Math.abs(scrollY - zeitTop - scrollLen / 2) <= scrollLen / 2) return; const ziel = yFuerX(r.left - off - W * .2); scrollTo(0, ziel); });
+  hero.addEventListener('focusin', (e) => { if (scrollY > 10 && !(e.target as Element).closest('.axo-3d')) scrollTo(0, 0); });
+  // Sprünge: Bachelor = Anfang des Bands, Master = Grenze M links im Bild
+  addEventListener('click', (e) => {
+    const a = (e.target as Element).closest('a[href="#master"], a[href="#bachelor"]'); if (!a) return;
+    e.preventDefault();
+    scrollTo(0, a.getAttribute('href') === '#master' ? yFuerX(xM - (handy() ? 24 : 40)) : zeitTop);
+    $$<HTMLImageElement>('.spur img[loading="lazy"]').forEach((i) => (i.loading = 'eager'));
+    const ziel = $(a.getAttribute('href') === '#master' ? '#t-master' : '#t-bachelor') as HTMLElement; ziel.setAttribute('tabindex', '-1'); ziel.focus({ preventScroll: true });
+  });
+
+  // Direkter Aufruf mit #master / #bachelor: an dieselbe Stelle wie der Link
+  if (location.hash === '#master' || location.hash === '#bachelor') { const h = location.hash; const geh = () => { scrollTo(0, h === '#master' ? yFuerX(xM - (handy() ? 24 : 40)) : zeitTop); $$<HTMLImageElement>('.spur img[loading="lazy"]').forEach((i) => (i.loading = 'eager')); const z = $(h === '#master' ? '#t-master' : '#t-bachelor') as HTMLElement; z.setAttribute('tabindex', '-1'); z.focus({ preventScroll: true }); }; requestAnimationFrame(geh); addEventListener('load', () => requestAnimationFrame(geh), { once: true }); }
+
+  // ---------- Galerien der Bachelor-Projekte ----------
+  $$<HTMLButtonElement>('.b-auf').forEach((b) => b.addEventListener('click', () => { const g = document.getElementById('gal-' + b.dataset.gal) as HTMLDialogElement; g.querySelectorAll('img').forEach((i) => (i.loading = 'eager')); g.showModal(); g.append($('.kreuz')); const l = g.querySelector('.gal-bilder') as HTMLElement; l.scrollLeft = 0; zaehle(g); }));
+  const zaehle = (g: HTMLElement) => { const l = g.querySelector('.gal-bilder') as HTMLElement, n = l.children.length, i = Math.round(l.scrollLeft / Math.max(1, l.clientWidth)); if (n < 2) return; (g.querySelector('.gal-z') as HTMLElement).textContent = `${i + 1} / ${n}`; (g.querySelector('.gal-zur') as HTMLButtonElement).disabled = i <= 0; (g.querySelector('.gal-vor') as HTMLButtonElement).disabled = i >= n - 1; };
+  $$<HTMLDialogElement>('.gal').forEach((g) => {
+    const l = g.querySelector('.gal-bilder') as HTMLElement;
+    // Befund 7: weich nur bei Maus/Touch; per Tastatur (Pfeiltasten, Enter/Leertaste auf dem Knopf: detail 0) sofort
+    const blaettern = (r: number, weich = false) => l.scrollBy({ left: r * l.clientWidth, behavior: anim && weich ? 'smooth' : 'auto' });
+    g.querySelector('.gal-zu')!.addEventListener('click', () => g.close());
+    g.querySelector('.gal-zur')?.addEventListener('click', (e) => blaettern(-1, (e as MouseEvent).detail > 0));
+    g.querySelector('.gal-vor')?.addEventListener('click', (e) => blaettern(1, (e as MouseEvent).detail > 0));
+    // Explosion: setzt sich zusammen, sobald ihr Blatt zu sehen ist (bei jedem Ansehen neu)
+    const ex = g.querySelector('.gal-explo'); if (ex) new IntersectionObserver((e) => e.forEach((x) => { if (x.isIntersecting) setTimeout(() => ex.classList.add('zu'), 250); else ex.classList.remove('zu'); }), { root: l, threshold: .6 }).observe(ex);
+    g.addEventListener('close', () => { ex?.classList.remove('zu'); document.body.append($('.kreuz')); });
+    g.addEventListener('click', (e) => { if (e.target === g) g.close(); });
+    g.addEventListener('keydown', (e) => { if (e.key === 'Tab') { const f = [...g.querySelectorAll<HTMLElement>('button:not(:disabled), [tabindex="0"]')]; const i = f.indexOf(document.activeElement as HTMLElement); if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } else if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } } if (e.key === 'ArrowRight') { e.preventDefault(); blaettern(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); blaettern(-1); } });
+    let t = 0; l.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => zaehle(g)); }, { passive: true });
+  });
+
+  // Runde 9c: das Handy-Menü gehört jetzt zur gemeinsamen Leiste (Navleiste.astro)
+
+  // ---------- Zeiger: CAD-Fadenkreuz mit Fang (Endpunkt □, Mitte △, Zentrum ○), Maßlinien an Bildern, Beschriftung nie über Text ----------
+  if (anim && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const kreuz = $('.kreuz'), lab = $('.kreuz .lab'), fang = $('.kreuz .fang'), kh = $('.kreuz .h'), kv = $('.kreuz .v'), box = $('.kreuz .box');
+    d.classList.add('zeiger');
+    let mx = -100, my = -100, zx = -100, zy = -100, ziel: HTMLElement | null = null, laeuft = false, tAlt = 0;
+    const m = (n: number) => (n / 75.59).toFixed(2).replace('.', ',');
+    // Textzeilen (auf Buchstabenhöhe) einmal je Bild sammeln; nur sichtbare zählen
+    let zeilen: { l: number; t: number; r: number; b: number; e: Element }[] = [], zeilenStand = '';
+    const textZeilen = () => {
+      const st = scrollY + 'x' + innerWidth + 'x' + Math.floor(performance.now() / 250); if (st === zeilenStand) return zeilen; zeilenStand = st; zeilen = [];
+      const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n: Node | null; (n = tw.nextNode()); ) { const e = n.parentElement!; if (!n.textContent!.trim() || e.closest('.kreuz, .sr, .io, [hidden]') || e.getBoundingClientRect().width <= 1) continue; const g = document.createRange(); g.selectNodeContents(n); const fs = parseFloat(getComputedStyle(e).fontSize); for (const q of g.getClientRects()) { if (q.width < 2 || q.bottom < 0 || q.top > H || q.right < 0 || q.left > W) continue; const mi = q.top + q.height / 2; zeilen.push({ l: q.left, r: q.right, t: mi - fs * .4, b: mi + fs * .4, e }); } }
+      return zeilen;
+    };
+    const frei = (r: DOMRect) => { for (const z of textZeilen()) { if (z.r < r.left - 3 || z.l > r.right + 3 || z.b < r.top - 3 || z.t > r.bottom + 3) continue; const px = (Math.max(z.l, r.left, 0) + Math.min(z.r, r.right, W - 1)) / 2, py = (Math.max(z.t, r.top, 0) + Math.min(z.b, r.bottom, H - 1)) / 2; const h = document.elementFromPoint(px, py); if (h && (h === z.e || z.e.contains(h) || h.contains(z.e) || h.closest('.nl'))) return false; } return true; };
+    // Ton je Fläche (oberste zuerst): Galerie offen = Blatt hell, Rest dunkel; Menü dunkel; Kopfzeile nach ihrem Ton;
+    // Über mich hell; im Band dunkel links der Grenze M (Bachelor), rechts hell; sonst (Hero) hell
+    type Fl = [number, number, number, number, 'hell' | 'dunkel'];
+    const flaechen = (): Fl[] => {
+      const L: Fl[] = []; const r = (e: Element, ton: 'hell' | 'dunkel') => { const q = e.getBoundingClientRect(); L.push([q.left, q.top, q.right, q.bottom, ton]); };
+      const g = document.querySelector('.gal[open] .gal-blatt'); if (g) { r(g, 'hell'); L.push([-1e5, -1e5, 1e5, 1e5, 'dunkel']); return L; }
+      // Runde 9c: Leiste (samt aufgeklapptem Menü) nach ihrem Ton
+      const nlTon = kopf.dataset.ton === 'dunkel' ? 'dunkel' : 'hell', nlMenue = kopf.querySelector('.nl-liste');
+      if (nlMenue && 'offen' in kopf.dataset) r(nlMenue, nlTon);
+      r(kopf, nlTon);
+      r(schluss, 'dunkel');
+      const z = zeit.getBoundingClientRect(); L.push([-1e5, z.top, xM + off, z.bottom, 'dunkel']);
+      return L;
+    };
+    const FARBE = { hell: ['#141411', 'rgb(255 255 255 / .7)'], dunkel: ['#ffffff', 'rgb(20 20 17 / .75)'] } as const;
+    const tonBei = (L: Fl[], x: number, y: number) => L.find((f) => x >= f[0] && x < f[2] && y >= f[1] && y < f[3])?.[4] ?? 'hell';
+    // harte Farbwechsel entlang einer Linie: Grenzen aller Flächen, die die Linie schneiden
+    const verlauf = (L: Fl[], waag: boolean, fest: number, len: number) => {
+      const g = new Set([0, len]);
+      for (const f of L) if (waag ? fest >= f[1] && fest < f[3] : fest >= f[0] && fest < f[2]) for (const v of waag ? [f[0], f[2]] : [f[1], f[3]]) if (v > 0 && v < len) g.add(Math.round(v));
+      const p = [...g].sort((a, b) => a - b); const k: string[] = [], h: string[] = [];
+      for (let i = 0; i < p.length - 1; i++) { const m = (p[i] + p[i + 1]) / 2, t = waag ? tonBei(L, m, fest) : tonBei(L, fest, m); k.push(`${FARBE[t][0]} ${p[i]}px ${p[i + 1]}px`); h.push(`${FARBE[t][1]} ${p[i]}px ${p[i + 1]}px`); }
+      const w = waag ? '90deg' : '180deg'; return [`linear-gradient(${w}, ${k.join(', ')})`, `linear-gradient(${w}, ${h.join(', ')})`];
+    };
+    const faerben = (x: number, y: number) => {
+      const L = flaechen(); const [gh, hh] = verlauf(L, true, y, W), [gv, hv] = verlauf(L, false, x, H);
+      if (kh.dataset.v !== gh + hh) { kh.dataset.v = gh + hh; kh.style.backgroundImage = gh + ', ' + hh; } if (kv.dataset.v !== gv + hv) { kv.dataset.v = gv + hv; kv.style.backgroundImage = gv + ', ' + hv; }
+      const ton = tonBei(L, x, y); if (kreuz.dataset.ton !== ton) kreuz.dataset.ton = ton;
+    };
+    const zeichne = (jetzt: number) => {
+      laeuft = false; const dt = Math.min(64, tAlt ? jetzt - tAlt : 16.7); tAlt = jetzt;
+      let x = mx, y = my, art = '';
+      // Runde 6b (Crosshair-Prinzip): rastet auch an Links und Knöpfen ein (Ecken, Kantenmitten, Mitte)
+      const t = ziel?.closest('[data-fang], a, button') as HTMLElement | null;
+      if (t) { const r = t.getBoundingClientRect(); const pk: [number, number, string][] = [[r.left, r.top, 'ende'], [r.right, r.top, 'ende'], [r.left, r.bottom, 'ende'], [r.right, r.bottom, 'ende'], [(r.left + r.right) / 2, r.top, 'mitte'], [(r.left + r.right) / 2, r.bottom, 'mitte'], [r.left, (r.top + r.bottom) / 2, 'mitte'], [r.right, (r.top + r.bottom) / 2, 'mitte'], [(r.left + r.right) / 2, (r.top + r.bottom) / 2, 'zentrum']]; let best = 16; for (const [px, py, a] of pk) { const dd = Math.hypot(px - mx, py - my); if (dd < best) { best = dd; x = px; y = py; art = a; } } }
+      kreuz.classList.toggle('gefangen', !!art); if (art) { fang.dataset.art = art; fang.style.transform = `translate(${x}px,${y}px)`; }
+      // Nachziehen zeitbasiert (Befund 6): Zeitkonstante 28 ms (entspricht 0,45 je Bild bei 60 Hz)
+      const k = 1 - Math.exp(-dt / 28); zx += (x - zx) * k; zy += (y - zy) * k;
+      kh.style.transform = `translate3d(0,${zy.toFixed(1)}px,0)`; kv.style.transform = `translate3d(${zx.toFixed(1)}px,0,0)`; box.style.transform = `translate3d(${zx.toFixed(1)}px,${zy.toFixed(1)}px,0)`;
+      faerben(zx, zy);
+      // Beschriftung: Ziel („Projekt öffnen“, „ziehen“, „weiter“ …) oder Koordinaten; Platz suchen, an dem kein Text liegt
+      const z = ziel?.closest('[data-zeiger], .buehne') as HTMLElement | null;
+      const text = z ? (z.classList.contains('buehne') ? 'ziehen' : z.dataset.zeiger || '') : '';
+      lab.textContent = text || `x ${m(x)} y ${m(H - y)}`; lab.classList.toggle('mono', !text);
+      const lw = lab.offsetWidth || 120, lh = lab.offsetHeight || 28; let gesetzt = false;
+      for (const [ox, oy] of [[18, 18], [18, -18 - lh], [-18 - lw, 18], [-18 - lw, -18 - lh], [18, 44], [-18 - lw, 44]]) { const r = new DOMRect(x + ox, y + oy, lw, lh); if (r.left < 0 || r.right > W || r.top < Math.max(0, kopf.getBoundingClientRect().bottom) + 4 || r.bottom > H) continue; if (frei(r)) { lab.style.transform = `translate(${r.left}px,${r.top}px)`; gesetzt = true; break; } }
+      kreuz.classList.toggle('mit-lab', gesetzt);
+      if (Math.abs(x - zx) + Math.abs(y - zy) > .5) { laeuft = true; requestAnimationFrame(zeichne); } else tAlt = 0;
+    };
+    addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; d.classList.add('mit-zeiger'); mx = e.clientX; my = e.clientY; ziel = e.target as HTMLElement; if (!laeuft) { laeuft = true; requestAnimationFrame(zeichne); } }, { passive: true });
+    addEventListener('scroll', () => { if (!laeuft && d.classList.contains('mit-zeiger')) { laeuft = true; requestAnimationFrame(zeichne); } }, { passive: true });
+    document.addEventListener('pointerleave', () => d.classList.remove('mit-zeiger'));
+  }
+</script>

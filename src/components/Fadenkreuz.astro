@@ -1,0 +1,115 @@
+---
+// Runde 5 Teil D: CAD-Fadenkreuz wie auf der Startseite, für die Projektseiten (ersetzt dort den Quadrat-Cursor).
+// Schwarzer Strich mit heller Kontur (liest sich auf hellem Papier und auf dunklen Bildern), Fangquadrat an Bildern und Knöpfen,
+// Beschriftung: Ziel („vergrößern“, „öffnen“, data-zeiger) oder Koordinaten in m (1:50). Nur Maus/Trackpad und mit Bewegung.
+// Lage jedes Teils direkt per transform am Element, Nachziehen zeitbasiert (gleich auf 60 und 120 Hz), Einblenden 400 ms weich.
+// Runde 8a (FREITREPPE, Plan 54): Option `bereich` = CSS-Selektor. Dann erscheint das Fadenkreuz NUR über diesen Feldern,
+// die Linien enden am Feldrand, die Beschriftung zeigt X/Y in Pixeln der Originaldatei (wie Bildwerkzeug: width/height-Attribute
+// des Bildes bzw. data-ob/data-oh). Kein Fang, keine Lupe, kein Messen. Außerhalb gilt der normale Cursor der Seite.
+interface Props { bereich?: string }
+const { bereich } = Astro.props;
+---
+
+<div class:list={['fk', bereich && 'fk--bereich']} aria-hidden="true" data-bereich={bereich}><b class="fk-h"></b><b class="fk-v"></b><b class="fk-box"></b><i class="fk-fang"></i><span class="fk-lab mono"></span></div>
+
+<style is:global>
+  .fk { display: none; }
+  .fk-an .fk { display: block; position: fixed; inset: 0; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 0.4s cubic-bezier(0.23, 1, 0.32, 1); --k: #141411; --kh: rgb(255 255 255 / 0.75); }
+  .fk-zeigt .fk { opacity: 1; }
+  .fk-zeigt, .fk-zeigt a, .fk-zeigt button, .fk-zeigt [data-lightbox] { cursor: none; }
+  .fk > b { position: absolute; }
+  .fk-h { left: 0; right: 0; top: -1px; height: 3px; background: linear-gradient(var(--k), var(--k)) 0 1px / 100% 1px no-repeat, linear-gradient(var(--kh), var(--kh)); opacity: 0.85; }
+  .fk-v { top: 0; bottom: 0; left: -1px; width: 3px; background: linear-gradient(var(--k), var(--k)) 1px 0 / 1px 100% no-repeat, linear-gradient(var(--kh), var(--kh)); opacity: 0.85; }
+  .fk-box { left: -5px; top: -5px; width: 11px; height: 11px; border: 1.5px solid var(--k); box-shadow: 0 0 0 1px var(--kh), inset 0 0 0 1px var(--kh); }
+  .fk.gefangen .fk-box { display: none; }
+  .fk-fang { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; display: none; border: 2px solid var(--k); box-shadow: 0 0 0 1px var(--kh), inset 0 0 0 1px var(--kh); }
+  .fk.gefangen .fk-fang { display: block; }
+  .fk-lab { position: absolute; left: 0; top: 0; padding: 4px 9px; font-size: 0.75rem; white-space: nowrap; background: var(--grund, #efede6); color: var(--k); border: 1px solid var(--k); }
+  /* Runde 6: auf dunklen Flächen (data-ton="dunkel": Filmtitel, Abspann) weiß mit dunkler Kontur */
+  .fk.dunkel { --k: #ffffff; --kh: rgb(20 20 17 / 0.75); }
+  .fk.dunkel .fk-lab { background: #141411; }
+  .fk.dunkel .fk-lab.ziel { color: #141411; }
+  .fk-lab.ziel { background: var(--k); color: #fff; font-family: var(--sans); font-weight: 700; font-size: 0.8125rem; border-color: var(--kh); }
+  /* Runde 8a: nur über einem Feld – die Ebene liegt genau auf dem Feld (Lage per Skript), Linien enden am Feldrand */
+  .fk-an .fk.fk--bereich { inset: auto; left: 0; top: 0; overflow: hidden; }
+</style>
+
+<script>
+  const d = document.documentElement;
+  const fk = document.querySelector('.fk') as HTMLElement | null;
+  const bereich = fk?.dataset.bereich;
+  if (fk && d.classList.contains('anim') && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const h = fk.querySelector('.fk-h') as HTMLElement, v = fk.querySelector('.fk-v') as HTMLElement, box = fk.querySelector('.fk-box') as HTMLElement;
+    const fang = fk.querySelector('.fk-fang') as HTMLElement, lab = fk.querySelector('.fk-lab') as HTMLElement;
+    d.classList.add('fk-an');
+    let mx = -100, my = -100, zx = -100, zy = -100, tAlt = 0, laeuft = false, ziel: Element | null = null, neuZiel = false, warDunkel = false;
+    if (bereich) {
+      // ---- Runde 8a: Fadenkreuz nur über den Feldern `bereich` (Plan 54), X/Y in Originalpixeln ----
+      let feld: HTMLElement | null = null;
+      let r = new DOMRect();
+      const zahl = (a: string | null | undefined) => Number(a) || 0;
+      const zeichne = (jetzt: number) => {
+        laeuft = false; const dt = Math.min(64, tAlt ? jetzt - tAlt : 16.7); tAlt = jetzt;
+        if (!feld) return;
+        const k = 1 - Math.exp(-dt / 28); zx += (mx - zx) * k; zy += (my - zy) * k;
+        const x = zx - r.left, y = zy - r.top;
+        h.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`; v.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; box.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+        const img = feld.querySelector<HTMLImageElement>('img.ist-aktiv') ?? feld.querySelector<HTMLImageElement>('img');
+        const ob = zahl(img?.dataset.ob) || zahl(img?.getAttribute('width')) || img?.naturalWidth || r.width;
+        const oh = zahl(img?.dataset.oh) || zahl(img?.getAttribute('height')) || img?.naturalHeight || r.height;
+        const nx = Math.round(Math.max(0, Math.min(1, (mx - r.left) / r.width)) * ob), ny = Math.round(Math.max(0, Math.min(1, (my - r.top) / r.height)) * oh);
+        const text = `X:${nx}PX / Y:${ny}PX`;
+        if (lab.textContent !== text) lab.textContent = text;
+        const lw = lab.offsetWidth, lh = lab.offsetHeight;
+        const lx = x + 18 + lw > r.width ? x - 18 - lw : x + 18, ly = y + 18 + lh > r.height ? y - 18 - lh : y + 18;
+        lab.style.transform = `translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px)`;
+        if (Math.abs(mx - zx) + Math.abs(my - zy) > 0.5) { laeuft = true; requestAnimationFrame(zeichne); } else tAlt = 0;
+      };
+      const los = () => { if (!laeuft) { laeuft = true; requestAnimationFrame(zeichne); } };
+      const lage = () => {
+        if (!feld) return;
+        r = feld.getBoundingClientRect();
+        Object.assign(fk.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+      };
+      const raus = () => { feld = null; d.classList.remove('fk-zeigt'); };
+      addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const f = (e.target as Element | null)?.closest<HTMLElement>(bereich) ?? null;
+        // nur, solange das Feld bedienbar ist (in angehefteten Szenen erst im Endzustand: pointer-events)
+        if (!f || getComputedStyle(f).pointerEvents === 'none') { if (feld) raus(); return; }
+        if (f !== feld) { feld = f; lage(); zx = e.clientX; zy = e.clientY; }
+        mx = e.clientX; my = e.clientY;
+        d.classList.add('fk-zeigt');
+        los();
+      }, { passive: true });
+      addEventListener('scroll', () => { if (feld) { lage(); los(); } }, { passive: true });
+      addEventListener('resize', () => { if (feld) lage(); });
+      document.addEventListener('pointerleave', raus);
+    } else {
+      const m = (n: number) => (n / 75.59).toFixed(2).replace('.', ',');
+      const zeichne = (jetzt: number) => {
+        laeuft = false; const dt = Math.min(64, tAlt ? jetzt - tAlt : 16.7); tAlt = jetzt;
+        if (neuZiel) { neuZiel = false; ziel = document.elementFromPoint(mx, my) ?? ziel; }
+        const dunkel = !!ziel?.closest('[data-ton="dunkel"]');
+        if (dunkel !== warDunkel) { warDunkel = dunkel; fk.classList.toggle('dunkel', dunkel); }
+        // Fang: Ecken, Kantenmitten und Mitte des Ziels (Bild, Knopf, Link) innerhalb von 16 px
+        let x = mx, y = my, gef = false;
+        const t = ziel?.closest('a, button, [data-lightbox], [data-fang]');
+        if (t) { const r = t.getBoundingClientRect(); let best = 16; for (const [px, py] of [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom], [(r.left + r.right) / 2, r.top], [(r.left + r.right) / 2, r.bottom], [r.left, (r.top + r.bottom) / 2], [r.right, (r.top + r.bottom) / 2], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]]) { const dd = Math.hypot(px - mx, py - my); if (dd < best) { best = dd; x = px; y = py; gef = true; } } }
+        fk.classList.toggle('gefangen', gef); if (gef) fang.style.transform = `translate(${x}px,${y}px)`;
+        const k = 1 - Math.exp(-dt / 28); zx += (x - zx) * k; zy += (y - zy) * k;
+        h.style.transform = `translate3d(0,${zy.toFixed(1)}px,0)`; v.style.transform = `translate3d(${zx.toFixed(1)}px,0,0)`; box.style.transform = `translate3d(${zx.toFixed(1)}px,${zy.toFixed(1)}px,0)`;
+        const z = ziel?.closest('[data-zeiger], a, button, [data-lightbox]') as HTMLElement | null;
+        const text = z ? z.dataset.zeiger || (z.matches('[data-lightbox]') ? 'vergrößern' : z.matches('a') ? 'öffnen' : '') : '';
+        lab.textContent = text || `x ${m(x)} y ${m(innerHeight - y)}`; lab.classList.toggle('ziel', !!text);
+        const lw = lab.offsetWidth, lh = lab.offsetHeight; const lx = x + 18 + lw > innerWidth ? x - 18 - lw : x + 18, ly = y + 18 + lh > innerHeight ? y - 18 - lh : y + 18;
+        lab.style.transform = `translate(${lx}px,${ly}px)`;
+        if (Math.abs(x - zx) + Math.abs(y - zy) > 0.5) { laeuft = true; requestAnimationFrame(zeichne); } else tAlt = 0;
+      };
+      const los = () => { if (!laeuft) { laeuft = true; requestAnimationFrame(zeichne); } };
+      addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; d.classList.add('fk-zeigt'); mx = e.clientX; my = e.clientY; ziel = e.target as Element; los(); }, { passive: true });
+      addEventListener('scroll', () => { if (d.classList.contains('fk-zeigt')) { neuZiel = true; los(); } }, { passive: true });
+      document.addEventListener('pointerleave', () => d.classList.remove('fk-zeigt'));
+    }
+  }
+</script>

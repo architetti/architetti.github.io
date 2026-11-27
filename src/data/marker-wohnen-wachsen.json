@@ -1,0 +1,25 @@
+{
+  "hinweis": "Zwei Markerfelder. 'marker' liegt auf Grundriss 05 (x/y = Pixel im Originalbild 1280 x 1280): Ansichten und Schnitte. 'startbild' liegt auf Ansicht 04 (x/y = Pixel im Originalbild 2048 x 974; seit Runde 6d Hero aus der PDF Ansicht WEST 100_22: gleicher Ausschnitt, unten weniger weißer Rand → Feld 2048 x 903, x/y unverändert): Grundriss-Buttons, viertel = Ausschnitt aus Bild 23. text = Seite, auf der das Label steht (oben/unten/links/rechts). winkel = Richtung der Schnittlinie in Grad (0 = waagerecht, 90 = senkrecht). laenge = Länge der Schnittlinie als Anteil der Bildbreite (Runde 6f: 85 %; ohne laenge kurze Linie), die Linie liegt mittig auf x/y (Runde 6f: x/y quer zur Linie = Lage des Schnitts, längs = Gebäudemitte x 641 / y 627). textVersatz = Beschriftung entlang der eigenen Linie verschieben (Pixel im Originalbild). umkehren = true dreht die Blickrichtung (Pfeile) eines Schnitts um 180 Grad, die Lage bleibt; im Positionier-Modus per Klick auf den Schnitt-Marker umschaltbar. Positionen bequem ändern: Seite mit ?positionieren=1 öffnen, Marker ziehen, 'Kopieren' und hier einfügen.",
+  "bild": "05",
+  "breite": 1280,
+  "hoehe": 1280,
+  "marker": [
+    {"id": "ansicht-nord", "art": "ansicht", "label": "Ansicht Nord", "ziel": "27", "x": 720, "y": 185, "text": "oben"},
+    {"id": "ansicht-sued", "art": "ansicht", "label": "Ansicht Süd", "ziel": "03", "x": 720, "y": 1095, "text": "unten"},
+    {"id": "ansicht-ost", "art": "ansicht", "label": "Ansicht Ost", "ziel": "24", "x": 1085, "y": 640, "text": "rechts"},
+    {"id": "ansicht-west", "art": "ansicht", "label": "Ansicht West", "ziel": "04", "x": 185, "y": 640, "text": "links"},
+    {"id": "schnitt-bb", "art": "schnitt", "label": "Schnitt B–B", "ziel": "25", "x": 611, "y": 627, "text": "links", "winkel": 90, "umkehren": true, "laenge": 0.85},
+    {"id": "schnitt-aa", "art": "schnitt", "label": "Schnitt A–A", "ziel": "26", "x": 641, "y": 821, "text": "oben", "winkel": 0, "laenge": 0.85, "textVersatz": 200}
+  ],
+  "startbild": {
+    "bild": "04",
+    "breite": 2048,
+    "hoehe": 903,
+    "marker": [
+      {"id": "grundriss-eg", "art": "ausschnitt", "label": "EG", "ziel": "23", "viertel": "oben-links", "x": 1024, "y": 800, "text": "unten"},
+      {"id": "grundriss-zg", "art": "ausschnitt", "label": "ZG (Galerie)", "ziel": "23", "viertel": "oben-rechts", "x": 690, "y": 672, "text": "links"},
+      {"id": "grundriss-1og", "art": "ausschnitt", "label": "1. OG", "ziel": "23", "viertel": "unten-links", "x": 690, "y": 575, "text": "links"},
+      {"id": "grundriss-3og", "art": "ausschnitt", "label": "3. OG", "ziel": "23", "viertel": "unten-rechts", "x": 690, "y": 385, "text": "links"}
+    ]
+  }
+}

@@ -1,0 +1,250 @@
+{
+ "stand": "2026-11-17",
+ "hinweis": "massstab = Pixel der Vorlage je Pixel des Ausgangsbilds; rechteck = ungedrehte Vorlage in Originalpixeln des Ausgangsbilds; grad = Drehung der Vorlage (im Uhrzeigersinn); guete = NCC (1 = perfekt)",
+ "b04": {
+  "b": 1280,
+  "h": 962
+ },
+ "b10": {
+  "b": 1280,
+  "h": 962
+ },
+ "platz": {
+  "b": 862,
+  "h": 758
+ },
+ "z10in04": {
+  "name": "10 in 04 (alle Gebäude)",
+  "massstab": 3.8061,
+  "grad": 0,
+  "mitte": [
+   741.5,
+   538.3
+  ],
+  "rechteck": {
+   "x": 573.3,
+   "y": 411.9,
+   "b": 336.3,
+   "h": 252.8
+  },
+  "guete": 0.813,
+  "zweiter": {
+   "guete": 0.618,
+   "mitte": [
+    281,
+    41
+   ],
+   "massstab": 26.21
+  },
+  "abstand": 0.195,
+  "grob": [
+   {
+    "q": 0.801,
+    "s": 3.89,
+    "grad": 0,
+    "c": [
+     739.4533268268477,
+     538.7953909433027
+    ]
+   },
+   {
+    "q": 0.794,
+    "s": 18.66,
+    "grad": 0,
+    "c": [
+     216,
+     800
+    ]
+   },
+   {
+    "q": 0.776,
+    "s": 18.66,
+    "grad": 0,
+    "c": [
+     560,
+     488
+    ]
+   },
+   {
+    "q": 0.774,
+    "s": 13.88,
+    "grad": 0,
+    "c": [
+     208,
+     840
+    ]
+   }
+  ],
+  "sekunden": 13.8
+ },
+ "platzIn10": {
+  "name": "Platz in 10 (rote Blöcke)",
+  "massstab": 4.2435,
+  "grad": 0,
+  "mitte": [
+   671.9,
+   318.4
+  ],
+  "rechteck": {
+   "x": 570.4,
+   "y": 229,
+   "b": 203.1,
+   "h": 178.6
+  },
+  "guete": 0.991,
+  "zweiter": {
+   "guete": 0.348,
+   "mitte": [
+    1244,
+    648
+   ],
+   "massstab": 8.767
+  },
+  "abstand": 0.643,
+  "grob": [
+   {
+    "q": 0.971,
+    "s": 4.35,
+    "grad": 0,
+    "c": [
+     671.311453439697,
+     317.7425541847915
+    ]
+   },
+   {
+    "q": 0.515,
+    "s": 3.75,
+    "grad": 0,
+    "c": [
+     667.9437117676923,
+     312.8507349418918
+    ]
+   },
+   {
+    "q": 0.505,
+    "s": 8.58,
+    "grad": 0,
+    "c": [
+     40.18645901386034,
+     664
+    ]
+   },
+   {
+    "q": 0.497,
+    "s": 8.84,
+    "grad": 0,
+    "c": [
+     1232,
+     912
+    ]
+   }
+  ],
+  "sekunden": 15.7
+ },
+ "varianten": [
+  {
+   "name": "10 in 04 (alle Gebäude)",
+   "massstab": 3.8061,
+   "grad": 0,
+   "mitte": [
+    741.5,
+    538.3
+   ],
+   "rechteck": {
+    "x": 573.3,
+    "y": 411.9,
+    "b": 336.3,
+    "h": 252.8
+   },
+   "guete": 0.813,
+   "zweiter": {
+    "guete": 0.618,
+    "mitte": [
+     281,
+     41
+    ],
+    "massstab": 26.21
+   },
+   "abstand": 0.195,
+   "sekunden": 13.8
+  },
+  {
+   "name": "10 in 04 (nur graue Bestandsgebäude von 10)",
+   "massstab": 22.9961,
+   "grad": 3.6,
+   "mitte": [
+    563.5,
+    467
+   ],
+   "rechteck": {
+    "x": 535.7,
+    "y": 446.1,
+    "b": 55.7,
+    "h": 41.8
+   },
+   "guete": 0.553,
+   "zweiter": {
+    "guete": 0.478,
+    "mitte": [
+     937,
+     693
+    ],
+    "massstab": 22.951
+   },
+   "abstand": 0.075,
+   "sekunden": 13.3
+  },
+  {
+   "name": "Platz in 10 (rote Blöcke)",
+   "massstab": 4.2435,
+   "grad": 0,
+   "mitte": [
+    671.9,
+    318.4
+   ],
+   "rechteck": {
+    "x": 570.4,
+    "y": 229,
+    "b": 203.1,
+    "h": 178.6
+   },
+   "guete": 0.991,
+   "zweiter": {
+    "guete": 0.348,
+    "mitte": [
+     1244,
+     648
+    ],
+    "massstab": 8.767
+   },
+   "abstand": 0.643,
+   "sekunden": 15.7
+  },
+  {
+   "name": "Platz in 10 (alle Gebäude)",
+   "massstab": 4.2308,
+   "grad": 0,
+   "mitte": [
+    671.9,
+    318.4
+   ],
+   "rechteck": {
+    "x": 570.1,
+    "y": 228.8,
+    "b": 203.7,
+    "h": 179.2
+   },
+   "guete": 0.957,
+   "zweiter": {
+    "guete": 0.362,
+    "mitte": [
+     91,
+     436
+    ],
+    "massstab": 7.574
+   },
+   "abstand": 0.594,
+   "sekunden": 15.6
+  }
+ ]
+}

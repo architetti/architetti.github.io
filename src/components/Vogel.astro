@@ -1,0 +1,57 @@
+---
+// Vogel (W&W): trägt die vier Grundriss-Marker auf der Ansicht West an ihre Plätze. Eigene Linienzeichnung in Schwarz-Weiß im Stil der Biene.
+// Flug und Spur: src/scripts/vogel.ts (gemeinsamer Baustein: scripts/flug.ts, styles/flug.css) · Schalter: src/data/vogel.ts (VOGEL) bzw. ?vogel=aus.
+// Bei VOGEL = 'aus' rendert diese Komponente nichts → alles wie vorher (auch der Marker-Einflug von links in scripts/projektseite.ts).
+import { VOGEL } from '../data/vogel';
+import '../styles/flug.css';
+---
+
+{VOGEL === 'an' && (
+  <>
+    <!-- Merker für den Rest der Seite: Der Vogel fliegt (Bewegung, ab 900 px, kein ?vogel=aus) → die Hero-Marker warten auf ihn
+         und der alte Marker-Einflug (projektseite.ts) entfällt. Läuft synchron vor den Modul-Skripten. -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        if (!d.classList.contains('anim')) return;
+        if (!window.matchMedia('(min-width: 900px)').matches) return;
+        if (/[?&]vogel=aus/.test(location.search) || /[?&]positionieren=1/.test(location.search)) return;
+        d.classList.add('vogel-an');
+      })();
+    </script>
+    <div class="flug-ebene vogel-ebene" data-vogel-ebene aria-hidden="true"></div>
+    <template id="vogel-vorlage">
+      <svg class="vogel" viewBox="0 0 48 32" aria-hidden="true">
+        <!-- Schwanz -->
+        <path d="M11 17L1.5 12.5l2.5 5.5-2.5 6L11 21" />
+        <!-- Beine -->
+        <path d="M20 25l-1 4.5M25 25.5l1 4" />
+        <!-- Körper, Kopf -->
+        <ellipse cx="22.5" cy="18" rx="12.5" ry="7" />
+        <circle cx="36.5" cy="14" r="5" />
+        <!-- Schnabel, Auge -->
+        <path d="M41 12.6L47 15l-6 2.2z" />
+        <circle class="auge" cx="38" cy="12.8" r="1" />
+        <!-- Flügel (schlägt) -->
+        <path class="fl" d="M16 15Q20 1 33 2.5Q28 11 27 16z" />
+      </svg>
+    </template>
+  </>
+)}
+
+<style is:global>
+  /* Hero-Marker warten auf den Vogel (nur wenn er fliegt); abgelegte Marker (data-vogel="da") verhalten sich wie vorher */
+  .vogel-an .buehne--hero .gr-marker:not([data-vogel="da"]) { opacity: 0 !important; pointer-events: none !important; }
+  .vogel-ebene .vogel { position: absolute; left: 0; top: 0; width: 46px; height: 31px; margin: -16px 0 0 -23px; overflow: visible; will-change: transform; }
+  .vogel-ebene .vogel * { fill: #fff; stroke: #000; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .vogel-ebene .vogel path:not(.fl) { fill: none; }
+  .vogel-ebene .vogel path[d^="M41"] { fill: #fff; }
+  .vogel-ebene .vogel .auge { fill: #000; stroke: none; }
+  /* leichter Flügelschlag */
+  .vogel-ebene .vogel .fl { transform-box: fill-box; transform-origin: 20% 100%; animation: vogel-schlag 0.2s ease-in-out infinite alternate; }
+  @keyframes vogel-schlag { from { transform: rotate(-16deg) scaleY(1); } to { transform: rotate(10deg) scaleY(0.72); } }
+</style>
+
+<script>
+  import '../scripts/vogel';
+</script>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 1451" fill="none" stroke="currentColor" stroke-linejoin="miter" stroke-linecap="square" role="img" aria-label="Vorentwurf der Freitreppe am Ebertplatz als Linienzeichnung">
+  <!-- Nur die wichtigsten Gebäudekanten aus bilder/17.jpg: von Hand gesetzt und an die Bildkanten eingerastet – deckungsgleich mit dem Bild. -->
+<g stroke-width="2.2">
+  <path class="l l-gelaende" pathLength="1" d="M545 944L1040 941"/>
+  <path class="l l-gelaende" pathLength="1" d="M1040 942L1480 949"/>
+  <path class="l l-gelaende" pathLength="1" d="M1040 910L1465 897"/>
+  <path class="l l-gelaende" pathLength="1" d="M2 1011L108 1021"/>
+  <path class="l l-gelaende" pathLength="1" d="M108 1019L544 932"/>
+  <path class="l l-gelaende" pathLength="1" d="M106 885L106 1020"/>
+</g>
+<g stroke-width="2.6">
+  <path class="l l-umriss" pathLength="1" d="M357 15L356 575"/>
+  <path class="l l-umriss" pathLength="1" d="M684 326L1004 102"/>
+  <path class="l l-umriss" pathLength="1" d="M1005 102L1805 98"/>
+  <path class="l l-umriss" pathLength="1" d="M1805 98L2047 267"/>
+  <path class="l l-umriss" pathLength="1" d="M1005 103L1005 480"/>
+  <path class="l l-umriss" pathLength="1" d="M1804 98L1803 515"/>
+  <path class="l l-umriss" pathLength="1" d="M683 325L683 470"/>
+</g>
+<g stroke-width="2.2">
+  <path class="l l-koerper" pathLength="1" d="M473 544L598 535"/>
+  <path class="l l-koerper" pathLength="1" d="M598 535L780 542"/>
+  <path class="l l-koerper" pathLength="1" d="M473 543L475 740"/>
+  <path class="l l-koerper" pathLength="1" d="M597 537L597 690"/>
+  <path class="l l-koerper" pathLength="1" d="M1260 560L1458 549"/>
+  <path class="l l-koerper" pathLength="1" d="M1458 550L1640 556"/>
+  <path class="l l-koerper" pathLength="1" d="M1259 560L1259 890"/>
+  <path class="l l-koerper" pathLength="1" d="M1459 548L1459 905"/>
+  <path class="l l-koerper" pathLength="1" d="M1640 555L1640 910"/>
+  <path class="l l-koerper" pathLength="1" d="M890 658L1062 654"/>
+  <path class="l l-koerper" pathLength="1" d="M1062 654L1258 656"/>
+  <path class="l l-koerper" pathLength="1" d="M888 655L888 905"/>
+  <path class="l l-koerper" pathLength="1" d="M1061 650L1061 800"/>
+  <path class="l l-koerper" pathLength="1" d="M1656 557L1730 524"/>
+  <path class="l l-koerper" pathLength="1" d="M1730 525L2046 507"/>
+  <path class="l l-koerper" pathLength="1" d="M1640 715L2046 714"/>
+  <path class="l l-koerper" pathLength="1" d="M1895 715L1894 950"/>
+  <path class="l l-koerper" pathLength="1" d="M1976 715L1976 950"/>
+</g>
+<g stroke-width="1.6">
+  <path class="l l-stufen" pathLength="1" d="M548 919L845 909"/>
+  <path class="l l-stufen" pathLength="1" d="M615 880L835 874"/>
+  <path class="l l-stufen" pathLength="1" d="M620 862L830 857"/>
+  <path class="l l-stufen" pathLength="1" d="M640 827L820 824"/>
+  <path class="l l-stufen" pathLength="1" d="M540 794L808 792"/>
+  <path class="l l-stufen" pathLength="1" d="M490 779L920 774"/>
+  <path class="l l-stufen" pathLength="1" d="M535 745L890 745"/>
+  <path class="l l-stufen" pathLength="1" d="M600 716L890 716"/>
+  <path class="l l-stufen" pathLength="1" d="M640 689L888 687"/>
+  <path class="l l-stufen" pathLength="1" d="M780 661L888 660"/>
+  <path class="l l-stufen" pathLength="1" d="M800 636L888 633"/>
+  <path class="l l-stufen" pathLength="1" d="M830 610L888 608"/>
+</g>
+</svg>

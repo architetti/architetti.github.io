@@ -1,0 +1,847 @@
+---
+// Projektseite URZELLE. Aufbau seit Runde 2 (docs/AUFTRAG-URZELLE-RUNDE-2.md):
+//  1 Hero = Auftakt (Straßen-Vektor zeichnet sich, Prozentanzeige → Bild 04 darunter) · 2 Block 2 · 3 Schlagzeilen Verschlossen → Aufgeschlossen
+//  4 Silhouette 03 (Vektor, scrollgebunden) + Identität · Industrie · Interaktion · 5 Piktos 05 · 6 Laufband · 7 Text 01 · 8 Piktos 07
+//  9a Banner Straßenschnitt 1:1000 · 9 Schwarzplan 06 → 08 (Scan) + Iso | Iso | Platzabfolge · 10 Text 02
+//  11 Szene Entwurf 10 → Platz (S4) · 12 Schnitt 1:500 · 13 Text „Mitte“ · 14 Fotos 11 · 12 · Visualisierung · 13 · 14 · 15 Seitenende.
+// Texte 1:1 aus inhalte/projekte/urzelle/text.md, nur Trennreste/Tippfehler korrigiert (siehe docs/AUFTRAG-URZELLE.md Abschnitt 0).
+// Rote Schlagwörter: genau die farbig markierten Wörter der alten Seite (#cc0000), hier [[…]] → <em class="schlag">.
+// Bildunterschriften: Beschriftung im Bild (die alte Seite hat keine). Kapitelnamen sind nur Gliederung.
+import { Image, Picture, getImage } from 'astro:assets';
+import { breiten } from '../../scripts/bildbreiten';
+import Blatt from '../../layouts/Blatt.astro';
+import HeroTitel from '../../components/HeroTitel.astro';
+import Textblock from '../../components/Textblock.astro';
+import Bildreihe from '../../components/Bildreihe.astro';
+import Abspann from '../../components/story/Abspann.astro';
+import UrzVergleich from '../../components/UrzVergleich.astro';
+import UrzLageplan from '../../components/UrzLageplan.astro';
+import Radfahrer from '../../components/Radfahrer.astro';
+import UrzAuto from '../../components/UrzAuto.astro';
+import RadSchnitt from '../../components/RadSchnitt.astro';
+import Vorname from '../../components/Vorname.astro';
+// Runde 7b: Hero neu aus „Große Pläne/Erschließung.pdf“ (scripts/urz-plaene-pdf.mjs): Grund ohne Straßen, Fassung mit Straßen
+// (Lupe/Lightbox) und die 9 Straßenformen als SVG – alle in derselben Lage. Blattfarbe weiß, oben 2 % beschnitten (Bildlage).
+// (Bis Runde 7a: 04-grund.jpg / 04-rein.jpg / 04-rein-strassen.svg aus src/assets/urzelle/orig – liegen noch, werden nicht mehr verwendet.)
+import heroGrund from '../../assets/urzelle/r7b/hero-grund.jpg';
+import heroVoll from '../../assets/urzelle/r7b/hero-voll.jpg';
+import strassenRoh from '../../assets/urzelle/r7b/hero-strassen.svg?raw';
+// Runde 7b: Lagepläne M 1:1000 und M 1:500 neu aus „Große Pläne/Lageplan/“ (ersetzen 10-rein.jpg und 09-platz-s4.jpg)
+import plan1000 from '../../assets/urzelle/r7b/lageplan-1000.jpg';
+import plan500 from '../../assets/urzelle/r7b/lageplan-500.jpg';
+// Silhouette als Vektorformen aus „Präsentation_…_Pikots 2.pdf“ (scripts/urzelle-runde2.mjs) – Zeichnung und Endbild aus denselben Pfaden.
+import silhouetteSvgDoppel from '../../assets/urzelle/orig/03-silhouette.svg?raw';
+// Lauf 2, U2: Zeichnung als einfache Mittellinien (scripts/urzelle-mittellinien.mjs), Flächen unverändert. false = Doppelumrisse wie vorher.
+import silhouetteSvgMitte from '../../assets/urzelle/orig/03-silhouette-mitte.svg?raw';
+const SIL_MITTELLINIEN = true;
+const silhouetteSvg = SIL_MITTELLINIEN ? silhouetteSvgMitte : silhouetteSvgDoppel;
+import { original, ausschnitt, titel, legendeBestand, legendeEntwurf, nutzungen } from '../../data/urzelle';
+import textRoh from '../../../inhalte/projekte/urzelle/text.md?raw';
+import '../../styles/projekt.css';
+
+// Projektdaten aus dem Frontmatter von text.md
+const kopfdaten = Object.fromEntries(
+  Array.from((textRoh.split('---')[1] ?? '').matchAll(/^(\w+):\s*"?(.*?)"?\s*$/gm)).map((m) => [m[1], m[2]]),
+);
+
+const PROJEKT = 'URZELLE';
+// Hero (Runde 2, H): Erschließung OHNE Straßen + Straßen als Vektor darüber → die gezeichneten Linien bleiben scharf liegen.
+const hero = heroGrund;
+const heroGross = (await getImage({ src: heroVoll, format: 'avif', width: 3840 })).src; // Lupe/Lightbox: mit Straßen
+// Straßen-SVG: 9 Füllformen mit vielen Teilpfaden. Zum Zeichnen werden die Teilpfade nach Abstand zur Bildmitte sortiert
+// und in Gruppen geteilt (von der Mitte nach außen); die Fläche bleibt ein Pfad (evenodd, Löcher = Baublöcke).
+const STRASSEN_FARBE = '#8a4535'; // Runde 7b: Rot der Straßen wie im PDF-Rendering (CMYK 29/76/78/30 → RGB 138/69/53; vorher #7f2b28) – umschaltbar
+const strassen = (() => {
+  const vb = strassenRoh.match(/viewBox="([^"]+)"/)![1];
+  const d = strassenRoh.match(/ d="([^"]+)"/)![1];
+  const [, , vw, vh] = vb.split(/\s+/).map(Number);
+  const teile = d.split(/(?=M)/).filter(Boolean).map((t) => {
+    const [x, y] = t.slice(1).split(/[ LCZ]/).map(Number);
+    return { t, a: Math.hypot(x / vw - 0.5, (y / vh - 0.5) * (vh / vw)) };
+  }).sort((p, q) => p.a - q.a);
+  const GRUPPEN = 28;
+  const n = Math.ceil(teile.length / GRUPPEN);
+  const gruppen = Array.from({ length: Math.ceil(teile.length / n) }, (_, i) => teile.slice(i * n, (i + 1) * n).map((p) => p.t).join(''));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" preserveAspectRatio="xMidYMid slice">`
+    + `<path class="str-flaeche" fill="currentColor" fill-rule="evenodd" d="${d}"/>`
+    + `<g class="str-umriss" fill="none" stroke="currentColor">${gruppen.map((g) => `<path class="l" pathLength="1" vector-effect="non-scaling-stroke" d="${g}"/>`).join('')}</g></svg>`;
+})();
+const silhouette = ausschnitt['03-frei']; // Bild 03 freigestellt – nur noch Rückfall/Maß, gezeigt wird die Vektorfassung
+const silhouetteBild = silhouetteSvg.replace('<svg ', '<svg role="img" aria-label="Silhouette: Fachwerkhaus und Bäume, Fabrik mit Schornsteinen, Baum, Block und Haus auf einer Bodenlinie" ');
+// Banner Straßenschnitt M 1:1000 (Runde 2, Punkt 4): Schnitt 1 (mit Schornstein). BANNER_BEIDE = true → auch Schnitt 2 dahinter.
+const BANNER_BEIDE = true;
+const banner = [ausschnitt['banner-1000-1'], ...(BANNER_BEIDE ? [ausschnitt['banner-1000-2']] : [])];
+
+/** [[Wort]] → rotes Schlagwort */
+const schlag = (s: string) => s.replace(/\[\[(.+?)\]\]/g, '<em class="schlag">$1</em>');
+
+// Lead (fetter Kurztext der alten Seite)
+const lead = 'Das Projekt ‚Urzelle‘ entwickelt ein städtebauliches Konzept für die Transformation eines ehemaligen Industrieareals in der Innenstadt von Bergisch Gladbach. Ausgehend von einer zentralen räumlichen Struktur entstehen neue Quartiere mit Wohnen, Arbeiten und öffentlichen Freiräumen, die das Areal wieder in die Stadt integrieren. Die Gestaltung knüpft an die industrielle Geschichte des Standorts an und schafft eine neue urbane Mitte mit vielfältigen Nutzungen.';
+
+const bloecke = {
+  ort: {
+    id: 'ort', nr: '01', titel: 'Ort & Geschichte',
+    text: [
+      'Auch wenn sich das „Bergisch“ in Bergisch Gladbach ursprünglich auf den Grafen von Berg zurückführen lässt, der sich im 12. Jahrhundert in der Region niederließ, prägt die hügelige, „bergische“ Natur die Umgebung in und um Bergisch Gladbach. Ebenso wie die Strunde, der „Glattbach“, dessen Wasserkraft bereits im 17. Jahrhundert im wahrsten Sinne des Wortes die treibende Kraft für die Industrie des Ortes war. Angefangen mit der Mühle der Familie Gohrs entstand über die Jahrhunderte eine florierende Papierindustrie. Vor allem die Familie Zanders und deren [[Papierfabrik]] war federführend für die Entwicklung der Stadt, sowohl für deren Ökonomie und Geschichte als auch für das Stadtbild.',
+      'Aspekte wie diese, die so tief und grundlegend mit der [[Identität der Stadt]] verwoben sind, werden in dem Entwurf für das ehemalige Fabrikgelände aufgegriffen und abhängig von ihrem jeweiligen Kontext neu gestärkt.',
+    ],
+  },
+  entwurf: {
+    id: 'bestand-text', nr: '02', titel: 'Bestand → Entwurf',
+    text: [
+      'Während das Fabrikgelände durch seine [[Insellage]] bislang wie ein der Öffentlichkeit verschlossener Fremdkörper in der Stadt wirkte, sind Aufgeschlossenheit und Interaktion zwei grundlegende Pfeiler der Neustrukturierung des Zandersareals. Die Neubebauung knüpft durch die Dimensionierung der Baublöcke und Parzellen in [[fließenden Übergängen]] an die umliegende Bebauung an und fügt sich auf diese Weise subtil ins bestehende Stadtgefüge ein.',
+      'Obwohl das Gebiet im Groben in einzelne nutzungsbezogene Schwerpunkte unterteilt ist, gilt das Augenmerk der [[Durchmischung]] verschiedener Nutzungen. Auf diese Weise wird ein möglichst belebter und vielfältiger Stadtkern geschaffen, bei dem sämtliche Stationen des Alltags fuß- und radläufig in wenigen Minuten zurückgelegt werden können und sich der Automobilverkehr auf zwei Autostraßen beschränkt.',
+    ],
+  },
+  // Runde 1, Punkt 13: Text 03 („Mittelpunkt des Entwurfs …“) und Text 04 („Das übergeordnete Ziel …“) in einem Block
+  mitten: {
+    id: 'mitten-text', nr: '03', titel: 'Mitte', // Runde 2: Überschrift nur „MITTE“
+    text: [
+      'Mittelpunkt des Entwurfs ist zum einen der [[historische Stadtkern]] am Konrad-Adenauer-Platz, der durch die neu angelegte, auf ihn zulaufende geschwungene Straßenführung die ihm gebührende Wichtigkeit erfährt und nunmehr vollends baulich gefasst ist. Bedingt durch die zentrale Lage und die Inszenierung mittels der historischen Schornsteine sowie als Knotenpunkt verschiedener Nutzungen bildet der Dominikus-Platz am ehemaligen Fabrikkraftwerk das zweite Herzstück des Areals. Neben dem Kraftwerk und den Schornsteinen bleiben möglichst viele der erhaltenswerten ausrangierten Fabrikbauten bestehen. Durch ihre teils recht eigenwillige Lage und Ausrichtung ergeben sich (in Referenz zu den städtebaulichen Theorien von Kevin Lynch und Camillo Sitte) individuelle, räumlich gefasste (Platz-) Situationen und Brennpunkte, die dem Ort einen starken Wiedererkennungswert verleihen und Merkzeichen des Areals und der Stadt bilden. Nach Möglichkeit bindet die Umgestaltung zudem weite Teile der bereits existierenden [[Grünflächen]] und des [[Baumbestands]] in den Entwurf ein. Die mitunter recht kompakte Bebauung wird durch diese und weitere Grünräume aufgelockert und zu Parkanlagen wie dem Park Schnabelsmühle oder dem Park Ludwig, aber auch zu Sportflächen oder begrünten Innenhöfen ausformuliert. Auch hier liegen wieder die Gedanken zweier Städtebautheoretiker zugrunde: einerseits Raymond Unwins Idee der Gartenstadt, auch wenn der Fokus anstelle von privaten Gärten verstärkt auf öffentlich zugänglichen Grün- und Freiflächen liegt, und andererseits Le Corbusiers Doktrin von Sonne, Raum und Grün.',
+      'Das übergeordnete Ziel ist es, letztlich ein weitgehend [[klimaneutrales]], autofreies Stadtgebiet zu schaffen, in dem die Menschen gerne wohnen und arbeiten und das als Vorreiter der Region fungieren kann.',
+    ],
+  },
+  gelernt: {
+    id: 'gelernt', nr: '04', titel: 'Was ich gelernt habe',
+    text: [
+      'In meinem ersten Projekt im Master habe ich gelernt, wie politisch und partizipativ Städtebau ist, und wie die Einbindung in den bestehenden Kontext von zentraler Bedeutung ist. Ich habe mich mit städtebaulichen Theorien von renommierten Theoretikern auseinandergesetzt und diese in den Entwurf einfließen lassen. Dabei wurde mir klar, wie wichtig ein sensibler Umgang mit dem Bestand ist, um den Charakter der städtebaulichen Situation zu bewahren. Architektur wird so zum Dialog mit dem Kontext und den Menschen, was meine Herangehensweise grundlegend verändert hat.',
+    ],
+  },
+};
+
+// Leitbegriffe: Stichpunkte = Text der alten Seite, nur an den Zeilenanfängen getrennt (Wortlaut unverändert).
+// Reihe 1 steht unter der Silhouette 03, jeweils mittig unter ihrem Bildteil (x = Mitte des Bildteils in % der Bildbreite,
+// per Spaltenprofil aus 03 gemessen: Fachwerkhaus/Bäume 189–338 px · Fabrik/Schornsteine 392–557 px · Baum/Block/Haus 609–806 px von 927 px).
+const leitbegriffe = [
+  { begriff: 'Identität', x: 28.4, punkte: ['Erhalt der bergischen Topografie, des Grünen und der Strunde', 'Stärken des alten Stadtkerns am Konrad-Adenauer-Platz'] },
+  { begriff: 'Industrie', x: 51.2, punkte: ['Andenken an die (Papier-)Industrie und an Familie Zanders aufrechterhalten', 'Handwerk wieder aufleben lassen, für Jugend attraktiv gestalten, Inklusion'] },
+  { begriff: 'Interaktion', x: 76.3, punkte: ['Verflechten des Areals mit der Umgebung', 'Durchmischen der Nutzungen („15-Minuten-Stadt“)', 'Angebote für alle Altersklassen'] },
+];
+// Piktos 05 und 07 (freigestellt), Überschrift darüber, Stichpunkte darunter
+const piktos05 = [
+  { begriff: 'Erschließung', pikto: 'pikto-05-1-frei', punkte: ['Entlastung des Zentrums', 'Anbindung der Umgebung', 'Autofreie Innenstadt'] },
+  { begriff: 'Nutzung', pikto: 'pikto-05-2-frei', punkte: ['Patchwork-Stadt', 'Mit- und Nebeneinander verschiedener Nutzungen', 'Schwerpunkte und Schnittstellen'] },
+  { begriff: 'Bebauung', pikto: 'pikto-05-3-frei', punkte: ['Wahrung der erhaltenswerten historischen Bebauung', 'Bildung von Kernpunkten', 'Fließende Übergänge'] },
+];
+const piktos07 = [
+  { begriff: 'Höhenentwicklung', pikto: 'pikto-07-1-frei', punkte: ['Zunehmende Gebäudehöhen in Richtung des Zentrums'] },
+  { begriff: 'Anpassung an die Topografie', pikto: 'pikto-07-2-frei', punkte: ['Orientierung der Bebauung entlang der Topografie'] },
+  { begriff: 'Typologie', pikto: 'pikto-07-3-frei', punkte: ['Differenzierung der Innenhof-Ein- und -Ausgänge'] },
+];
+// Laufband (Runde 1, Punkt 6) – Begriffe aus dem Text bzw. den Stichpunkten
+const laufband = ['15-Minuten-Stadt', 'Autofreie Innenstadt', 'Patchwork-Stadt', 'Fließende Übergänge'];
+
+// ---- Bilder ----
+const zustand = (label: string, schluessel: string, alt: string) => ({ label, bild: ausschnitt[schluessel], titel: titel[schluessel], alt: `${alt} – ${PROJEKT}` });
+const planPaar: [ReturnType<typeof zustand>, ReturnType<typeof zustand>] = [
+  zustand('Bestand', '06-schwarzplan', 'Schwarzplan Bestand: das Zandersareal mit großen Fabrikhallen in der Stadt'),
+  zustand('Entwurf', '08-schwarzplan', 'Schwarzplan Entwurf: das Zandersareal mit neuen Baublöcken und Innenhöfen'),
+];
+// Isometrien statisch nebeneinander (Runde 1, Punkt 9), klein (Original nur ca. 370 px breit)
+const isos = await Promise.all([
+  { ...zustand('Bestand', '06-iso', 'Isometrie Bestand: erhaltenswerte Fabrikbauten des Zandersareals, rot und nummeriert 1–15'), z: 0 },
+  { ...zustand('Entwurf', '08-iso', 'Isometrie Entwurf: öffentliche Nutzungen im neuen Quartier, rot und nummeriert 1–19'), z: 1 },
+].map(async (e) => ({ ...e, gross: (await getImage({ src: e.bild })).src })));
+// Platzabfolge (Runde 2, Punkt 6) als dritte Spalte neben den Isometrien – Quelle „Plätze Pikto.pdf“ (scharf, 09-lage)
+const platzabfolge = await (async () => {
+  const bild = ausschnitt['09-lage'];
+  return { bild, titel: 'Platzabfolge', legende: ['Konrad-Adenauer-Platz', 'Dominikus-Platz', 'Park Schnabelsmühle', 'Park Ludwig'], gross: (await getImage({ src: bild })).src,
+    alt: `Platzabfolge vom Konrad-Adenauer-Platz zum Dominikus-Platz zwischen Park Schnabelsmühle und Park Ludwig – ${PROJEKT}` };
+})();
+const ebene = (schluessel: string, quelle: ImageMetadata, alt: string) => ({ bild: quelle, titel: titel[schluessel], alt: `${alt} – ${PROJEKT}` });
+// Szene Lageplan (Runde 2, Punkt 8): Entwurf 10 → Platz aus SEK_…_S4.pdf (deckungsgleich, gleicher Ausschnitt wie 09-platz)
+const lp = {
+  // Runde 7b: neue Pläne aus den PDFs; Maßstab des Entwurfsplans korrigiert (M 1:1000, vorher als M 1:5.000 beschriftet)
+  plan10: ebene('10', plan1000, 'Lageplan des Entwurfs M 1:1000: rote Baublöcke mit begrünten Innenhöfen, Parks und Baumbestand'),
+  platz: ebene('09-platz-s4', plan500, 'Lageplan M 1:500 des Platzes: Dominikus-Platz am ehemaligen Kraftwerk mit Baumreihen und angrenzenden Baublöcken'),
+};
+// Schnitt M 1:500 (Runde 2, Punkt 7/9): Schnitt D-D und C-C aus SEK_…_S4.pdf, groß, mit Lupe
+const schnitte500 = await Promise.all(['schnitt-500-dd', 'schnitt-500-cc'].map(async (k) => ({
+  bild: ausschnitt[k], titel: titel[k], gross: (await getImage({ src: ausschnitt[k] })).src,
+  alt: `${titel[k]}: Straßenraum mit Fassaden, Bäumen und rot gezeichneter Schnittlinie – ${PROJEKT}`,
+})));
+// Fotos am Ende (Lauf 2, U6): 11 · 12 · Visualisierung · 13 · 14 · Handyfoto (ganzes Bild) – eine Reihe, gleich hoch, kein Schlussbild
+const foto = (nr: string, i: number) => ({ nr, bild: original[nr], alt: `Ausstellung und Präsentation des Entwurfs mit Plänen und Stadtmodell – Bild ${i + 1} von 4, ${PROJEKT}` });
+const fotos = [
+  foto('11', 0), foto('12', 1),
+  { nr: '09-foto', bild: ausschnitt['09-foto'], titel: titel['09-foto'], alt: `Visualisierung des Platzes: historische Fabrikbauten und Schornsteine, rechts ein Neubau, Menschen auf dem Platz – ${PROJEKT}` },
+  foto('13', 2), foto('14', 3),
+  { nr: 'handy', bild: ausschnitt['schluss-handy-voll'], alt: `Handyfoto zum Projekt – ${PROJEKT}` },
+];
+
+import Weiter from '../../components/story/Weiter.astro';
+import { story } from '../../data/projektstory';
+// Runde 7a (Standard 7): Kapitelmarken und Kapitelleiste mit Zählern entfallen; Orientierung nur als feine Fortschrittslinie (wie W&W).
+// Runde 7a (Standard 4): Texte 01–03 als drei gleich große, aufklappbare Blöcke nebeneinander (wie W&W), immer nur einer offen.
+const ohneMarken = (s: string) => s.replace(/\[\[(.+?)\]\]/g, '$1');
+const textBloecke = [bloecke.ort, bloecke.entwurf, bloecke.mitten];
+// Runde 7b: „Auf einen Blick“ wie bei W&W (Aufbau, Schrift, Stelle: dritte Spalte im Auftakt direkt nach dem Hero), ohne Modul,
+// Rolle und Kontext; der Maßstabsbereich steht wie bei W&W ganz unten (und zusätzlich in den Kenndaten am Seitenende).
+const kd = story('urzelle').kenndaten;
+const kopfKenndaten = ([
+  ['Ort', kd.ort], ['Jahr', kd.jahr], ['Team', kopfdaten.team], ['Typologie', kopfdaten.typologie], ['Kategorie', kopfdaten.kategorie],
+  ['Maßstab', kd.massstab],
+] as [string, string | null][]).filter(([, w]) => w);
+// Kenndaten am Seitenende (Abspann wie W&W: Projekt, Ort, Jahr, Maßstab, dann die Angaben der Seite)
+const abspannExtra: [string, string][] = ([['Team', kopfdaten.team], ['Typologie', kopfdaten.typologie], ['Kontext', `${kopfdaten.kontext} TH Köln`], ['Kategorie', kopfdaten.kategorie]] as [string, string | undefined][])
+  .filter((z): z is [string, string] => !!z[1]);
+
+---
+
+<Blatt
+  titel="URZELLE – Städtebau Bergisch Gladbach, Zanders-Areal – Jo Chirchietti"
+  beschreibung="Das Projekt ‚Urzelle‘ entwickelt ein städtebauliches Konzept für die Transformation eines ehemaligen Industrieareals in der Innenstadt von Bergisch Gladbach."
+  projekt="rot"
+  preloader={false}
+>
+  <!-- Runde 7a: statt Kapitelleiste (mit Zählern) nur die feine Fortschrittslinie in Projektfarbe (wie W&W) -->
+  <div class="fortschritt" aria-hidden="true"><i></i></div>
+
+  <!-- Runde 7a: festes Signet unten rechts entfällt (wie W&W, Runde 6b) – es lag über Textblöcken, der Beschriftung am
+       Schwarzplan und „Was ich gelernt habe“ (Standard 7). Seitenanfang: Name in der Kopfzeile, „Zum Anfang“ im Abschluss. -->
+
+
+  <main class="urz">
+    <!-- 1 Hero = Auftakt (Runde 2, H): die Straßen (Vektor aus dem Original) zeichnen sich auf dem leeren Grund,
+         beim ersten Abspielen (1× pro Sitzung) mit Prozentanzeige und Preloader-Angaben wie W&W. Dann füllen sich die Straßen
+         und Bild 04 (ohne Straßen) blendet darunter ein. Endzustand: Straßen bleiben als scharfer Vektor auf 04 liegen.
+         Ruhig / ohne JS: direkt 04 + Straßen. Während der Zeichnung laden die übrigen Bilder vor (vorladen.ts). -->
+    <section class="blatt blatt--voll hero hero--voll urz-hero">
+      <!-- Runde 7b: kein data-oeffner mehr (wie W&W) – der Rahmen beim Laden ließ oben und an den Seiten Weißraum und schnitt
+           „Mööp, mööp!“ ab. Bild deckt den ganzen Hero (cover), AVIF/WebP bis 5120 px. -->
+      <figure class="hero-bild" data-lightbox data-messbild data-lade="1" data-wachsen="nein">
+        <Picture
+          src={hero}
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          alt="Erschließung Straßennetz: das Straßennetz von Bergisch Gladbach als rote Linien auf dem Stadtgrundriss mit grauen Gebäuden."
+          widths={[960, 1366, 1920, 2560, 3200, 3840, 5120]}
+          sizes={`max(100vw, ${(100 * hero.width / hero.height).toFixed(1)}vh)`}
+          loading="eager"
+          fetchpriority="high"
+          data-gross={heroGross}
+          class="ist-aktiv"
+        />
+        <div class="urz-strassen" style={`color:${STRASSEN_FARBE}`} aria-hidden="true" set:html={strassen} />
+        <!-- Auto auf der durchgehenden Straße (Schalter AUTO in src/data/auto.ts, ?auto=aus) -->
+        <UrzAuto />
+      </figure>
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <!-- N2: Projekttitel rechts unten im Hero, erscheint nach dem Preloader (ruhig: sofort) -->
+      <HeroTitel titel="Urzelle" />
+      <!-- Ladeanzeige (nur beim ersten Abspielen, Angaben wie im Preloader von W&W) -->
+      <div class="urz-pre" aria-hidden="true">
+        <div class="urz-pre-linie"></div>
+        <span class="urz-pre-prozent">0%</span>
+        <div class="urz-pre-fuss">
+          <p class="titel"><Vorname /> Chirchietti –<br />Architektur</p>
+          <dl class="schriftfeld mono">
+            <div><dt>Name</dt><dd><Vorname /> Chirchietti</dd></div>
+            <div><dt>Studium</dt><dd>M.A. Architektur, TH Köln</dd></div>
+            <div><dt>Fokus</dt><dd>Strategien des Entwerfens und Konstruierens</dd></div>
+            <div><dt>Ort</dt><dd>Köln</dd></div>
+          </dl>
+          <ol class="urz-terminal mono">
+            {['001 LADE PROJEKTE', '002 LADE PLÄNE', '003 ZEICHNE STRASSENNETZ', '004 SETZE SCHRIFTFELD', '005 ÖFFNE PLANBLATT'].map((z) => <li>{z}</li>)}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 Auf einen Blick (Runde 7b: Aufbau, Schrift und Stelle wie W&W) – These | Lead | Kenndaten, direkt nach dem Hero.
+         Die Infozeile „Bergisch Gladbach, Zanders-Areal · Master · Städtebaulicher Entwurf“ entfällt (W&W hat keine; Ort und
+         Kategorie stehen in den Kenndaten). -->
+    <section class="blatt kapitel" id="projekt">
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <div class="auftakt urz-auftakt">
+        <p class="these">Die Papierfabrik Zanders<br />wird zum nachhaltigen Zentrum des Bergischen Raums.</p>
+        <p class="lead">{lead}</p>
+        <dl class="urz-kd mono">{kopfKenndaten.map(([dt, dd]) => <div><dt>{dt}</dt><dd>{dd}</dd></div>)}</dl>
+      </div>
+    </section>
+
+    <!-- Runde 7c: Reihenfolge Hero → Auf einen Blick → Schlagzeilen → Silhouette → Piktos 05 → Piktos 07 → Bestand (Regler + Iso-Reihe)
+         → Banner Straßenschnitt → Laufband → Texte 01–03 → Lageplan → Schnitte → Fotos → Kenndaten → Fuß -->
+    <!-- 3 Zwei Schlagzeilen (Runde 2, Punkt 2: ohne Bit-Effekt, gleiche Animation wie die Statements bei W&W):
+         „Verschlossen: das Werk“ blendet groß ein (leicht wachsend) und wieder aus, dann „Aufgeschlossen: die Stadt“,
+         jeweils mit kleinem Quadrat als Cursor. Ruhig / ohne JS: beide Zeilen untereinander. -->
+    <section class="blatt urz-wechsel" data-wechsel>
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <div class="urz-wechsel-halter">
+        <p class="titel urz-wechsel-zeile"><span class="urz-w-a">Verschlossen:</span> <span>Das Werk</span><i class="urz-cursor" aria-hidden="true"></i></p>
+        <p class="titel urz-wechsel-zeile"><span class="urz-w-a">Aufgeschlossen:</span> <span>Die Stadt</span><i class="urz-cursor" aria-hidden="true"></i></p>
+      </div>
+    </section>
+
+    <!-- 4 Silhouette 03 (Runde 2, Punkt 3): Umrisse und Flächen aus DENSELBEN Vektorpfaden (Pikots 2.pdf) → deckungsgleich.
+         Scrollgebunden: Umrisse zeichnen sich, dann füllen sich die Flächen, die Umrisse treten zurück. Kein weißer Grund.
+         Darunter Identität · Industrie · Interaktion, jeweils mittig unter ihrem Bildteil (gleicher Rahmen wie 03-frei). -->
+    <section class="blatt kapitel" id="leitbegriffe">
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <h2 class="sr-only">Leitbegriffe</h2>
+      <figure class="urz-silhouette" data-silhouette style={`--ar:${(silhouette.width / silhouette.height).toFixed(4)}`} set:html={silhouetteBild} />
+      <ul class="urz-drei">
+        {leitbegriffe.map((l) => (
+          <li style={`--x:${l.x}%`}>
+            <h3 class="pixel gruen" data-bit-erscheinen>{l.begriff}</h3>
+            <ul class="urz-punkte">{l.punkte.map((p) => <li>{p}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 5 Piktos 05: Erschließung · Nutzung · Bebauung (groß, Überschrift darüber, Stichpunkte schmal und mittig) -->
+    <section class="blatt kapitel" id="erschliessung">
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <ul class="urz-piktos urz-piktos--05" data-lade="2">
+        {piktos05.map((l) => (
+          <li>
+            <h3 class="pixel gruen" data-bit-erscheinen>{l.begriff}</h3>
+            <div class="urz-pikto"><Image src={ausschnitt[l.pikto]} alt={`Piktogramm ${l.begriff}`} widths={breiten(ausschnitt[l.pikto], 800)} sizes="16rem" loading="lazy" /></div>
+            <ul class="urz-punkte">{l.punkte.map((p) => <li>{p}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 8 Piktos 07: Höhenentwicklung · Anpassung an die Topografie · Typologie (gleicher Aufbau wie 5) -->
+    <section class="blatt kapitel" id="topografie">
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <ul class="urz-piktos urz-piktos--07" data-lade="3">
+        {piktos07.map((l) => (
+          <li>
+            <h3 class="pixel gruen" data-bit-erscheinen>{l.begriff}</h3>
+            <div class="urz-pikto"><Image src={ausschnitt[l.pikto]} alt={`Piktogramm ${l.begriff}`} widths={breiten(ausschnitt[l.pikto], 800)} sizes="20rem" loading="lazy" /></div>
+            <ul class="urz-punkte">{l.punkte.map((p) => <li>{p}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Runde 7b: neue Reihenfolge – Hero → Auf einen Blick → Bestand | Platzabfolge | Entwurf (Schwarzplan-Regler und
+         Isometrien) → Laufband → Texte 01–03 → übrige Abschnitte in bisheriger Reihenfolge → Kenndaten → Fuß -->
+    <!-- 9 Schwarzplan 06 → 08 (Scan, angeheftet, so groß wie möglich) · darunter Iso Bestand | Iso Entwurf | Platzabfolge -->
+    <section class="blatt kapitel" id="bestand">
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <!-- Runde 7a, Punkt 2: Bestand ↔ Entwurf als Schieberegler (vorher Scan-Wechsel, ScanPaar) -->
+      <!-- Runde 7b, Punkt 4: Seiten getauscht – Entwurf links, Bestand rechts; Linie startet bei 5 % (95 % Bestand sichtbar) -->
+      <UrzVergleich zustaende={[planPaar[1], planPaar[0]]} start={5} />
+      <!-- Lauf 2, U4: Bestand | Platzabfolge | Entwurf, gleich hoch (Spaltenbreiten im Verhältnis der Seitenverhältnisse),
+           Beschriftungen über den Bildern auf einer Linie, Bildtitel darunter auf einer Linie -->
+      <div class="urz-isos" data-lade="3" style={`--iso-spalten:${[isos[0].bild, platzabfolge.bild, isos[1].bild].map((b) => `minmax(0, ${(b.width / b.height).toFixed(4)}fr)`).join(' ')}`}>
+        {[isos[0], null, isos[1]].map((e) => e ? (
+          <figure class="urz-iso">
+            <p class="mono sp-label">{e.label}</p>
+            <div class="urz-iso-bild" style={`--ar:${(e.bild.width / e.bild.height).toFixed(4)}`} data-messbild data-lightbox>
+              <Image class="ist-aktiv" src={e.bild} alt={e.alt} widths={breiten(e.bild, 1200)} sizes="(min-width: 761px) 30vw, 92vw" loading="lazy" data-gross={e.gross} />
+            </div>
+            <figcaption class="mono sp-titel"><span>{e.titel}</span></figcaption>
+            {e.z === 0 ? (
+              <ol class="urz-legende mono">{legendeBestand.map((n) => <li>{n}</li>)}</ol>
+            ) : (
+              <div>
+                <ul class="urz-nutzung mono">{nutzungen.map((n) => <li><i class={`urz-feld urz-feld--${n.art}`}></i>{n.name}</li>)}</ul>
+                <ol class="urz-legende mono">{legendeEntwurf.map((n) => <li>{n}</li>)}</ol>
+              </div>
+            )}
+          </figure>
+        ) : (
+          <figure class="urz-iso">
+            <p class="mono sp-label">{platzabfolge.titel}</p>
+            <div class="urz-iso-bild" style={`--ar:${(platzabfolge.bild.width / platzabfolge.bild.height).toFixed(4)}`} data-messbild data-lightbox>
+              <Image class="ist-aktiv" src={platzabfolge.bild} alt={platzabfolge.alt} widths={breiten(platzabfolge.bild, 1200)} sizes="(min-width: 761px) 30vw, 92vw" loading="lazy" data-gross={platzabfolge.gross} />
+            </div>
+            <figcaption class="mono sp-titel" aria-hidden="true"><span>&nbsp;</span></figcaption>
+            <ul class="urz-legende urz-legende--eins mono">{platzabfolge.legende.map((n) => <li>{n}</li>)}</ul>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <!-- 9a Banner (Runde 2, Punkt 4): Straßenschnitt M 1:1000 läuft beim Scrollen langsam seitlich durch (volle Breite,
+         nur transform). Mobil / ruhig: steht still, ganzer Schnitt in voller Breite. -->
+    <figure class="urz-banner" data-banner aria-label={titel['banner-1000']}>
+      <div class="urz-banner-zug">
+        {banner.map((b, i) => <Image src={b} alt={i === 0 ? `${titel['banner-1000']}: lange Straßenabwicklung mit Häusern, Bäumen und dem Schornstein des Kraftwerks – ${PROJEKT}` : ''} widths={breiten(b, 3200)} sizes="(min-width: 900px) 220vw, 100vw" loading="lazy" />)}
+      </div>
+      <figcaption class="mono">{titel['banner-1000']}</figcaption>
+    </figure>
+
+    <!-- 6 Laufband (dekorativ; die Begriffe stehen auch im Text) -->
+    <div class="laufband titel" aria-hidden="true">
+      <div class="laufband-zug">
+        {[0, 1].map(() => laufband.map((w) => <span>{w}<i></i></span>))}
+      </div>
+    </div>
+
+    <!-- 7 Texte 01 · 02 · 03 (Runde 7a, Standard 4): Ort & Geschichte · Bestand → Entwurf · Mitte – drei gleich große Blöcke
+         nebeneinander, klappen nach unten auf (der geöffnete nimmt die ganze Reihe ein), immer nur einer offen. Wortlaut unverändert. -->
+    <section class="blatt kapitel" id="ort-geschichte">
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <div class="klapp-zeile urz-klapp">
+        {textBloecke.map((k) => (
+          <Textblock id={k.id} nr={k.nr} titel={k.titel} aufklappbar anriss={ohneMarken(k.text[0])} gruppe="urz-texte">
+            <div class="fliess">{k.text.map((a) => <p set:html={schlag(a)} />)}</div>
+          </Textblock>
+        ))}
+      </div>
+    </section>
+
+    <!-- 10 Text 02 steht seit Runde 7a in der Textreihe (Abschnitt 7) -->
+
+    <!-- 11 Szene Lageplan (Runde 2, Punkt 8): Entwurf 10 → Zoom zum Platz (S4) → Lupe (UrzLageplan.astro); mobil/ruhig nebeneinander -->
+    <UrzLageplan id="lageplan" plan10={lp.plan10} platz={lp.platz} />
+    <!-- Maria und José auf dem Platz (Schalter RAD in src/data/rad.ts, ?rad=aus) -->
+    <Radfahrer bild={lp.platz.bild} />
+
+    <!-- 12 Schnitt M 1:500 (Runde 2, Punkt 7/9): direkt nach der Szene, groß, Lupe + Fadenkreuz (Original-Vektor aus S4.pdf) -->
+    <section class="blatt kapitel" id="schnitt">
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <div class="urz-schnitte500" data-lade="3">
+        {schnitte500.map((s) => (
+          <figure class="urz-schnitt500">
+            <div class="urz-schnitt500-bild" data-lupe style={`--ar:${(s.bild.width / s.bild.height).toFixed(4)}`} data-messbild data-lightbox>
+              <Image class="ist-aktiv" src={s.bild} alt={s.alt} widths={breiten(s.bild, 2400)} sizes="(min-width: 900px) 92vw, 100vw" loading="lazy" data-gross={s.gross} />
+            </div>
+            <figcaption class="mono sp-titel"><span>{s.titel}</span><span class="mess-hinweis">Maustaste halten = Lupe</span></figcaption>
+          </figure>
+        ))}
+      </div>
+      <!-- Maria und José radeln beim Ausfahren aus dem Bild (Schalter RAD_SCHNITT in src/data/rad-schnitt.ts, ?radschnitt=aus) -->
+      <RadSchnitt />
+    </section>
+
+    <!-- 14 Bilder 11 · 12 · Visualisierung · 13 · 14 mittig, bündig nebeneinander (Text „Mitte“ seit Runde 7a in der Textreihe) -->
+    <section class="blatt kapitel" id="mitten">
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <div class="urz-fotos" data-lade="3">
+        <Bildreihe bilder={fotos} mobil={2} sizes="(min-width: 761px) 18vw, 46vw" />
+      </div>
+    </section>
+    <!-- 15 Seitenende wie W&W (Runde 7b): Kenndaten (Abspann) mit „Was ich gelernt habe“ als aufklappbarem Block, danach der
+         schwarze Fuß mit Teaser „Nächstes Projekt“ (Freitreppe), E-Mail und Links. Der bisherige Abschluss (Kontakt, Icons) entfällt. -->
+    <Abspann id="urzelle" extra={abspannExtra}>
+      <Textblock id={bloecke.gelernt.id} nr={bloecke.gelernt.nr} titel={bloecke.gelernt.titel} aufklappbar anriss={ohneMarken(bloecke.gelernt.text[0])}>
+        <div class="fliess">{bloecke.gelernt.text.map((a) => <p set:html={schlag(a)} />)}</div>
+      </Textblock>
+    </Abspann>
+    <Weiter id="urzelle" />
+  </main>
+</Blatt>
+
+<style is:global>
+  /* ---- URZELLE ---- */
+  .schlag { font-style: normal; color: var(--akzent-text); }
+
+  /* ---- Runde 7a: PROJEKTSEITEN_STANDARD.md (Muster W&W) ---- */
+  /* 1 Hintergrund weiß, ohne Rasterlinien und ohne Planblatt-Rahmen */
+  html:has(main.urz) { --grund: #fff; --raster: transparent; }
+  main.urz .blatt { background-image: none; }
+  main.urz .rahmen { display: none; }
+  /* 7 kein „[Überspringen]“ (Lageplan-Szene) */
+  main.urz .skip { display: none; }
+  /* Fortschrittslinie statt Kapitelleiste (wie W&W) */
+  .fortschritt { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 60; pointer-events: none; }
+  .fortschritt i { position: absolute; inset: 0; background: var(--akzent); transform-origin: 0 50%; transform: scaleX(var(--weg, 0)); }
+  /* 2 + 3 Hero bildschirmfüllend, ab Seitenoberkante; Kopfzeile und Titelfeld milchig (Weiß 80 %, leichte Unschärfe, 10 px).
+     Runde 7b: gleiche Höhe wie W&W (100svh), das Bild deckt den GANZEN Hero (cover, kein weißer Streifen unten – „niemals
+     Weißraum“). Der Titel steht auf dem Milchfeld deutlich höher als vorher: rechts, Unterkante bei 80 % der Hero-Höhe, in der
+     freien Fläche zwischen der östlichen Querstraße und dem südlichen Ring (deckt dort keine Straße, nur helle Gebäude). */
+  .urz-hero { --milch: color-mix(in srgb, #fff 80%, transparent); --titel-gr: clamp(1.9rem, 4.4vw, 4rem); }
+  .urz-hero.hero--voll { height: 100vh; height: 100svh; min-height: 520px; }
+  .urz-hero .hero-text.hero-titel {
+    bottom: 20%; padding: 6px 14px 8px; border-radius: 10px;
+    background: var(--milch); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .urz-hero .hero-bild picture { position: absolute; inset: 0; }
+  /* 2 Auf einen Blick wie W&W: These · Lead · Kenndaten (Werte aus wohnen-wachsen.astro übernommen) */
+  main.urz .urz-auftakt .these { margin: 0; max-width: 16em; }
+  main.urz .urz-auftakt .lead { margin: 0 0 1em; max-width: 30rem; }
+  @media (min-width: 1024px) { main.urz .urz-auftakt { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 0.9fr); gap: var(--grid); } }
+  .urz-kd { display: grid; gap: 4px; margin: 0; font-size: 0.75rem; line-height: 1.35; }
+  .urz-kd div { display: grid; grid-template-columns: 6.5em 1fr; gap: 8px; border-bottom: 1px solid var(--linie); padding: 3px 0; }
+  .urz-kd dt { color: var(--grau); }
+  .urz-kd dd { margin: 0; }
+  /* Kenndaten am Seitenende: „Was ich gelernt habe“ geöffnet hell hinterlegt (wie W&W) */
+  main.urz .ab-text .textblock { margin: 0; }
+  main.urz .ab-text .textblock--klapp.offen { background: color-mix(in oklch, var(--hell) 55%, white); }
+  .urz-hero .hero-titel h1 { font-size: var(--titel-gr); line-height: 1.05; }
+  /* 4 Textblöcke: drei gleich große Blöcke in einer Reihe; der geöffnete nimmt die ganze Reihe ein (wie W&W) */
+  .urz-klapp { align-items: stretch; width: min(100%, 36 * var(--grid)); margin-inline: auto; gap: var(--grid); }
+  .urz-klapp:has(.textblock.offen) { align-items: start; }
+  @media (min-width: 900px) {
+    .urz-klapp { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .urz-klapp .textblock.offen { grid-column: 1 / -1; order: -1; }
+  }
+  .urz-klapp .textblock--klapp.offen { background: color-mix(in oklch, var(--hell) 55%, white); }
+  .urz-klapp .klapp-titel { hyphens: auto; overflow-wrap: break-word; }
+  .urz-klapp .fliess { max-width: none; }
+  /* 6 Teaser „Nächstes Projekt“ klein auf schwarzem Grund, darunter E-Mail und Links (wie W&W) */
+  main.urz .weiter { --grund: #000; --text: #fff; --grau: #b8b8b8; --linie: #555; background: #000; color: #fff; padding: calc(1.25 * var(--grid)) calc(var(--rand) + var(--grid)) var(--grid); }
+  main.urz .weiter .w-karte { width: min(100%, 15 * var(--grid)); margin-inline: auto; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); background: #000; }
+  main.urz .weiter .w-bild { aspect-ratio: 16 / 10; }
+  main.urz .weiter .w-text { gap: 6px; padding: 12px 14px; }
+  main.urz .weiter .w-titel { font-size: clamp(1.3rem, 2vw, 1.9rem); }
+  main.urz .weiter .w-ort, main.urz .weiter .w-satz { font-size: 0.8125rem; }
+  main.urz .weiter .w-knopf { min-height: 40px; padding: 0 12px; font-size: 0.875rem; }
+  main.urz .weiter .w-kontakt { width: min(100%, 15 * var(--grid)); margin: 8px auto 0; }
+  main.urz .weiter .w-karte:focus-visible { outline-color: #fff; }
+
+  /* 1 Hero: Straßen als Vektor über Bild 04 (ohne Straßen). Mit Bewegung warten Bild und Fläche, bis die Umrisse gezeichnet sind. */
+  .urz-strassen { position: absolute; inset: 0; pointer-events: none; }
+  .urz-strassen svg { display: block; width: 100%; height: 100%; }
+  .str-umriss path { stroke-width: 1.1px; }
+  html:not(.anim) .str-umriss { display: none; }
+  .anim .urz-hero .hero-bild img, .anim .str-flaeche { opacity: 0; }
+  .anim .str-umriss .l { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  /* Ladeanzeige beim ersten Abspielen (wie der Preloader von W&W: Prozent, Linie, Schriftfeld, Terminal) */
+  .urz-pre { display: none; position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+  .urz-pre.an { display: block; }
+  .urz-pre-linie { position: absolute; left: 0; right: 0; bottom: calc(var(--rand) + 7 * var(--grid)); height: 1px; background: var(--akzent); transform-origin: left center; transform: scaleX(0); }
+  .urz-pre-prozent {
+    position: absolute; left: calc(var(--rand) + var(--grid)); bottom: calc(var(--rand) + 7 * var(--grid));
+    font-family: var(--mono); font-size: clamp(2rem, 4.2vw, 3.5rem); line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--akzent-text);
+  }
+  .urz-pre-fuss {
+    position: absolute; left: calc(var(--rand) + var(--grid) / 2); right: calc(var(--rand) + var(--grid) / 2); bottom: calc(var(--rand) + var(--grid) / 2);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: end;
+    padding: 12px calc(var(--grid) / 2); background: color-mix(in srgb, var(--grund) 90%, transparent);
+  }
+  .urz-pre-fuss .titel { margin: 0; font-size: clamp(1.3rem, 2.4vw, 2.2rem); }
+  .urz-pre-fuss .schriftfeld { margin: 0; }
+  .urz-terminal { margin: 0; padding: 0; list-style: none; }
+  .urz-terminal li { opacity: 0; }
+  @media (max-width: 760px) {
+    .urz-pre-fuss { grid-template-columns: 1fr; }
+    .urz-terminal { display: none; }
+  }
+
+  /* 3 Schlagzeilen: mit Bewegung angeheftet (sticky), beide Zeilen im selben Feld, blenden nacheinander ein/aus (wie W&W)
+     Lauf 2, U1: waren unsichtbar. Ursache: CSS setzte visibility: hidden, deck() (scripts/szene.ts) nimmt beim Einblenden
+     aber nur die eigene Inline-Angabe zurück (visibility: '') → das CSS galt weiter. Jetzt im CSS nur opacity. */
+  .urz-wechsel { padding: calc(var(--rand) + 2 * var(--grid)) calc(var(--rand) + var(--grid)); }
+  .urz-wechsel-zeile { margin: 0 0 0.3em; font-size: clamp(1.4rem, 5.6vw, 5rem); text-transform: uppercase; }
+  .urz-wechsel-halter { overflow-x: clip; }
+  .urz-w-a { color: var(--akzent-text); }
+  .urz-cursor { display: inline-block; width: 0.3em; height: 0.3em; margin-left: 0.18em; background: var(--akzent); }
+  .anim .urz-wechsel { height: 190svh; padding: 0; }
+  .anim .urz-wechsel-halter { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; text-align: center; padding: 0 calc(var(--rand) + var(--grid)); }
+  .anim .urz-wechsel-zeile { grid-area: 1 / 1; margin: 0; max-width: 14em; opacity: 0; }
+  .anim .urz-cursor { animation: urz-blink 0.9s steps(2, jump-none) infinite; }
+  @keyframes urz-blink { from { opacity: 1; } to { opacity: 0; } }
+
+  /* 4 Silhouette 03 als Vektor: Flächen + Umrisse aus denselben Pfaden · Begriffe mittig unter ihrem Bildteil */
+  .urz-silhouette { position: relative; margin: 0 0 calc(1.5 * var(--grid)); aspect-ratio: var(--ar); color: var(--text); }
+  .urz-silhouette svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .sil-umriss { display: none; }
+  .sil-umriss path { stroke-width: 1px; }
+  .urz-silhouette.szene-an .sil-umriss { display: inline; }
+  .urz-silhouette.szene-an .sil-flaechen { opacity: 0; }
+  .urz-drei { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(1.5 * var(--grid)); }
+  @media (min-width: 761px) {
+    .urz-drei { --w: min(21%, 17rem); gap: 0; }
+    .urz-drei > li { grid-area: 1 / 1; width: var(--w); margin-left: calc(var(--x) - var(--w) / 2); text-align: center; }
+  }
+  .urz-drei h3, .urz-piktos h3 { margin: 0 0 8px; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1; text-transform: uppercase; }
+  .urz-punkte { list-style: none; margin: 0; padding: 0; font-size: 0.875rem; line-height: 1.5; }
+  .urz-punkte li + li { margin-top: 0.35em; }
+
+  /* 5 / 8 Piktos groß, Überschrift darüber, Stichpunkte schmal und mittig */
+  .urz-piktos { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(2 * var(--grid)) var(--grid); text-align: center; }
+  @media (min-width: 761px) { .urz-piktos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .urz-pikto { display: flex; justify-content: center; align-items: end; margin: 0 0 14px; }
+  .urz-pikto img { width: auto; max-width: 100%; }
+  .urz-piktos--05 .urz-pikto img { height: clamp(9rem, 15vw, 13rem); }
+  .urz-piktos--07 .urz-pikto img { height: clamp(4.5rem, 7vw, 6.5rem); }
+  .urz-piktos .urz-punkte { max-width: 16rem; margin-inline: auto; }
+  .anim .urz-pikto { opacity: 0; transform: translateY(10px); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .anim .urz-pikto.ist-da { opacity: 1; transform: none; }
+
+  /* 6 Laufband wie W&W: jedes zweite Wort in Projektfarbe; außerhalb des Bildschirms angehalten (Sitzung B) */
+  .laufband span:nth-child(even) { color: var(--akzent-text); }
+  .laufband.steht .laufband-zug { animation-play-state: paused; }
+  /* Runde 7c: Laufband folgt direkt auf das Banner (Linie unten) → keine zweite Linie oben */
+  main.urz .urz-banner + .laufband { border-top: 0; }
+
+  /* 9a Banner Straßenschnitt M 1:1000: statisch = ganzer Schnitt in voller Breite; mit Bewegung (ab 900 px) Laufband */
+  .urz-banner { margin: 0; padding: var(--grid) 0 0; overflow: hidden; border-bottom: 1px solid var(--linie); }
+  .urz-banner-zug { display: flex; align-items: flex-end; }
+  .urz-banner img { display: block; width: 100%; height: auto; }
+  .urz-banner img + img { display: none; }
+  .urz-banner figcaption { padding: 5px calc(var(--rand) + var(--grid)); color: var(--grau); }
+  .urz-banner.laeuft .urz-banner-zug { width: max-content; gap: 0; }
+  /* Lauf 2, U3: lückenlos (kein Abstand mehr zwischen den Schnitten), mit Maus ziehbar / am Handy wischbar */
+  .urz-banner.laeuft img, .urz-banner.laeuft img + img { display: block; width: auto; height: calc(clamp(9rem, 21vw, 19rem) * var(--h, 1)); margin-right: 0; -webkit-user-drag: none; user-select: none; pointer-events: none; }
+  .urz-banner.laeuft { cursor: grab; touch-action: pan-y; user-select: none; }
+  .urz-banner.laeuft.zieht { cursor: grabbing; }
+
+  /* 9 Isometrien | Platzabfolge nebeneinander, bündig, Legenden als Text */
+  .urz-isos { display: grid; gap: calc(1.5 * var(--grid)) var(--grid); max-width: 72rem; margin: calc(2 * var(--grid)) auto 0; align-items: start; }
+  .urz-iso { margin: 0; min-width: 0; }
+  /* Lauf 2, U4: Spalten im Verhältnis der Seitenverhältnisse → alle drei Bilder gleich hoch; Zeilen per subgrid ausgerichtet */
+  @media (min-width: 761px) {
+    .urz-isos { grid-template-columns: var(--iso-spalten); grid-template-rows: repeat(4, auto); row-gap: 0; }
+    .urz-iso { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; }
+  }
+  .urz-iso-bild { position: relative; aspect-ratio: var(--ar); background: var(--grund); isolation: isolate; }
+  .urz-iso-bild img { display: block; width: 100%; height: 100%; mix-blend-mode: multiply; }
+  .urz-legende { margin: 12px 0 0; padding: 0 0 0 2.4em; columns: 2; column-gap: var(--grid); font-size: 0.75rem; line-height: 1.6; }
+  .urz-legende li::marker { color: var(--akzent-text); }
+  .urz-legende--eins { columns: 1; list-style: none; padding: 0; }
+  .urz-nutzung { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; padding: 0; font-size: 0.75rem; }
+  .urz-nutzung li { display: flex; align-items: center; gap: 8px; }
+  /* Flächen wie in der Legende von Bild 08: Soziales und Gastronomie schraffiert, Gewerbe Fläche (Rotbraun des Plans) */
+  .urz-feld { display: inline-block; width: 18px; height: 14px; }
+  .urz-feld--sozial { background: repeating-linear-gradient(90deg, #b5654a 0 1px, transparent 1px 4px); }
+  .urz-feld--gastro { background: repeating-linear-gradient(-45deg, #d9a796 0 1px, transparent 1px 4px); }
+  .urz-feld--gewerbe { background: #c86b4f; }
+
+  /* 12 Schnitt M 1:500: volle Breite, untereinander, Lupe */
+  .urz-schnitte500 { display: grid; gap: calc(2 * var(--grid)); }
+  .urz-schnitt500 { margin: 0; }
+  .urz-schnitt500-bild { position: relative; aspect-ratio: var(--ar); }
+  .urz-schnitt500-bild img { display: block; width: 100%; height: 100%; }
+
+  /* 14 Bilder 11 · 12 · Visualisierung · 13 · 14 · Handyfoto (Lauf 2, U6): volle Textbreite, bündig, gleich hoch,
+     Abstand = Spaltenabstand des Textes (var(--grid)) */
+  .urz-fotos { margin: calc(2 * var(--grid)) 0 0; }
+  .urz-fotos .reihe { gap: var(--grid); }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { projektseite } from '../../scripts/projektseite';
+  import { bewegt, bit, szeneErlaubt } from '../../scripts/effekte';
+  import { ladeFolge } from '../../scripts/vorladen';
+  import { bereitMachen, ebenenAktiv, nurSichtbar, deck, SCRUB } from '../../scripts/szene';
+  import { AUTO, HERO_DAUER } from '../../data/auto';
+
+  gsap.registerPlugin(ScrollTrigger);
+  projektseite();
+  import '../../scripts/story';
+  // Vorladen (Hero → Szenen → Rest im Leerlauf) startet sofort, also während sich die Linien zeichnen
+  const lade = ladeFolge();
+  const kl = (x: number) => Math.max(0, Math.min(1, x));
+
+  if (bewegt()) {
+    // 1 Hero (Runde 2, H): Umrisse der Straßen zeichnen sich von der Mitte nach außen; beim ersten Abspielen in der Sitzung
+    //   läuft die Prozentanzeige mit (kleinerer Wert aus Zeit und Ladefortschritt, höchstens ca. 4,5 s Warten).
+    //   Dann füllen sich die Straßen, Bild 04 (ohne Straßen) blendet darunter ein, die Umrisse treten zurück.
+    //   Endzustand: Straßen als scharfer Vektor auf 04.
+    const hero = document.querySelector<HTMLElement>('.urz-hero')!;
+    const bild = hero.querySelector<HTMLImageElement>('.hero-bild img')!;
+    const umriss = hero.querySelector<SVGGElement>('.str-umriss')!;
+    const flaeche = hero.querySelector<SVGPathElement>('.str-flaeche')!;
+    const linien = umriss.querySelectorAll<SVGPathElement>('.l');
+    const pre = hero.querySelector<HTMLElement>('.urz-pre')!;
+    let erster = true;
+    try { erster = !sessionStorage.getItem('jc-urz-hero'); sessionStorage.setItem('jc-urz-hero', '1'); } catch (e) {}
+    if (/[?&]preloader=1/.test(location.search)) erster = true;
+    const geladen = bereitMachen([bild]);
+    ebenenAktiv([umriss as unknown as HTMLElement], true, 'opacity');
+    const D = 2.2; // Zeichendauer in s
+    const stand = { p: 0 };
+    let frei = !erster, gezeigt = -1;
+    const zahl = pre.querySelector<HTMLElement>('.urz-pre-prozent')!;
+    const prozent = () => {
+      const z = Math.round(frei ? stand.p : Math.min(stand.p, lade.anteil() * 100));
+      if (z !== gezeigt) { gezeigt = z; zahl.textContent = z + '%'; }
+    };
+    const tl = gsap.timeline({ delay: 0.2 });
+    // Auto-Szene an (AUTO in src/data/auto.ts, nicht ?auto=aus): Hero läuft schneller, Faktor HERO_DAUER (0.7 = ca. 30 % kürzer)
+    if (AUTO === 'an' && !/[?&]auto=aus/.test(location.search)) tl.timeScale(1 / HERO_DAUER);
+    tl.to(linien, { strokeDashoffset: 0, duration: 0.55 * D, ease: 'power1.inOut', stagger: { amount: 0.45 * D } }, 0);
+    if (erster) {
+      pre.classList.add('an');
+      gsap.ticker.add(prozent);
+      tl.to(stand, { p: 100, duration: D, ease: 'power1.inOut' }, 0)
+        .to(pre.querySelector('.urz-pre-linie'), { scaleX: 1, duration: D, ease: 'power1.inOut' }, 0)
+        .to(pre.querySelectorAll('.urz-terminal li'), { opacity: 1, duration: 0.01, stagger: 0.17 * D }, 0.1 * D);
+      const weiter = () => { if (!frei) { frei = true; } };
+      lade.fertig.then(weiter);
+      setTimeout(weiter, 4500);
+    }
+    // nach dem Zeichnen: warten, bis 04 dekodiert ist (und beim ersten Mal Schritt 1 + 2 geladen bzw. Obergrenze erreicht)
+    tl.call(() => {
+      tl.pause();
+      const warten = () => (frei ? Promise.resolve() : new Promise<void>((ok) => { const i = setInterval(() => { if (frei) { clearInterval(i); ok(); } }, 50); }));
+      Promise.all([geladen, warten()]).then(() => { ebenenAktiv([bild], true, 'opacity'); tl.resume(); });
+    }, [], D)
+      .to(flaeche, { opacity: 1, duration: 0.8, ease: 'sine.inOut' })
+      .to(bild, { opacity: 1, duration: 1.4, ease: 'sine.inOut' }, '<0.2')
+      .to(umriss, { opacity: 0, duration: 0.6, ease: 'sine.out' }, '<0.6')
+      .to(pre, { opacity: 0, duration: 0.5, ease: 'sine.out' }, '<')
+      .call(() => {
+        gsap.ticker.remove(prozent);
+        pre.remove();
+        umriss.style.display = 'none';
+        ebenenAktiv([bild, umriss as unknown as HTMLElement], false);
+        // Signal „Hero fertig“ (startet das Auto, scripts/auto.ts)
+        document.documentElement.dataset.urzHero = 'fertig';
+        window.dispatchEvent(new Event('urz-hero-fertig'));
+      });
+
+    // Bit-Effekt beim Erscheinen (Überschriften der Leitbegriffe/Piktos) und Piktos blenden ein – jeweils einmal
+    const beobachter = new IntersectionObserver((eintraege) => eintraege.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target as HTMLElement;
+      beobachter.unobserve(el);
+      if (el.hasAttribute('data-bit-erscheinen')) bit(el, 650);
+      else el.classList.add('ist-da');
+    }), { rootMargin: '0px 0px -15% 0px' });
+    document.querySelectorAll('[data-bit-erscheinen], .urz-pikto').forEach((el) => beobachter.observe(el));
+
+    // 3 Schlagzeilen (Runde 2, Punkt 2 – wie die Statements bei W&W, ohne Bit): Zeile 1 blendet ein (leicht wachsend)
+    //   und wieder aus, dann Zeile 2; Zeile 2 bleibt stehen. Nur opacity + transform, kein Layout-Lesen.
+    const wechsel = document.querySelector<HTMLElement>('[data-wechsel]');
+    if (wechsel) {
+      const zeilen = Array.from(wechsel.querySelectorAll<HTMLElement>('.urz-wechsel-zeile'));
+      // vor = Hereinscrollen (Zeile 1 blendet schon ein, wie Statement 1 bei W&W) · p = angehefteter Teil:
+      // Zeile 1 steht bis 0,3, geht bis 0,5 · Zeile 2 kommt 0,45 … 0,7 und bleibt
+      let vor = 0, p = 0, zuletzt = '';
+      const zeige = () => {
+        const schluessel = vor.toFixed(4) + p.toFixed(4);
+        if (schluessel === zuletzt) return;
+        zuletzt = schluessel;
+        const werte = [
+          { rein: vor, raus: kl((p - 0.3) / 0.2) },
+          { rein: kl((p - 0.45) / 0.25), raus: 0 },
+        ];
+        zeilen.forEach((z, i) => {
+          const { rein, raus } = werte[i];
+          deck(z, rein * (1 - raus));
+          const s = `scale(${(0.95 + 0.05 * rein + 0.05 * raus).toFixed(4)})`;
+          if (z.style.transform !== s) z.style.transform = s;
+        });
+      };
+      // Runde 7e: Einblenden früher, kurz nach dem Ende von „Auf einen Blick“ (vorher 75 % → 10 %)
+      ScrollTrigger.create({ trigger: wechsel, start: 'top 100%', end: 'top 55%', scrub: SCRUB, onUpdate: (s) => { vor = s.progress; zeige(); }, onRefresh: (s) => { vor = s.progress; zeige(); } });
+      ScrollTrigger.create({
+        trigger: wechsel, start: 'top top', end: 'bottom bottom', scrub: SCRUB,
+        onUpdate: (s) => { p = s.progress; zeige(); }, onRefresh: (s) => { p = s.progress; zeige(); },
+        onToggle: (s) => ebenenAktiv(zeilen, s.isActive),
+      });
+      zeige();
+    }
+
+    // 6 Laufband: außerhalb des Bildschirms anhalten
+    document.querySelectorAll<HTMLElement>('.laufband').forEach((lb) => nurSichtbar(lb, (s) => lb.classList.toggle('steht', !s)));
+  }
+
+  if (szeneErlaubt()) {
+    // 4 Silhouette 03 (Runde 2, Punkt 3): Umrisse zeichnen sich mit dem Scrollen (von links nach rechts), dann füllen sich
+    //   die Flächen derselben Pfade, die Umrisse gehen → deckungsgleich, kein Bildwechsel.
+    const sil = document.querySelector<HTMLElement>('[data-silhouette]');
+    if (sil) {
+      sil.classList.add('szene-an');
+      const umriss = sil.querySelector<SVGGElement>('.sil-umriss')!;
+      const flaechen = sil.querySelector<SVGGElement>('.sil-flaechen')!;
+      const l = Array.from(umriss.querySelectorAll<SVGPathElement>('.l'))
+        .sort((a, b) => Number(a.style.getPropertyValue('--k')) - Number(b.style.getPropertyValue('--k')));
+      l.forEach((p) => { p.style.strokeDasharray = '1'; p.style.strokeDashoffset = '1'; });
+      // STARTPUNKT der Silhouetten-Linie: Oberkante der Silhouette bei dieser Höhe im Fenster, in % der Fensterhöhe von oben
+      // (100 % = unterer Rand, sie taucht gerade auf · 125 % = noch eine Viertel-Bildschirmhöhe darunter, die Zeichnung beginnt
+      // schon vorher · 50 % = Bildschirmmitte, so war es in Lauf 2/U2). Kleinerer Wert = später, größerer = früher.
+      const SIL_START = 125;
+      // ENDPUNKT: Oberkante der Silhouette bei dieser Höhe (33 % = oberes Drittel) → dann sind alle Linien fertig gezeichnet;
+      // danach füllen sich wie bisher die Flächen und die Umrisse gehen (Ablauf unverändert, nur die Strecke ist gestreckt).
+      const SIL_ENDE = 33;
+      const LINIEN_ANTEIL = 0.75 / 1.03; // Anteil des Ablaufs, bis die Linien fertig sind (0,45 + 0,3 von gesamt 1,03)
+      gsap.timeline({
+        scrollTrigger: { trigger: sil, start: `top ${SIL_START}%`, end: () => `+=${(((SIL_START - SIL_ENDE) / 100) * window.innerHeight) / LINIEN_ANTEIL}`, scrub: SCRUB, onToggle: (s) => ebenenAktiv([umriss as unknown as HTMLElement, flaechen as unknown as HTMLElement], s.isActive, 'opacity') },
+        defaults: { ease: 'none' },
+      })
+        .to(l, { strokeDashoffset: 0, duration: 0.45, stagger: { amount: 0.3 } }, 0)
+        .to(flaechen, { opacity: 1, duration: 0.2 }, 0.75)
+        .to(umriss, { opacity: 0, duration: 0.15 }, 0.88);
+    }
+
+  }
+
+  if (bewegt()) {
+    // 9a Banner (Runde 2, Punkt 4; Lauf 2, U3): läuft seitlich durch und beim Scrollen schneller mit (nur transform).
+    //   Zwei Durchgänge hintereinander → nahtlos und lückenlos (kein Abstand, graue Flächen aus den PNGs entfernt:
+    //   scripts/urzelle-runde2.mjs banner). Mit der Maus ziehbar (Hand-Zeiger), am Handy wischbar; nach dem Loslassen
+    //   gleitet er kurz nach und läuft dann weiter. Jetzt auch mobil (vorher erst ab 900 px).
+    const banner = document.querySelector<HTMLElement>('[data-banner]');
+    if (banner) {
+      const zug = banner.querySelector<HTMLElement>('.urz-banner-zug')!;
+      const bilder = Array.from(zug.querySelectorAll<HTMLImageElement>('img'));
+      const hMax = Math.max(...bilder.map((b) => Number(b.getAttribute('height')) || 1));
+      bilder.forEach((b) => { b.style.setProperty('--h', ((Number(b.getAttribute('height')) || hMax) / hMax).toFixed(4)); });
+      bilder.forEach((b) => { const k = b.cloneNode() as HTMLImageElement; k.alt = ''; k.setAttribute('aria-hidden', 'true'); zug.append(k); });
+      zug.querySelectorAll('img').forEach((b) => { b.draggable = false; });
+      banner.classList.add('laeuft');
+      let runde = 0, x = 0, aktiv = false, letzterY = window.scrollY;
+      let zieht = false, zugX = 0, zugT = 0, schwung = 0; // schwung in px/ms
+      const messen = () => { runde = zug.scrollWidth / 2; };
+      new ResizeObserver(messen).observe(zug);
+      const TEMPO = 45; // px/s ohne Scrollen (vorher 18)
+      const setze = () => {
+        if (runde > 0) { x %= runde; if (x > 0) x -= runde; }
+        zug.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+      };
+      const tick = (_t: number, dt: number) => {
+        const y = window.scrollY, dy = y - letzterY; letzterY = y;
+        if (!zieht) {
+          x -= (TEMPO * dt) / 1000 + dy * 0.35 - schwung * dt;
+          schwung *= Math.pow(0.94, dt / 16.7);
+          if (Math.abs(schwung) < 0.005) schwung = 0;
+        }
+        setze();
+      };
+      banner.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        zieht = true; zugX = e.clientX; zugT = e.timeStamp; schwung = 0;
+        banner.classList.add('zieht');
+        banner.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      banner.addEventListener('pointermove', (e) => {
+        if (!zieht) return;
+        const dx = e.clientX - zugX, dt = Math.max(1, e.timeStamp - zugT);
+        x += dx; zugX = e.clientX; zugT = e.timeStamp;
+        schwung = 0.7 * schwung + 0.3 * (dx / dt);
+        setze();
+      });
+      const los = (e: PointerEvent) => {
+        if (!zieht) return;
+        zieht = false;
+        banner.classList.remove('zieht');
+        if (banner.hasPointerCapture(e.pointerId)) banner.releasePointerCapture(e.pointerId);
+        if (e.timeStamp - zugT > 80) schwung = 0; // erst stillgehalten, dann losgelassen → kein Nachgleiten
+      };
+      banner.addEventListener('pointerup', los);
+      banner.addEventListener('pointercancel', los);
+      nurSichtbar(banner, (s) => {
+        if (s === aktiv) return;
+        aktiv = s;
+        letzterY = window.scrollY;
+        ebenenAktiv([zug], s, 'transform');
+        if (s) gsap.ticker.add(tick); else gsap.ticker.remove(tick);
+      }, '0px');
+    }
+
+    // 12 Schnitte D und C (M 1:500): beim Verlassen der Sektion nach unten fährt der obere nach links, der untere nach rechts
+    //   aus dem Bild, scrollgebunden (Unterkante der Sektion am Fensterrand unten → oben am Fensterrand = beide ganz draußen);
+    //   rückwärts fahren sie wieder herein. Eigene Verschiebung (transform) auf dem äußeren Container .urz-schnitt500, nichts
+    //   anderes bewegt diese Container. Nur mit Bewegung (bei ?ruhig=1 / reduzierter Bewegung gar nicht).
+    const schnittSek = document.querySelector<HTMLElement>('#schnitt');
+    const schnittFiguren = Array.from(document.querySelectorAll<HTMLElement>('#schnitt .urz-schnitt500'));
+    if (schnittSek && schnittFiguren.length === 2) {
+      schnittSek.style.overflowX = 'clip'; // das Herausfahren erzeugt keine seitliche Scrollleiste
+      const weg = [-1, 1]; // oben nach links, unten nach rechts
+      const setzeSchnitte = (p: number) => schnittFiguren.forEach((f, i) => {
+        // Distanz = Fensterbreite: der Container (liegt innerhalb des Fensters) ist danach ganz draußen
+        const s = p <= 0 ? '' : `translate3d(${(weg[i] * p * window.innerWidth).toFixed(1)}px, 0, 0)`;
+        if (f.style.transform !== s) f.style.transform = s;
+      });
+      ScrollTrigger.create({
+        trigger: schnittSek, start: 'bottom bottom', end: 'bottom top', scrub: SCRUB,
+        onUpdate: (s) => setzeSchnitte(s.progress), onRefresh: (s) => setzeSchnitte(s.progress),
+        onToggle: (s) => ebenenAktiv(schnittFiguren, s.isActive, 'transform'),
+      });
+    }
+  }
+</script>

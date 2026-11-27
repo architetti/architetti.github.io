@@ -1,0 +1,207 @@
+---
+// Runde 8a/8b (FREITREPPE): Baustelle 56–83 als kreisförmiges Karussell (Rondell).
+// Dreht NUR per Ziehen (Maus, am Handy Wischen) und mit den Pfeiltasten – kein automatisches Drehen, kein Drehen beim Scrollen.
+// Klick auf ein Foto dreht zu diesem Foto (keine Lightbox). Das senkrechte Scrollen bleibt frei (touch-action: pan-y,
+// Mausrad wird nicht abgefangen). Nach dem Loslassen gleitet der Ring kurz nach und rastet auf dem nächsten Foto ein.
+// Runde 8b: Fotos mit 10 px Radius. Leichte räumliche Tiefe: der Ring liegt leicht schräg in Perspektive (von etwas oben
+// gesehen), die Fotos stehen dem Betrachter zugewandt; hintere Fotos sind kleiner (Perspektive), blasser und etwas weicher,
+// leichter Schatten. Auftakt: beim ersten Erreichen dreht das Rondell einmal schnell ein Stück weiter und federt zurück
+// (wie das Wippen des Schwarzplan-Reglers der Urzelle); Zugreifen bricht ab; nur einmal pro Seitenbesuch.
+// Runde 8c: keine Durchsichtigkeit mehr – alle Fotos deckend (opacity 1). Stattdessen eine weiße Überlagerung je nach Lage
+// im Ring: vorn keine, seitlich leicht, hinten stark (weich mit der Drehung, --weiss). Ecken, Neigung, Schatten, Auftakt wie 8b.
+// Bei reduzierter Bewegung / ohne JS: einfache Reihe ohne Drehung (waagerecht blätterbar), kein Auftakt. Fotos lazy.
+import { Image } from 'astro:assets';
+interface Bild { nr: string; bild: ImageMetadata; alt: string }
+interface Props { bilder: Bild[]; name: string; id?: string }
+const { bilder, name, id } = Astro.props;
+---
+
+<figure class="ft-karussell" id={id} data-karussell>
+  <div class="kr-buehne" tabindex="0" role="group" aria-roledescription="Karussell" aria-label={`${name}: ${bilder.length} Fotos. Ziehen oder Pfeiltasten links/rechts drehen, Klick auf ein Foto dreht zu ihm.`}>
+    <ul class="kr-ring">
+      {bilder.map((b, i) => (
+        <li class:list={['kr-foto', i === 0 && 'vorn']} style={`--ar:${(b.bild.width / b.bild.height).toFixed(4)}`} data-i={i}>
+          <Image src={b.bild} alt={b.alt} widths={[320, 480, 640, 800].filter((w) => w < b.bild.width).concat(Math.min(1000, b.bild.width))} sizes="(min-width: 900px) 18rem, 45vw" loading="lazy" draggable="false" />
+        </li>
+      ))}
+    </ul>
+  </div>
+  <p class="sr-only" aria-live="polite" data-kr-ansage></p>
+  <figcaption class="mono ft-zeile"><span>{name}</span><span class="kr-hinweis" aria-hidden="true">Ziehen oder Pfeiltasten: drehen</span></figcaption>
+</figure>
+
+<style is:global>
+  .ft-karussell { margin: 0; }
+  /* Grundzustand (ohne JS / reduzierte Bewegung): ruhige Reihe */
+  .kr-buehne { position: relative; overflow-x: auto; scrollbar-width: thin; }
+  .kr-ring { list-style: none; margin: 0; padding: 0 0 8px; display: flex; gap: calc(var(--grid) / 2); }
+  .kr-foto { flex: none; height: clamp(10rem, 24vw, 18rem); aspect-ratio: var(--ar); border-radius: 10px; overflow: hidden; }
+  .kr-foto img { display: block; width: 100%; height: 100%; border-radius: 10px; -webkit-user-drag: none; user-select: none; }
+  .kr-hinweis { display: none; }
+  /* Rondell (mit Bewegung) */
+  .ft-karussell.kr-an { overflow: hidden; margin-inline: calc(-1 * (var(--rand) + var(--grid))); }
+  .ft-karussell.kr-an .ft-zeile { padding-inline: calc(var(--rand) + var(--grid)); }
+  .ft-karussell.kr-an .kr-hinweis { display: inline; }
+  .kr-an .kr-buehne { --h: clamp(11rem, 24vw, 19rem); height: calc(var(--h) * 1.5); overflow: visible; perspective: var(--persp, 1800px); perspective-origin: 50% 62%; cursor: grab; touch-action: pan-y; user-select: none; }
+  .kr-an .kr-buehne.zieht { cursor: grabbing; }
+  .kr-an .kr-buehne:focus-visible { outline: 2px solid var(--akzent); outline-offset: -2px; }
+  .kr-an .kr-ring { display: block; position: absolute; left: 50%; top: 62%; width: 0; height: 0; padding: 0; transform-style: preserve-3d; }
+  .kr-an .kr-foto { position: absolute; left: 0; top: 0; height: var(--h); width: calc(var(--h) * var(--ar)); margin: calc(var(--h) / -2) 0 0 calc(var(--h) * var(--ar) / -2);
+    overflow: visible; cursor: pointer; will-change: transform; box-shadow: 0 10px 26px rgb(0 0 0 / 0.16); }
+  /* Runde 8c: Weißfilter statt Durchsichtigkeit (Foto bleibt deckend, darüber Weiß mit --weiss Deckkraft) */
+  .kr-an .kr-foto::after { content: ''; position: absolute; inset: 0; border-radius: 10px; background: #fff; opacity: var(--weiss, 0); pointer-events: none; }
+  .kr-an .kr-foto img { transition: filter 0.4s ease; }
+  /* hintere Hälfte etwas weicher (statisch, Wechsel weich) */
+  .kr-an .kr-foto.hinten img { filter: blur(1.2px); }
+  .kr-an .kr-buehne.zieht .kr-foto { cursor: grabbing; }
+</style>
+
+<script>
+  import { bewegt } from '../scripts/effekte';
+  import { nurSichtbar } from '../scripts/szene';
+
+  const fig = document.querySelector<HTMLElement>('[data-karussell]');
+  if (fig && bewegt()) {
+    fig.classList.add('kr-an');
+    const buehne = fig.querySelector<HTMLElement>('.kr-buehne')!;
+    const ring = fig.querySelector<HTMLElement>('.kr-ring')!;
+    const fotos = Array.from(ring.querySelectorAll<HTMLElement>('.kr-foto'));
+    const ansage = fig.querySelector<HTMLElement>('[data-kr-ansage]')!;
+    const ar = fotos.map((f) => Number(f.style.getPropertyValue('--ar')) || 1);
+    const n = fotos.length;
+    const NEIGUNG = -10; // Grad: Ring leicht schräg, von etwas oben gesehen (gekippt um das vordere Foto)
+    let r = 1000, winkel: number[] = [];
+    let rot = 0, ziel = 0, tempo = 0, zieht = false, laeuft = false, vorn = 0;
+    const mod = (a: number) => ((a % 360) + 540) % 360 - 180; // auf −180 … 180
+
+    // Lage der Fotos im Ring: Breiten nach Seitenverhältnis, kleiner Abstand; Umfang = Summe → Radius
+    const vermessen = () => {
+      const h = fotos[0].offsetHeight || 300;
+      const luecke = h * 0.07;
+      const breiten = ar.map((a) => a * h);
+      const umfang = breiten.reduce((s, w) => s + w + luecke, 0);
+      r = umfang / (2 * Math.PI);
+      let lauf = 0;
+      winkel = breiten.map((w) => { const a = ((lauf + w / 2) / umfang) * 360; lauf += w + luecke; return a; });
+      const a0 = winkel[0];
+      winkel = winkel.map((a) => a - a0);
+      buehne.style.setProperty('--persp', `${Math.round(Math.max(1400, r * 1.5))}px`);
+      const sn = Math.sin((NEIGUNG * Math.PI) / 180), cs = Math.cos((NEIGUNG * Math.PI) / 180);
+      ring.style.transform = `translate3d(0, ${(r * sn).toFixed(1)}px, ${(-r * cs).toFixed(1)}px) rotateX(${NEIGUNG}deg)`;
+      alt.fill('');
+      setze();
+    };
+    // jedes Foto: auf dem Kreis, dem Betrachter zugewandt (Gegendrehung); Runde 8c: deckend, Weißfilter nach Tiefe:
+    // vorn 0, seitlich (90°) ca. 0,27, hinten 0,72 – weich über die Tiefe (Potenz 1,4)
+    const WEISS = 0.72;
+    const alt: string[] = fotos.map(() => '');
+    const setze = () => {
+      fotos.forEach((f, i) => {
+        const a = mod(winkel[i] - rot);
+        const tiefe = (1 - Math.cos((a * Math.PI) / 180)) / 2; // 0 vorn … 1 hinten
+        const t = `rotateY(${a.toFixed(2)}deg) translateZ(${r.toFixed(1)}px) rotateY(${(-a).toFixed(2)}deg) rotateX(${-NEIGUNG}deg)`;
+        if (t !== alt[i]) { alt[i] = t; f.style.transform = t; f.style.setProperty('--weiss', (WEISS * Math.pow(tiefe, 1.4)).toFixed(3)); }
+        const hinten = Math.abs(a) > 100;
+        if (f.classList.contains('hinten') !== hinten) f.classList.toggle('hinten', hinten);
+      });
+    };
+    const naechstes = (a: number) => {
+      let best = 0, d = 999;
+      winkel.forEach((w, i) => { const x = Math.abs(mod(a - w)); if (x < d) { d = x; best = i; } });
+      return best;
+    };
+    let angesagt = 0;
+    const vornSetzen = (i: number, sagen: boolean) => {
+      if (i !== vorn) { fotos[vorn].classList.remove('vorn'); fotos[i].classList.add('vorn'); vorn = i; }
+      // Bildschirmleser: das vordere Foto ansagen, sobald der Ring steht
+      if (sagen && angesagt !== vorn) { angesagt = vorn; ansage.textContent = fotos[vorn].querySelector('img')?.alt ?? ''; }
+    };
+    // Bewegung: frei (Schwung), Auftakt (Wippen) oder auf ein Ziel zu (weich); nur solange etwas passiert
+    let tAlt = 0, frei = false;
+    let auftakt: { t0: number; basis: number } | null = null;
+    const AUFTAKT_MS = 1500;
+    const tick = (t: number) => {
+      const dt = Math.min(48, tAlt ? t - tAlt : 16.7); tAlt = t;
+      if (auftakt) {
+        // schnell ein Stück weiter (ca. 1,5 Fotos), dann federnd zurück (gedämpfte Schwingung) – wie das Wippen der Urzelle
+        const p = Math.min(1, (t - auftakt.t0) / AUFTAKT_MS);
+        const A = 1.5 * (360 / n);
+        rot = auftakt.basis + (A * Math.exp(-3 * p) * (1 - p) * Math.sin(Math.PI * 1.6 * p)) / 0.5; // endet genau bei 0
+        if (p >= 1) { rot = ziel = auftakt.basis; auftakt = null; }
+      } else if (!zieht) {
+        if (frei) {
+          rot += tempo * dt;
+          tempo *= Math.pow(0.92, dt / 16.7);
+          if (Math.abs(tempo) < 0.004) { frei = false; ziel = rot + mod(winkel[naechstes(rot)] - rot); }
+        } else {
+          const d = ziel - rot;
+          rot += d * (1 - Math.exp(-dt / 110));
+          if (Math.abs(d) < 0.02) { rot = ziel; }
+        }
+      }
+      setze();
+      vornSetzen(naechstes(rot), !zieht && !frei && !auftakt && rot === ziel);
+      if (auftakt || zieht || frei || rot !== ziel) requestAnimationFrame(tick);
+      else { laeuft = false; tAlt = 0; }
+    };
+    const los = () => { if (!laeuft) { laeuft = true; tAlt = 0; requestAnimationFrame(tick); } };
+    const abbrechen = () => { if (auftakt) { auftakt = null; ziel = rot + mod(winkel[naechstes(rot)] - rot); } };
+    const zu = (i: number) => { abbrechen(); frei = false; tempo = 0; ziel = rot + mod(winkel[(i + n) % n] - rot); los(); };
+
+    // Ziehen (Maus) bzw. Wischen (Touch, nur waagerecht – senkrecht scrollt die Seite)
+    let xAlt = 0, tZug = 0, weg = 0, start: Element | null = null;
+    buehne.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      abbrechen();
+      zieht = true; frei = false; tempo = 0; weg = 0;
+      xAlt = e.clientX; tZug = e.timeStamp;
+      start = e.target as Element;
+      buehne.classList.add('zieht');
+      try { buehne.setPointerCapture(e.pointerId); } catch {}
+      if (e.pointerType === 'mouse') e.preventDefault();
+      los();
+    });
+    buehne.addEventListener('pointermove', (e) => {
+      if (!zieht) return;
+      const dx = e.clientX - xAlt, dt = Math.max(1, e.timeStamp - tZug);
+      xAlt = e.clientX; tZug = e.timeStamp; weg += Math.abs(dx);
+      const dWinkel = -(dx / r) * (180 / Math.PI); // Bogen vorn ≈ Fingerweg
+      rot += dWinkel; ziel = rot;
+      tempo = 0.75 * tempo + 0.25 * (dWinkel / dt);
+    });
+    const ende = (e: PointerEvent) => {
+      if (!zieht) return;
+      zieht = false; buehne.classList.remove('zieht');
+      if (buehne.hasPointerCapture(e.pointerId)) buehne.releasePointerCapture(e.pointerId);
+      if (weg < 6) {
+        // Klick: zum angeklickten Foto drehen
+        const li = start?.closest<HTMLElement>('.kr-foto');
+        if (li) zu(Number(li.dataset.i));
+        else { ziel = rot + mod(winkel[naechstes(rot)] - rot); los(); }
+      } else if (Math.abs(tempo) > 0.01) { frei = true; los(); }
+      else { ziel = rot + mod(winkel[naechstes(rot)] - rot); los(); }
+    };
+    buehne.addEventListener('pointerup', ende);
+    buehne.addEventListener('pointercancel', ende);
+    // Tastatur: Pfeiltasten drehen um ein Foto
+    buehne.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { zu(naechstes(ziel) + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { zu(naechstes(ziel) - 1); e.preventDefault(); }
+      else if (e.key === 'Home') { zu(0); e.preventDefault(); }
+      else if (e.key === 'End') { zu(n - 1); e.preventDefault(); }
+    });
+    // Fotos laden, sobald das Karussell in die Nähe kommt
+    const weg1 = nurSichtbar(buehne, (s) => { if (!s) return; weg1(); fotos.forEach((f) => { const i = f.querySelector('img'); if (i) i.loading = 'eager'; }); }, '100% 0px 100% 0px');
+    // Auftakt: einmal pro Seitenbesuch, wenn das Rondell zu 60 % im Bild ist und niemand gerade zugreift
+    const io = new IntersectionObserver((e) => e.forEach((x) => {
+      if (!x.isIntersecting || x.intersectionRatio < 0.6) return;
+      io.disconnect();
+      if (zieht || frei || rot !== ziel) return;
+      auftakt = { t0: performance.now(), basis: rot };
+      los();
+    }), { threshold: [0.6] });
+    io.observe(buehne);
+    new ResizeObserver(vermessen).observe(fotos[0]);
+    vermessen();
+  }
+</script>

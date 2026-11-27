@@ -1,0 +1,97 @@
+---
+// Runde 5 Teil D: Ende jeder Projektseite – großer Teaser auf das nächste Projekt (Bild, Titel, Akzentfarbe des nächsten
+// Projekts), darunter E-Mail und Links (Kontakt → /ueber-mich/kontakt, Runde 6f; Startseite, Über mich). Reihenfolge: Wohnen & Wachsen → Urzelle → Freitreppe Ebertplatz 0? → Wohnen & Wachsen.
+// Bild in Schwarzweiß; beim Aktivieren (Maus darüber, Tastaturfokus, auf Touch sobald im Bild) farbig mit Farbfeld des nächsten Projekts.
+import { Image } from 'astro:assets';
+import { naechste } from '../../data/projektstory';
+import { KONTAKT } from '../../data/kontakt';
+import { kopf } from '../../data/lebenslauf';
+// Runde 8c (nur FREITREPPE, Prop ueberMich): statt „Nächstes Projekt“ ein Teaser „Über mich“ mit dem Porträt der Seite Über mich
+// (inhalte/alte-seite-uebersichten/startseite/01.jpg, wie dort), Farbe Über mich (Gelb). Aufbau, Größe und Hover wie der Projekt-Teaser.
+// Ohne Prop bleibt alles unverändert (W&W, Urzelle).
+import portraet from '../../../inhalte/alte-seite-uebersichten/startseite/01.jpg';
+// Runde 9a (Prop art, nur Über mich und Kontakt): 'kaffee' = statt des Teasers der Satz der alten Startseite und der Knopf
+// „Lust auf einen Kaffee?“ (→ /ueber-mich/kontakt) · 'ohne' = nur E-Mail und Links. Ohne Prop ('teaser') bleibt alles unverändert.
+interface Props { id: string; ueberMich?: boolean; art?: 'teaser' | 'kaffee' | 'ohne' }
+const art = Astro.props.art ?? 'teaser';
+const um = !!Astro.props.ueberMich;
+const p = naechste(Astro.props.id);
+const n = um
+  ? { id: '', farbe: 'gelb' as const, bild: portraet, alt: 'Porträt von Jo Chirchietti', titel: kopf.name, ort: kopf.rolle, satz: '' }
+  : p;
+const farbe = { gruen: 'var(--gruen-flaeche)', rot: 'var(--rot-flaeche)', orange: 'var(--orange-flaeche)', gelb: '#4D8DFF' }[n.farbe];
+const auf = { gruen: 'var(--gruen-auf)', rot: 'var(--rot-auf)', orange: 'var(--orange-auf)', gelb: '#000' }[n.farbe];
+const href = um ? '/ueber-mich' : `/projekte/${n.id}`;
+---
+
+{art !== 'teaser' ? (
+<section class:list={['blatt weiter', `weiter--${art}`]} aria-labelledby={art === 'kaffee' ? 'weiter-t' : undefined} aria-label={art === 'ohne' ? 'E-Mail und Links' : undefined}>
+  {art === 'kaffee' && (
+    <div class="w-cta">
+      <p class="w-cta-satz" id="weiter-t">{KONTAKT.schluss}</p>
+      <a class="w-cta-knopf" href="/ueber-mich/kontakt" data-magnet>Lust auf einen Kaffee? <svg viewBox="0 0 22 16" aria-hidden="true"><path d="M1 8h19M14 2l6 6-6 6" /></svg></a>
+    </div>
+  )}
+  <p class="w-kontakt"><a class="w-mail" href={`mailto:${KONTAKT.mail}`}>{KONTAKT.mail}</a><span class="w-links"><a href="/ueber-mich/kontakt">Kontakt</a> · <a href="/">Startseite</a> · <a href="/ueber-mich">Über mich</a></span></p>
+</section>
+) : (
+<section class="blatt weiter" aria-labelledby="weiter-t" style={`--wf:${farbe};--wa:${auf}`} data-weiter>
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  <a class:list={['w-karte', um && 'w-karte--um']} href={href} data-zeiger={um ? 'Über mich' : 'nächstes Projekt'}>
+    <span class="w-kopf mono"><span>{um ? 'Über mich' : 'Nächstes Projekt'}</span><span aria-hidden="true">→</span></span>
+    <span class="w-bild"><Image src={n.bild} alt={n.alt} widths={um ? [640, 1000].filter((w) => w < n.bild.width).concat(n.bild.width) : [640, 1000, 1600]} sizes="(min-width: 900px) 62vw, 92vw" loading="lazy" /></span>
+    <span class="w-text">
+      <strong class="w-titel" id="weiter-t">{n.titel}</strong>
+      <span class="w-ort">{n.ort}</span>
+      {n.satz && <span class="w-satz">{n.satz}</span>}
+      <span class="w-knopf">{um ? 'Über mich öffnen' : 'Projekt öffnen'} <svg viewBox="0 0 22 16" aria-hidden="true"><path d="M1 8h19M14 2l6 6-6 6" /></svg></span>
+    </span>
+  </a>
+  <!-- Runde 6e: Zeile unter dem Teaser – E-Mail (mailto) und Links, Typografie wie der Kontakt der Startseite
+       (E-Mail fett mit enger Laufweite, Links unterstrichen). „Kontakt“ führt zum Kontaktabschnitt auf Über mich. -->
+  <p class="w-kontakt"><a class="w-mail" href={`mailto:${KONTAKT.mail}`}>{KONTAKT.mail}</a><span class="w-links"><a href="/ueber-mich/kontakt">Kontakt</a> · <a href="/">Startseite</a> · <a href="/ueber-mich">Über mich</a></span></p>
+</section>
+)}
+
+<style is:global>
+  .weiter { padding: calc(2 * var(--grid)) calc(var(--rand) + var(--grid)) calc(1.5 * var(--grid)); }
+  .w-karte { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: auto 1fr; border: 1.5px solid var(--text); color: var(--text); text-decoration: none; background: var(--grund); -webkit-tap-highlight-color: transparent; }
+  .w-kopf { grid-column: 1 / -1; display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1.5px solid var(--text); font-size: 0.8125rem; transition: background-color 0.4s cubic-bezier(0.23, 1, 0.32, 1), color 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+  .w-bild { display: block; overflow: hidden; border-right: 1.5px solid var(--text); aspect-ratio: 3 / 2; background: #fff; }
+  .w-karte--um .w-bild img { object-position: 50% 20%; } /* Porträt: Gesicht bleibt im Bild (wie auf der Startseite) */
+  .w-bild img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); transform: scale(1.02); transition: filter 0.4s cubic-bezier(0.23, 1, 0.32, 1), transform 0.9s cubic-bezier(0.23, 1, 0.32, 1); }
+  .w-text { display: flex; flex-direction: column; gap: 10px; padding: var(--grid); }
+  .w-titel { font-size: clamp(2rem, 4.4vw, 4.25rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.03em; text-wrap: balance; }
+  .w-ort { font-size: 0.9375rem; } .w-satz { font-size: 1.0625rem; line-height: 1.35; max-width: 22em; }
+  .w-knopf { display: inline-flex; align-self: flex-start; align-items: center; gap: 12px; min-height: 48px; margin-top: auto; padding: 0 18px; border: 1.5px solid currentColor; font-weight: 700; transition: background-color 0.4s cubic-bezier(0.23, 1, 0.32, 1), color 0.4s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+  .w-knopf svg { width: 1.1em; height: 0.8em; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  /* aktiv: Farbe des nächsten Projekts */
+  .w-karte:focus-visible { outline: 3px solid var(--text); outline-offset: 4px; }
+  .w-karte:focus-visible .w-kopf, .weiter.an .w-kopf, .w-karte:focus-visible .w-knopf, .weiter.an .w-knopf { background: var(--wf); color: var(--wa); border-color: var(--wf); }
+  .w-karte:focus-visible img, .weiter.an img { filter: none; transform: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .w-karte:hover .w-kopf, .w-karte:hover .w-knopf { background: var(--wf); color: var(--wa); border-color: var(--wf); }
+    .w-karte:hover img { filter: none; transform: none; }
+  }
+  .w-karte:active { opacity: 0.8; }
+  .w-kontakt { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; margin: 18px 0 0; }
+  .w-kontakt a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; -webkit-tap-highlight-color: transparent; }
+  .w-mail { font-weight: 900; letter-spacing: -.04em; line-height: 1; font-size: clamp(1.5rem, 2.6vw, 2.4rem); white-space: nowrap; text-decoration: none; }
+  .w-mail:hover, .w-mail:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+  .w-links { font-size: 0.9375rem; }
+  .w-links a { text-decoration: underline; text-underline-offset: 3px; }
+  .w-kontakt a:active { opacity: 0.6; }
+  @media (max-width: 760px) {
+    .w-karte { grid-template-columns: 1fr; } .w-bild { border-right: 0; border-bottom: 1.5px solid var(--text); }
+    .w-text { padding: 16px; } .w-knopf { margin-top: 8px; }
+  }
+  /* Runde 9a: Kaffee-CTA (nur art="kaffee"), Typografie wie die Startseite (Satz fett, Knopf wie .knopf), Hover in --akzent */
+  .w-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px 32px; }
+  .w-cta-satz { margin: 0; max-width: 22em; font-weight: 800; font-size: clamp(1.5rem, 2.4vw, 2.3rem); line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
+  .w-cta-knopf { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 18px; border: 1.5px solid var(--akzent); color: inherit; font-weight: 700; font-size: 1.0625rem; text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background-color 0.4s cubic-bezier(0.23, 1, 0.32, 1), color 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+  .w-cta-knopf svg { width: 1.1em; height: 0.8em; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .w-cta-knopf:hover, .w-cta-knopf:focus-visible { background: var(--akzent); color: #000; }
+  .w-cta-knopf:focus-visible { outline: 2px solid var(--akzent); outline-offset: 3px; }
+  .w-cta-knopf:active { opacity: 0.8; }
+  @media (prefers-reduced-motion: reduce) { .weiter * { transition: none !important; } }
+</style>

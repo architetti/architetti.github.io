@@ -1,0 +1,316 @@
+/* Gestaltung „Planblatt“ – Grundwerte für die ganze Website */
+:root {
+  --grund: #eeede8; /* warmes, gebrochenes Off-White */
+  --text: #3a3a3a; /* neutrales Anthrazit – auch Linienzeichnungen und Rahmen */
+  --linie: #adaca4; /* auf dem wärmeren Grund etwas kräftiger, wirkt wie zuvor */
+  --raster: rgb(173 172 164 / 0.26);
+  --feld-grau: #d6d5cf; /* Hover-Füllung der Kopfzeilen-Felder */
+  --akzent: var(--gruen);
+  --hell: var(--gruen-hell);
+  --grau: #5c5c58;
+  /* ---- Farbsystem Projektfarben (OKLCH) -------------------------------------------------------------------------
+     Je Projekt vier Werte:
+       --X          Grundton: Linien, Flächen, Rahmen, Marker, Signet (Kontrast auf dem Seitengrund nur für Grafik gedacht)
+       --X-text     Text-Variante: Schrift auf dem Seitengrund (#EEEDE8), mindestens 4,5 : 1
+       --X-flaeche  Flächen-Variante: Füllung, auf der --X-auf als Schrift mindestens 4,5 : 1 hat
+       --X-auf      Schriftfarbe auf der Flächen-Variante
+       --X-hell     zarter Ton für Hover-Flächen (dunkle Schrift darauf > 8 : 1)
+     Seiten setzen ihre Farbe über die Klasse .p-gruen / .p-rot / .p-orange / .p-gelb auf <html> (layouts/Blatt.astro);
+     alles andere liest nur --akzent, --akzent-text, --akzent-flaeche, --akzent-auf, --hell. Keine Einzelwerte im Code. */
+  --gruen: oklch(0.506 0.137 138); /* Wohnen & Wachsen · #38761D */
+  --gruen-text: oklch(0.506 0.137 138); /* 4,74 : 1 */
+  --gruen-flaeche: oklch(0.506 0.137 138); /* weiße Schrift 5,56 : 1 */
+  --gruen-auf: #fff;
+  --gruen-hell: oklch(0.915 0.048 138);
+  --rot: oklch(0.479 0.162 33.1); /* Urzelle · #A52B12 */
+  --rot-text: oklch(0.479 0.162 33.1); /* 6,06 : 1 */
+  --rot-flaeche: oklch(0.479 0.162 33.1); /* weiße Schrift 7,11 : 1 */
+  --rot-auf: #fff;
+  --rot-hell: oklch(0.915 0.05 33.1);
+  --orange: oklch(0.706 0.17 53.6); /* Freitreppe Ebertplatz · #EF7D1B */
+  --orange-text: oklch(0.536 0.134 53.6); /* 4,62 : 1 – das reine Orange hat nur 2,35 : 1 */
+  --orange-flaeche: oklch(0.736 0.17 53.6); /* dunkle Schrift (--text) 4,64 : 1 */
+  --orange-auf: var(--text);
+  --orange-hell: oklch(0.915 0.05 53.6);
+  --gelb: oklch(0.834 0.158 89); /* Über mich · #F2C230 */
+  --gelb-text: oklch(0.526 0.106 89); /* 4,63 : 1 */
+  --gelb-flaeche: oklch(0.834 0.158 89); /* dunkle Schrift 6,79 : 1 */
+  --gelb-auf: var(--text);
+  --gelb-hell: oklch(0.915 0.05 89);
+  --neutral: var(--text);
+  --akzent-text: var(--gruen-text);
+  --akzent-flaeche: var(--gruen-flaeche);
+  --akzent-auf: var(--gruen-auf);
+  /* Rastermodul: alle Kanten, Größen und Abstände von Bildern/Plänen sind Vielfache davon */
+  --grid: 28px;
+  --rand: 14px;
+  --kopf: var(--grid); /* Kopfzeile = 1 Rastermodul */
+  --sans: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --pixel: 'VT323', var(--mono); /* Zwischenüberschriften: Terminal-Schrift VT323; */
+}
+.p-gruen { --akzent: var(--gruen); --akzent-text: var(--gruen-text); --akzent-flaeche: var(--gruen-flaeche); --akzent-auf: var(--gruen-auf); --hell: var(--gruen-hell); }
+.p-rot { --akzent: var(--rot); --akzent-text: var(--rot-text); --akzent-flaeche: var(--rot-flaeche); --akzent-auf: var(--rot-auf); --hell: var(--rot-hell); }
+.p-orange { --akzent: var(--orange); --akzent-text: var(--orange-text); --akzent-flaeche: var(--orange-flaeche); --akzent-auf: var(--orange-auf); --hell: var(--orange-hell); }
+.p-gelb { --akzent: var(--gelb); --akzent-text: var(--gelb-text); --akzent-flaeche: var(--gelb-flaeche); --akzent-auf: var(--gelb-auf); --hell: var(--gelb-hell); }
+/* neutrale Seiten (Start, Kontakt, Recht): Anthrazit */
+.p-neutral { --akzent: var(--neutral); --akzent-text: var(--neutral); --akzent-flaeche: var(--neutral); --akzent-auf: #fff; --hell: var(--feld-grau); }
+@media (min-width: 900px) {
+  :root { --grid: 36px; --rand: 22px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+/* scrollbar-gutter: Platz der Bildlaufleiste bleibt immer reserviert → Preloader und Seite sind gleich breit */
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; scrollbar-gutter: stable; }
+body {
+  margin: 0;
+  background: var(--grund);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.875rem; /* Fließtext 14 px – groß sind nur Titel und Statements */
+  line-height: 1.5;
+}
+img, svg { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--akzent-text); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Schrift */
+.titel {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-size: clamp(1.9rem, 4.6vw, 4.25rem);
+}
+/* Vorname „Jo“ bleibt auch in Versal-Zeilen „Jo“ (components/Vorname.astro; Schalter src/data/vorname.ts, ?vorname=alt = vorher) */
+.vorname { text-transform: none; }
+.vorname-alt .vorname { text-transform: inherit; }
+.mono {
+  font-family: var(--mono);
+  font-size: 0.6875rem; /* Labels/Bildunterschriften 11 px */
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.gruen { color: var(--akzent-text); }
+/* Zwischenüberschriften und Titel der aufklappbaren Blöcke: Pixelschrift, grün, Versalien (nicht Fließtext, nicht Projekttitel) */
+.zwischen, .pixel {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 1.3125rem; /* 21 px (VT323 wirkt kleiner als die übrigen Schriften) */
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--akzent-text);
+}
+
+/* Blatt = ein Abschnitt als Planblatt. Trägt sein eigenes Hilfsraster (Ursprung = linke obere Rahmenecke),
+   damit Bilder auch in angehefteten Abschnitten auf den Rasterlinien bleiben. */
+.blatt {
+  position: relative;
+  container-type: inline-size;
+  --innen: calc(100cqw - 2 * var(--rand));
+  background-image:
+    linear-gradient(to right, var(--raster) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--raster) 1px, transparent 1px);
+  background-size: var(--grid) var(--grid);
+  background-position: var(--rand) var(--rand);
+}
+.blatt--voll { height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; }
+/* Angeheftete Szenen (scripts/szene.ts): sticky in einer Hülle statt GSAP-Pin – kein Layout-Shift beim An-/Abheften */
+.szene-huelle { position: relative; }
+html .szene-klebt { position: sticky; }
+
+/* Planblatt-Rahmen mit „+“-Passermarken */
+.rahmen {
+  position: absolute;
+  inset: var(--rand);
+  border: 1px solid var(--linie);
+  pointer-events: none;
+}
+.rahmen i {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background:
+    linear-gradient(var(--text), var(--text)) center / 100% 1px no-repeat,
+    linear-gradient(var(--text), var(--text)) center / 1px 100% no-repeat;
+}
+.rahmen i:nth-child(1) { left: -8px; top: -8px; }
+.rahmen i:nth-child(2) { right: -8px; top: -8px; }
+.rahmen i:nth-child(3) { left: -8px; bottom: -8px; }
+.rahmen i:nth-child(4) { right: -8px; bottom: -8px; }
+
+/* Bühne: Bildfeld im Raster, zeigt das Bild immer vollständig im richtigen Seitenverhältnis.
+   Gleiche Lage in Preloader und Hero → Überblendung deckungsgleich.
+   --ar   = Seitenverhältnis des Bildes (Breite / Höhe), --frei = Platz unter der Bühne (in Rastermodulen) */
+.buehne {
+  --ar: 1;
+  --frei: 5;
+  --platz: calc(100svh - 2 * var(--rand) - var(--kopf) - (1 + var(--frei)) * var(--grid));
+  --seite: round(down, min(var(--innen) - 2 * var(--grid), var(--platz) * var(--ar)), var(--grid));
+  position: absolute;
+  left: calc(var(--rand) + round(down, (var(--innen) - var(--seite)) / 2, var(--grid)));
+  top: calc(var(--rand) + var(--kopf) + var(--grid));
+  width: var(--seite);
+  height: calc(var(--seite) / var(--ar));
+  margin: 0;
+}
+/* Feste Bühne (Preloader + Hero, Ansicht 04): immer gleich groß und mittig – unabhängig von Inhalt und Ladezeit.
+   Nur bei sehr niedrigen Fenstern wird sie kleiner, damit sie das Schriftfeld nicht überdeckt. */
+.buehne--fest {
+  --seite: min(1100px, 86cqw, (100svh - 2 * var(--rand) - var(--kopf) - 8 * var(--grid)) * var(--ar));
+  left: calc((100cqw - var(--seite)) / 2);
+}
+.buehne--gross { --frei: 2; }
+@media (max-width: 1280px) {
+  /* schmalere Fenster: unter dem Bild Platz für den Infokasten lassen */
+  .buehne--gross { --frei: 5; }
+}
+.buehne > img, .buehne > .linien, .buehne > .linien svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.buehne figcaption, .bild-fuss {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--grid);
+  align-items: center;
+  color: var(--grau);
+  white-space: nowrap;
+}
+.blatt-fuss {
+  position: absolute;
+  left: calc(var(--rand) + var(--grid));
+  right: calc(var(--rand) + var(--grid));
+  bottom: calc(var(--rand) + var(--grid) / 2);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: end;
+}
+@media (min-width: 900px) {
+  .blatt-fuss { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; }
+}
+
+/* Schriftfeld (Infokasten wie auf einem Plan) */
+.schriftfeld { margin: 0; border-top: 1px solid var(--linie); }
+.schriftfeld div { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; border-bottom: 1px solid var(--linie); padding: 3px 0; }
+.schriftfeld dt { color: var(--grau); }
+.schriftfeld dd { margin: 0; }
+
+.infokasten {
+  position: absolute;
+  left: calc(var(--rand) + var(--grid));
+  bottom: calc(var(--rand) + var(--grid));
+  width: min(8 * var(--grid), var(--innen) - 2 * var(--grid));
+  background: var(--grund);
+  border: 1px solid var(--text);
+  z-index: 3;
+}
+.infokasten-label { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 5px 10px; background: var(--text); color: var(--grund); }
+.infokasten-text { padding: 10px 10px 4px; font-size: 0.9375rem; line-height: 1.45; }
+.infokasten-text p { margin: 0; }
+.infokasten-hinweis { margin: 0; padding: 6px 10px 10px; color: var(--grau); }
+@media (max-width: 760px) {
+  .infokasten { bottom: calc(var(--rand) + var(--grid) / 2); }
+  .infokasten-text { font-size: 0.8125rem; padding-top: 6px; }
+}
+
+.feld {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--text);
+  text-decoration: none;
+}
+.feld:hover { background: var(--hell); }
+.marker { width: 8px; height: 8px; background: var(--akzent); flex: none; }
+
+/* Linienzeichnungen: ohne JS / bei reduzierter Bewegung unsichtbar, das Pixelbild ist dann sofort da */
+.linien { display: none; color: var(--text); }
+.anim .linien { display: block; }
+.anim .linien .l { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.anim .blend { opacity: 0; }
+.linien.fertig { display: block; }
+.linien.fertig .l, .anim .linien.fertig .l { stroke-dasharray: none; stroke-dashoffset: 0; }
+
+/* Scan-Effekt: zwei waagerechte grüne Linien wandern von oben nach unten (--sa obere, --sb untere, in %).
+   Das neue Bild wird bis zur unteren Linie freigelegt; zwischen den Linien liegt noch ein Schleier, darüber ist es klar.
+   Animiert werden nur clip-path und transform (ruckelfrei). */
+.anim .scan-neu { clip-path: inset(0 0 calc(100% - var(--sb, 0%)) 0); }
+.anim .scan-alt { clip-path: inset(var(--sb, 0%) 0 0 0); }
+.scan-schleier {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--grund) 60%, transparent);
+  clip-path: inset(var(--sa, 0%) 0 calc(100% - var(--sb, 0%)) 0);
+  pointer-events: none;
+  z-index: 2;
+}
+.scan-linie {
+  position: absolute;
+  left: calc(-1 * var(--grid));
+  right: calc(-1 * var(--grid));
+  top: 0;
+  height: 1px;
+  background: var(--akzent);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.scan-linie.a { transform: translateY(var(--ya, 0px)); }
+.scan-linie.b { transform: translateY(var(--yb, 0px)); }
+.scan-laeuft > .scan-linie { opacity: 1; }
+:not(.scan-laeuft) > .scan-schleier { display: none; }
+
+/* Unveränderte Pläne/Bilder im Raster: linke/obere/rechte Kante auf Rasterlinien, Breite = ganze Module */
+.planbild {
+  --ar: 1;
+  --pb: round(down, min(var(--innen) - 2 * var(--grid), 30 * var(--grid), 84svh * var(--ar)), var(--grid));
+  position: relative;
+  width: var(--pb);
+  height: calc(var(--pb) / var(--ar));
+  /* Abstand so, dass das nächste Bild wieder auf einer Rasterlinie beginnt */
+  margin: 0 0 calc(round(up, var(--pb) / var(--ar) + 2 * var(--grid), var(--grid)) - var(--pb) / var(--ar));
+  background: var(--grund);
+}
+.planbild img { width: 100%; height: 100%; }
+.planbild figcaption, .planbild .bild-fuss { position: absolute; left: 0; right: 0; top: 100%; height: var(--grid); display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--grau); white-space: nowrap; }
+
+/* Lightbox (einfacher Klick auf ein Bild mit data-lightbox) */
+.lichtkasten { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; cursor: zoom-out; }
+.lichtkasten::backdrop { background: rgb(238 237 232 / 0.96); }
+.lichtkasten img { max-width: 96vw; max-height: 94vh; width: auto; height: auto; }
+[data-lightbox] { cursor: zoom-in; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* N2: Projekttitel im Hero, rechts unten; erscheint nach dem Preloader (bei ?ruhig=1 ohne pre-an sofort) */
+.hero-titel {
+  position: absolute; z-index: 3;
+  right: calc(var(--rand) + var(--grid)); bottom: calc(var(--rand) + var(--grid) / 2);
+  width: max-content; max-width: calc(100% - 2 * var(--rand) - 2 * var(--grid));
+  padding: 8px 14px 10px; /* ohne Hintergrund (früher halbtransparent #EEEDE8) */
+  --hero-farbe: var(--akzent-text); /* Projektfarbe der Seite: Grün W&W, Rot URZELLE, Orange FREITREPPE */
+}
+/* Ursache des grauen Hintergrunds: der Titel trägt zusätzlich die Klasse .hero-text, und styles/projekt.css (.hero-text) setzt
+   background: color-mix(var(--grund) 90 %) – die höhere Spezifität hier überschreibt das, ohne projekt.css anzufassen. */
+.hero-text.hero-titel { background: none; transition: none; }
+.hero-titel h1 { margin: 0; font-size: clamp(1.5rem, 3.4vw, 3rem); }
+.hero-titel .anfang { color: var(--hero-farbe); }
+/* Runde 10e: Titel samt Milchfeld gleitet vom linken Bildschirmrand an seine Position (1,1 s, Ease-out, kein Nachfedern, nur transform/opacity).
+   Start erst nach Preloader bzw. Bildaufdeckung (Klasse .titel-an setzt components/HeroTitel.astro), einmal je Seitenaufruf.
+   Ohne .anim (reduzierte Bewegung, ?ruhig=1, kein JS) steht der Titel sofort. */
+@keyframes hero-einfahren { from { transform: translate3d(-100vw, 0, 0); opacity: 0; } 12% { opacity: 1; } to { transform: none; opacity: 1; } }
+.anim .hero-titel:not(.titel-an) { opacity: 0; }
+.anim .hero-titel.titel-an { animation: hero-einfahren 1100ms cubic-bezier(0.22, 1, 0.36, 1) both; }

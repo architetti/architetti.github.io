@@ -1,0 +1,77 @@
+---
+// Bau-Sequenz: Fotos mit möglichst gleichem Blickwinkel liegen übereinander und blenden beim Scrollen ineinander –
+// das Bauwerk wächst. Kurz gehalten: nur Deckkraft, immer höchstens zwei Bilder gleichzeitig in Bewegung.
+// Mobil / ohne Bewegung / ohne JS: die Bilder stehen als Reihe nebeneinander (waagerecht wischen).
+import { Image, getImage } from 'astro:assets';
+
+interface Eintrag { nr: string; bild: ImageMetadata; alt: string }
+interface Props { bilder: Eintrag[]; id?: string; ar?: number }
+const { bilder, id, ar = 0.75 } = Astro.props;
+const eintraege = await Promise.all(bilder.map(async (b) => ({ ...b, gross: (await getImage({ src: b.bild })).src })));
+const gesamt = String(eintraege.length).padStart(2, '0');
+---
+
+<section class="blatt szene bausequenz" id={id} data-bausequenz data-lade="3">
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  <figure class="szenenbild bau-stapel" style={`--ar:${ar}`} data-lightbox>
+    {eintraege.map((e, i) => (
+      <Image
+        class:list={['bau-bild', i === 0 && 'ist-aktiv']}
+        src={e.bild}
+        alt={e.alt}
+        widths={[480, 720, 1080]}
+        sizes="(min-width: 900px) 46vw, 70vw"
+        loading="lazy"
+        data-gross={e.gross}
+      />
+    ))}
+    <figcaption class="mono"><span data-bau-zahl>01/{gesamt}</span><span>[Scroll]</span></figcaption>
+  </figure>
+</section>
+
+<style is:global>
+  .bau-bild { object-fit: cover; }
+  /* Reihe (mobil / ohne Bewegung): Bilder nebeneinander, waagerecht wischen */
+  .bausequenz.szene:not(.szene-an) .bau-stapel {
+    display: flex; gap: var(--luecke, 6px); width: 100%; aspect-ratio: auto; overflow-x: auto; scroll-snap-type: x proximity;
+  }
+  .bausequenz:not(.szene-an) .bau-bild { position: static; flex: none; width: auto; height: min(70svh, 120vw); aspect-ratio: var(--ar); scroll-snap-align: start; }
+  .bausequenz:not(.szene-an) figcaption { display: none; }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { szeneErlaubt, ueberspringen } from '../scripts/effekte';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const sek = document.querySelector<HTMLElement>('[data-bausequenz]');
+  if (sek && szeneErlaubt()) {
+    const bilder = Array.from(sek.querySelectorAll<HTMLElement>('.bau-bild'));
+    const zahl = sek.querySelector('[data-bau-zahl]')!;
+    const n = bilder.length;
+    sek.classList.add('blatt--voll', 'szene-an');
+    sek.querySelector('.szenenbild')!.classList.add('buehne', 'buehne--gross', 'ohne-kopf');
+    gsap.set(bilder.slice(1), { opacity: 0 });
+    let aktiv = 0;
+    const zeige = (i: number) => {
+      if (i === aktiv) return;
+      aktiv = i;
+      bilder.forEach((b, k) => b.classList.toggle('ist-aktiv', k === i)); // Lupe/Lightbox zeigen das aktuelle Bild
+      zahl.textContent = String(i + 1).padStart(2, '0') + '/' + String(n).padStart(2, '0');
+    };
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: sek, start: 'top top', end: `+=${(n - 1) * 40}%`, pin: true, scrub: 0.3 },
+    });
+    for (let i = 1; i < n; i++) {
+      const st = { p: 0 };
+      tl.to({}, { duration: 0.4 }).to(st, {
+        p: 1, duration: 1, ease: 'none',
+        onUpdate: () => { bilder[i].style.opacity = st.p.toFixed(3); zeige(st.p >= 0.5 ? i : i - 1); },
+      });
+    }
+    tl.to({}, { duration: 0.4 });
+    ueberspringen(sek, () => tl.scrollTrigger!.end);
+  }
+</script>

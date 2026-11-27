@@ -1,0 +1,149 @@
+{
+ "pikto-05": {
+  "spalten": [
+   [
+    213,
+    432
+   ],
+   [
+    489,
+    712
+   ],
+   [
+    787,
+    998
+   ]
+  ],
+  "breite": 248,
+  "hoehe": 280
+ },
+ "pikto-07": {
+  "spalten": [
+   [
+    152,
+    436
+   ],
+   [
+    507,
+    737
+   ],
+   [
+    806,
+    1082
+   ]
+  ],
+  "breite": 309,
+  "hoehe": 109
+ },
+ "schwarzplan": {
+  "felder": {
+   "plan06": {
+    "x": 422,
+    "y": 0,
+    "b": 858,
+    "h": 852
+   },
+   "plan08": {
+    "x": 0,
+    "y": 0,
+    "b": 857,
+    "h": 850
+   }
+  },
+  "versatz": {
+   "dx": 425,
+   "dy": 1,
+   "w": 37.554243030215574
+  },
+  "rahmen06": {
+   "x": 425,
+   "y": 1,
+   "b": 855,
+   "h": 850
+  },
+  "massstab": {
+   "1": 37.54,
+   "0.99": 60.87,
+   "1.01": 50.3
+  }
+ },
+ "iso": {
+  "felder": {
+   "iso06": {
+    "x": 0,
+    "y": 0,
+    "b": 403,
+    "h": 317
+   },
+   "iso08": {
+    "x": 875,
+    "y": 0,
+    "b": 405,
+    "h": 317
+   }
+  },
+  "versatz": {
+   "dx": -907,
+   "dy": 1,
+   "w": 18.020310856212035
+  },
+  "rahmen06": {
+   "x": 0,
+   "y": 1,
+   "b": 373,
+   "h": 316
+  },
+  "massstab": {
+   "1": 18.02,
+   "0.99": 22.88,
+   "1.01": 18.48
+  }
+ },
+ "schnitt": {
+  "x": 0,
+  "y": 690,
+  "b": 403,
+  "h": 144
+ },
+ "teile09": {
+  "09-foto": {
+   "x": 0,
+   "y": 109,
+   "b": 400,
+   "h": 272
+  },
+  "09-lage": {
+   "x": 0,
+   "y": 400,
+   "b": 400,
+   "h": 466
+  },
+  "09-platz": {
+   "x": 418,
+   "y": 108,
+   "b": 862,
+   "h": 758
+  }
+ },
+ "entfernt": {
+  "10": {
+   "Lageplan Zandersareal M 1 I 5 000": 39680
+  },
+  "04": {
+   "Erschließung Straßennetz": 3528
+  },
+  "04-ohne-linien": 80754,
+  "06-schnitt": {
+   "+18.00 (oben)": 30,
+   "+15.00 (unten links)": 30,
+   "+18.00 (unten)": 36
+  },
+  "09-lage": {
+   "Konrad-Adenauer-Platz": 2126,
+   "Dominikus-Platz": 1400,
+   "Park Schnabelsmühle": 1885,
+   "Park Ludwig": 1095
+  }
+ },
+ "deckung0410": "nicht deckungsgleich: 10 ist ein vergrößerter Ausschnitt (ca. 4–8×), keine eindeutige Lage in 04 gefunden"
+}

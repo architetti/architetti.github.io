@@ -1,0 +1,204 @@
+---
+// Runde 9c Teil B: neue Kopfzeile aller Seiten – schwebende Leiste (gerundet 12 px, Abstand zum Fensterrand, feiner Rand, Schatten).
+// Links: Logo (Kreis mit „J“, selbst gezeichnet, Schrift der Website) + „Jo Chirchietti“ → Startseite.
+// Mitte: Wohnen & Wachsen · Urzelle · Freitreppe Ebertplatz 0?. Rechts: Über mich (Runde 9d) direkt links von „Kontakt →“. Aktive Seite: dezente Pille + Punkt in der Seitenfarbe.
+// Rechts: „Kontakt →“ als Pille, kontrastierend zur Leiste.
+// Farbe nach Untergrund (weich): über Weiß hell (Weiß, dunkle Schrift), über Schwarz dunkel (Schwarz, helle Schrift),
+// über Bildern hell milchig (Weiß 80 %, Unschärfe). Gemessen wird, was gerade unter der Leiste liegt.
+// Beim Runterscrollen blendet sie nach oben aus, beim Hochscrollen erscheint sie; ganz oben und bei Tastaturfokus immer sichtbar.
+// Schmal (< 960 px): Mitte als Menü-Knopf, der die vier Punkte untereinander öffnet.
+// Ersetzt components/Kopf.astro (Unterseiten) und die eigene Kopfzeile der Startseite.
+import Vorname from './Vorname.astro';
+const hier = Astro.url.pathname.replace(/\/$/, '') || '/';
+const punkte = [
+  { href: '/projekte/wohnen-wachsen', text: 'Wohnen & Wachsen', farbe: '#38761D' },
+  { href: '/projekte/urzelle', text: 'Urzelle', farbe: '#A52B12' },
+  { href: '/projekte/freitreppe-ebertplatz', text: 'Freitreppe Ebertplatz 0?', farbe: '#EF7D1B' },
+];
+const UEBER = { href: '/ueber-mich', text: 'Über mich', farbe: '#4D8DFF' }; // Runde 9d: rechts neben „Kontakt →“ (schmal: im Menü)
+const KONTAKT = '/ueber-mich/kontakt';
+// Runde 12g: fest = immer die helle Variante (Über mich), ohne automatischen Farbwechsel
+const { fest = false } = Astro.props;
+---
+
+<header class="nl" data-ton="hell" data-fest={fest ? "" : undefined}>
+  <a class="nl-marke" href="/">
+    <svg class="nl-logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" /><text x="16" y="16.5" text-anchor="middle" dominant-baseline="central">J</text></svg>
+    <span class="nl-name"><Vorname /> Chirchietti</span><span class="nl-sr"> – Startseite</span>
+  </a>
+  <nav class="nl-nav" aria-label="Hauptnavigation">
+    <button class="nl-menue-knopf" type="button" aria-expanded="false" aria-controls="nl-liste">
+      <svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2h18M1 7h18M1 12h18" /></svg><span>Menü</span>
+    </button>
+    <ul class="nl-liste" id="nl-liste">
+      {punkte.map((p) => (
+        <li><a href={p.href} aria-current={hier === p.href ? 'page' : undefined} style={`--punkt:${p.farbe}`}>{hier === p.href && <i class="nl-punkt" aria-hidden="true"></i>}{p.text}</a></li>
+      ))}
+      <li class="nl-nur-schmal"><a href={UEBER.href} aria-current={hier === UEBER.href ? 'page' : undefined} style={`--punkt:${UEBER.farbe}`}>{hier === UEBER.href && <i class="nl-punkt" aria-hidden="true"></i>}{UEBER.text}</a></li>
+    </ul>
+  </nav>
+  <div class="nl-rechts">
+    <a class="nl-ueber" href={UEBER.href} aria-current={hier === UEBER.href ? 'page' : undefined} style={`--punkt:${UEBER.farbe}`}>{hier === UEBER.href && <i class="nl-punkt" aria-hidden="true"></i>}{UEBER.text}</a>
+    <a class="nl-kontakt" href={KONTAKT} aria-current={hier === KONTAKT ? 'page' : undefined}>
+      {hier === KONTAKT && <i class="nl-punkt" aria-hidden="true" style="--punkt:#0D3DCF"></i>}Kontakt<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h13M9.5 1.5 14 6l-4.5 4.5" /></svg>
+    </a>
+  </div>
+</header>
+
+<style is:global>
+  /* Farben je Ton: Grund, Schrift, Rand, Pille (Hover/aktiv), Knopf. Kontraste: Schrift #141414 auf Weiß 18 : 1, auf Milch über
+     Schwarz (≈ #ccc) 11 : 1; Weiß auf Schwarz 21 : 1; Pillen verdunkeln/erhellen nur um 6–14 % (Schrift bleibt über 12 : 1). */
+  .nl {
+    --nl-grund: #fff; --nl-text: #141414; --nl-rand: rgb(0 0 0 / 0.09); --nl-pille: rgb(0 0 0 / 0.06); --nl-knopf: #141414; --nl-knopf-text: #fff;
+    --nl-abstand: 12px; --nl-hoehe: 52px;
+    position: fixed; z-index: 50; top: var(--nl-abstand); left: var(--nl-abstand); right: var(--nl-abstand); height: var(--nl-hoehe);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px;
+    padding: 0 8px 0 10px; box-sizing: border-box;
+    border: 1px solid var(--nl-rand); border-radius: 12px;
+    background: var(--nl-grund); color: var(--nl-text);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 28px -14px rgb(0 0 0 / 0.28);
+    font-family: var(--sans, 'Schibsted Grotesk Variable', system-ui, sans-serif); font-size: 0.9375rem; font-weight: 600; line-height: 1; letter-spacing: -0.005em;
+    transition: transform 0.38s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    -webkit-font-smoothing: antialiased;
+  }
+  .nl[data-ton='milch'] { --nl-grund: rgb(255 255 255 / 0.8); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+  .nl[data-ton='dunkel'] { --nl-grund: #000; --nl-text: #fff; --nl-rand: rgb(255 255 255 / 0.16); --nl-pille: rgb(255 255 255 / 0.14); --nl-knopf: #fff; --nl-knopf-text: #000; }
+  /* ausgeblendet beim Runterscrollen: nach oben weg (ohne visibility, damit Tab-Fokus die Leiste zurückholen kann) */
+  .nl.nl--weg { transform: translateY(calc(-100% - var(--nl-abstand) - 4px)); pointer-events: none; }
+  /* Preloader: Leiste erst danach – nur wenn wirklich ein Preloader läuft (W&W, Freitreppe: pre-an + #preloader; Startseite: laedt).
+     pre-an allein bleibt auf Seiten ohne Preloader-Baustein stehen (Über mich, Kontakt) und darf die Leiste dort nicht verstecken. */
+  html.pre-an:has(#preloader) .nl, html.laedt .nl { visibility: hidden; }
+
+  .nl a, .nl button { color: inherit; text-decoration: none; font: inherit; -webkit-tap-highlight-color: transparent; }
+  .nl :focus { outline: none; }
+  .nl :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .nl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .nl-marke { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-width: 0; height: 40px; padding: 0 10px 0 2px; border-radius: 999px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+  .nl-logo { width: 30px; height: 30px; flex: none; overflow: visible; }
+  .nl-logo circle { fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .nl-logo text { fill: currentColor; font-family: inherit; font-size: 17px; font-weight: 800; }
+  .nl-name { overflow: hidden; text-overflow: ellipsis; }
+
+  .nl-nav { justify-self: center; position: relative; }
+  .nl-liste { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .nl-liste a, .nl-menue-knopf { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; white-space: nowrap; transition: background-color 0.2s ease; }
+  .nl-liste a:hover, .nl-liste a[aria-current='page'], .nl-menue-knopf:hover, .nl-menue-knopf[aria-expanded='true'] { background: var(--nl-pille); }
+  .nl-punkt { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--punkt); }
+  .nl-menue-knopf { display: none; border: 0; background: none; cursor: pointer; }
+  .nl-menue-knopf svg { width: 16px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+
+  .nl-rechts { justify-self: end; display: flex; align-items: center; gap: 4px; }
+  .nl-ueber { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; white-space: nowrap; transition: background-color 0.2s ease; }
+  .nl-ueber:hover, .nl-ueber[aria-current='page'] { background: var(--nl-pille); }
+  .nl-nur-schmal { display: none; }
+  .nl-kontakt { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--nl-knopf); color: var(--nl-knopf-text) !important; white-space: nowrap; transition: background-color 0.3s ease, color 0.3s ease, opacity 0.2s ease; }
+  .nl-kontakt svg { width: 14px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1); }
+  .nl-kontakt:hover svg { transform: translateX(3px); }
+  .nl-kontakt:hover { opacity: 0.88; }
+  .nl-kontakt:focus-visible { outline-color: var(--nl-text); }
+
+  @media (min-width: 900px) { .nl { --nl-abstand: 16px; } }
+  /* schmal: Mitte als Menü-Knopf, Liste klappt unter der Leiste auf (ohne Skript: Liste immer sichtbar, waagerecht scrollbar) */
+  @media (max-width: 959px) {
+    .js .nl-ueber { display: none; }
+    .js .nl-nur-schmal { display: list-item; }
+    .js .nl-menue-knopf { display: inline-flex; }
+    .js .nl-liste {
+      display: none; position: absolute; top: calc(100% + 14px); left: 50%; translate: -50% 0; min-width: 240px;
+      flex-direction: column; align-items: stretch; gap: 2px; padding: 6px;
+      border: 1px solid var(--nl-rand); border-radius: 12px; background: var(--nl-grund); color: var(--nl-text);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 14px 32px -14px rgb(0 0 0 / 0.35);
+    }
+    .nl[data-ton='milch'] .nl-liste { background: rgb(255 255 255 / 0.94); }
+    .js .nl[data-offen] .nl-liste { display: flex; }
+    .nl-liste a { height: 44px; border-radius: 8px; }
+    html:not(.js) .nl-nav { max-width: 42vw; overflow-x: auto; }
+  }
+  @media (max-width: 600px) {
+    .nl { gap: 4px; padding: 0 6px 0 8px; }
+    .nl-marke { gap: 8px; padding-right: 4px; }
+    .nl-menue-knopf { padding: 0 10px; }
+    .nl-kontakt { padding: 0 12px; }
+  }
+  @media (max-width: 379px) { .nl-name { display: none; } }
+
+  /* Bewegung reduziert: kein Gleiten, nur ein- und ausblenden */
+  @media (prefers-reduced-motion: reduce) {
+    .nl { transition: opacity 0.2s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
+    .nl.nl--weg { transform: none; opacity: 0; }
+    .nl-kontakt svg { transition: none; }
+  }
+  html.nl-ruhig .nl { transition: opacity 0.2s ease, background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
+  html.nl-ruhig .nl.nl--weg { transform: none; opacity: 0; }
+</style>
+
+<script>
+  const nl = document.querySelector<HTMLElement>('.nl');
+  if (nl) {
+    const ruhig = /[?&]ruhig=1/.test(location.search);
+    if (ruhig) document.documentElement.classList.add('nl-ruhig');
+    const knopf = nl.querySelector<HTMLButtonElement>('.nl-menue-knopf')!;
+    const schmal = window.matchMedia('(max-width: 959px)');
+    const fest = nl.hasAttribute('data-fest');   // Runde 12g: Über mich – Ton bleibt hell
+
+    // ---- Menü (schmal) ----
+    const zu = () => { delete nl.dataset.offen; knopf.setAttribute('aria-expanded', 'false'); };
+    knopf.addEventListener('click', () => {
+      const auf = !('offen' in nl.dataset);
+      if (auf) { nl.dataset.offen = ''; knopf.setAttribute('aria-expanded', 'true'); nl.querySelector<HTMLElement>('.nl-liste a')?.focus(); }
+      else zu();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && 'offen' in nl.dataset) { zu(); knopf.focus(); } });
+    document.addEventListener('pointerdown', (e) => { if ('offen' in nl.dataset && !nl.contains(e.target as Node)) zu(); });
+    nl.addEventListener('click', (e) => { if ((e.target as Element).closest('.nl-liste a')) zu(); });
+    schmal.addEventListener('change', zu);
+
+    // ---- Ton nach Untergrund: fünf Messpunkte auf der Mittellinie der Leiste ----
+    const bildArt = /^(IMG|PICTURE|VIDEO|CANVAS)$/;
+    const tonAn = (x: number, y: number): 'hell' | 'dunkel' | 'bild' | null => {
+      for (const e of document.elementsFromPoint(x, y)) {
+        if (nl.contains(e)) continue;
+        if (bildArt.test(e.tagName)) return 'bild';
+        const s = getComputedStyle(e);
+        if (s.backgroundImage.includes('url(')) return 'bild';
+        const m = s.backgroundColor.match(/[\d.]+/g);
+        if (m && (m.length < 4 || +m[3] > 0.5)) { const [r, g, b] = m.map(Number); return 0.2126 * r + 0.7152 * g + 0.0722 * b < 150 ? 'dunkel' : 'hell'; }
+      }
+      return null;
+    };
+    let tonAlt = 'hell';
+    const messen = () => {
+      if (fest) return;
+      const b = nl.getBoundingClientRect();
+      const abstand = parseFloat(getComputedStyle(nl).top) || 12;
+      const y = abstand + b.height / 2; // Lage im sichtbaren Zustand (auch wenn gerade ausgeblendet)
+      let dunkel = 0, bild = 0, n = 0;
+      for (const f of [0.04, 0.25, 0.5, 0.75, 0.96]) { const t = tonAn(b.left + b.width * f, y); if (!t) continue; n++; if (t === 'dunkel') dunkel++; else if (t === 'bild') bild++; }
+      const ton = n && dunkel * 2 > n ? 'dunkel' : bild ? 'milch' : 'hell';
+      if (ton !== tonAlt) { nl.dataset.ton = ton; tonAlt = ton; }
+    };
+
+    // ---- Ein- und Ausblenden beim Scrollen ----
+    let yAlt = scrollY, summe = 0, geplant = false;
+    const zeigen = (an: boolean) => nl.classList.toggle('nl--weg', !an);
+    const schritt = () => {
+      geplant = false;
+      const y = scrollY, dy = y - yAlt; yAlt = y;
+      if (Math.sign(dy) !== Math.sign(summe)) summe = 0;
+      summe += dy;
+      if (y <= 8 || nl.contains(document.activeElement) || 'offen' in nl.dataset) zeigen(true);
+      else if (summe > 12) zeigen(false);
+      else if (summe < -12) zeigen(true);
+      messen();
+    };
+    const anstossen = () => { if (!geplant) { geplant = true; requestAnimationFrame(schritt); } };
+    addEventListener('scroll', anstossen, { passive: true });
+    addEventListener('resize', anstossen);
+    addEventListener('load', anstossen);
+    nl.addEventListener('focusin', () => zeigen(true));
+    // Inhalt unter der Leiste kann sich auch ohne Scrollen ändern (Preloader, Galerie, Aufklappen)
+    setInterval(() => { if (!document.hidden) messen(); }, 500);
+    messen();
+  }
+</script>

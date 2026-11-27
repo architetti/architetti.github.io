@@ -1,0 +1,21 @@
+---
+// Runde 5 Teil D: Kenndaten im Planblatt-Stil (Ort, Jahr, Modul, Maßstab, eigene Rolle) – auf allen drei Projektseiten gleich.
+// Fehlende Angaben stehen sichtbar als „offen“ (Lücke, siehe src/data/projektstory.ts). Weitere Zeilen der Seite folgen darunter.
+import { story } from '../../data/projektstory';
+interface Props { id: string; extra?: [string, string][] }
+const { id, extra = [] } = Astro.props;
+const kd = story(id).kenndaten;
+const zeilen: [string, string | null][] = [['Ort', kd.ort], ['Jahr', kd.jahr], ['Modul', kd.modul], ['Maßstab', kd.massstab], ['Rolle', kd.rolle]];
+---
+
+<div class="blick kenndaten">
+  <p class="zwischen">Auf einen Blick</p>
+  <dl class="schriftfeld mono">
+    {zeilen.map(([dt, dd]) => <div><dt>{dt}</dt><dd>{dd ?? <span class="luecke" title="Angabe fehlt noch">offen</span>}</dd></div>)}
+    {extra.map(([dt, dd]) => <div><dt>{dt}</dt><dd>{dd}</dd></div>)}
+  </dl>
+</div>
+
+<style is:global>
+  .kenndaten .luecke { display: inline-block; padding: 0 6px; border: 1px dashed currentColor; letter-spacing: 0.04em; }
+</style>

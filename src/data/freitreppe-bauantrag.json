@@ -1,0 +1,45 @@
+{
+ "hinweis": "scripts/freitreppe-runde6.mjs – Passung Grundriss (M 1:200) im Lageplan-Ausschnitt (M 1:500); Anteile der Bühnenbreite",
+ "bild": "3784x2992",
+ "inlier54": 897,
+ "rahmen54Pt": {
+  "P0": [
+   153.76133482455546,
+   412.93263306065603
+  ],
+  "P1": [
+   707.0116611103051,
+   412.0630274631553
+  ],
+  "P2": [
+   158.13349086312897,
+   844.5883006282857
+  ]
+ },
+ "deckungLeerZu54Prozent": 0.243,
+ "schablone": {
+  "massstab": 0.4,
+  "erwartet": 0.4,
+  "wert": 0.826
+ },
+ "ausschnittFaktor": "ganzes Blatt",
+ "passung": {
+  "s": 0.14399,
+  "grad": 0,
+  "tx": 0.42524,
+  "ty": 0.40069,
+  "cx": 0.49747,
+  "cy": 0.45237,
+  "f": 1,
+  "ox": 0,
+  "oy": 0
+ },
+ "lageplanZuschnitt": {
+  "hinweis": "scripts/freitreppe-lageplan-zuschnitt.mjs – Lageplan ist auf die Spalten x0 … x1 des ursprünglichen Bilds (Breite w, gleiche Höhe) zugeschnitten",
+  "w": 3784,
+  "h": 2992,
+  "x0": 829,
+  "x1": 2931
+ },
+ "runde8c": "Passung neu gemessen (scripts/freitreppe-r8c-grundriss.mjs, Prüfung _feedback/runde8c/): Lageplan lag nach dem Zoom um (6, 138) px (Bild 54) zu weit rechts/unten. tx 0.42547 → 0.42524, ty 0.39544 → 0.40069. Leerer Grundriss jetzt r8c/bauantrag (affin auf Bild 54 ausgerichtet)."
+}

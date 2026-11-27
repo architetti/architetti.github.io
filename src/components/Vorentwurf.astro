@@ -1,0 +1,148 @@
+---
+// Vorentwurf-Szene FREITREPPE EBERTPLATZ 0? (Auftrag Runde 1, Punkte 7 + 8):
+// 1. Strichzeichnung von Bild 21 ohne Bäume zeichnet sich (plaene/vorentwurf-linien.svg, deckungsgleich)
+// 2. beim Scrollen tauchen die Bäume einzeln auf (je Krone eine freigestellte Ebene, scripts/vorentwurf.mjs)
+// 3. am Ende Überblendung in das echte Bild 21. Kurz gehalten: nur stroke-dashoffset, opacity und transform.
+// Runde 2: Bild 21 volle Breite, drei Diashow-Boxen darunter nebeneinander (Slot). Fadenkreuz/Lupe und Lightbox zeigen das echte Bild 21.
+// Mobil / ohne Bewegung / ohne JS: nur das echte Bild, die Diashows stehen darunter (mobil untereinander).
+import { Image, getImage } from 'astro:assets';
+import { breiten } from '../scripts/bildbreiten';
+import baumDatenAlt from '../data/freitreppe-baeume.json';
+import baumDatenScharf from '../data/freitreppe-baeume-scharf.json';
+import { TONWERT } from '../data/freitreppe';
+
+// Sitzung D (Nachtrag 2): Bäume aus dem scharfen Bild 21 (3200 px, scripts/freitreppe-runde6.mjs baeume).
+// Schalter: false = alte Bäume aus dem 1280-px-Bild (src/assets/freitreppe/baeume/)
+const BAEUME_SCHARF = true;
+const baumDaten = BAEUME_SCHARF ? baumDatenScharf : baumDatenAlt;
+// Lauf 2, F3: mit TONWERT (data/freitreppe.ts) dieselbe Tonwert-Korrektur wie Bild 21 → Bäume passen farblich auf das Bild
+// Runde 8b: Bäume mit Weiß statt Blattgrau (passend zu Bild 21 aus r8b/)
+const baumOrdner = BAEUME_SCHARF ? (TONWERT ? 'r8b/baeume' : 'baeume-scharf') : 'baeume';
+
+interface Props {
+  bild: ImageMetadata; // Bild 21 (mit eingerechneter Blattfarbe)
+  linien: string; // SVG-Quelltext der Strichzeichnung
+  alt: string;
+  titel?: string;
+  id?: string;
+}
+const { bild, linien, alt, titel, id } = Astro.props;
+const ar = bild.width / bild.height;
+const gross = (await getImage({ src: bild })).src;
+const dateien = import.meta.glob<ImageMetadata>('../assets/freitreppe/{baeume,baeume-scharf,baeume-scharf-tonwert,r8b/baeume}/*.png', { eager: true, import: 'default' });
+const baeume = baumDaten.baeume.map((b) => ({
+  ...b,
+  bild: dateien[`../assets/freitreppe/${baumOrdner}/${b.datei}`],
+  // Anteil an der Bildbreite → passende Größe laden (Bild 21 steht randlos über die volle Breite)
+  sizes: `${Math.max(4, Math.ceil((b.b / baumDaten.breite) * 100))}vw`,
+  lage: `left:${((b.x / baumDaten.breite) * 100).toFixed(3)}%;top:${((b.y / baumDaten.hoehe) * 100).toFixed(3)}%;width:${((b.b / baumDaten.breite) * 100).toFixed(3)}%`,
+}));
+---
+
+<section class="blatt szene vorentwurf" id={id} data-vorentwurf data-lade="2">
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  <div class="ve-randlos">
+  <div class="ve-pin" style={`--ar:${ar.toFixed(4)}`}>
+    <figure class="ve-buehne" data-messbild data-lightbox>
+      <div class="linien ve-linien" set:html={linien} />
+      {baeume.map((b) => (
+        <Image class="ve-baum" src={b.bild} alt="" widths={[...new Set([200, 400, 800].filter((w) => w < b.bild.width).concat(b.bild.width))]} sizes={b.sizes} loading="lazy" style={b.lage} />
+      ))}
+      <Image class="ve-bild ist-aktiv" src={bild} alt={alt} widths={breiten(bild, undefined, 640)} sizes="100vw" loading="lazy" data-gross={gross} />
+      {titel && <figcaption class="mono"><span>{titel}</span></figcaption>}
+    </figure>
+  </div>
+  </div>
+  <div class="ve-dias"><slot /></div>
+</section>
+
+<style is:global>
+  /* Runde 2: Bild 21 über die volle Breite, die drei Diashows darunter nebeneinander (mobil untereinander).
+     Linien und Bäume liegen in Prozent der Bühne → bleiben bei jeder Größe deckungsgleich. */
+  .vorentwurf { padding: calc(var(--rand) + var(--grid)); }
+  /* Runde 4: Bild 21 randlos über die ganze Bildschirmbreite (über den Blattrand hinaus); die Diashows bleiben in der Inhaltsbreite */
+  .ve-randlos { margin-inline: calc(-1 * (var(--rand) + var(--grid))); }
+  .ve-pin { position: relative; }
+  .ve-buehne figcaption { padding-inline: calc(var(--rand) + var(--grid)); }
+  .ve-buehne { position: relative; width: 100%; margin: 0 auto calc(var(--grid) * 1.5); aspect-ratio: var(--ar); background: var(--grund); }
+  .ve-buehne > img, .ve-buehne > .linien, .ve-buehne > .linien svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ve-buehne > .ve-baum { inset: auto; height: auto; }
+  .ve-buehne figcaption { position: absolute; left: 0; right: 0; top: 100%; display: flex; justify-content: space-between; gap: 12px; padding-top: 5px; color: var(--grau); }
+  .ve-linien, .ve-baum { display: none; }
+  .ve-dias { display: grid; gap: var(--grid); align-content: start; }
+  @media (min-width: 600px) { .ve-dias { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* Szene (mit Bewegung, ab 900 px): nur das Bild wird angeheftet. Volle Breite, aber höchstens so hoch,
+     dass es beim Anheften ganz in den Bildschirm passt (sonst wäre der untere Rand abgeschnitten). */
+  /* Runde 4: randlos, so hoch wie der Bildschirm erlaubt. Ist das Bild in voller Breite höher als der Bildschirm,
+     wird die ganze Bühne (Linien, Bäume, Bild zusammen) oben und unten gleich beschnitten → bleibt deckungsgleich. */
+  .szene-an .ve-pin {
+    --voll: calc(100cqw + 2 * (var(--rand) + var(--grid))); /* cqw = Inhaltsbreite des Blatts → plus Polsterung = Bildschirmbreite */
+    display: flex; align-items: center; height: min(100svh, var(--voll) / var(--ar)); overflow: hidden;
+  }
+  .szene-an .ve-buehne { flex: none; width: 100%; margin: 0; }
+  .szene-an .ve-buehne figcaption { top: auto; bottom: calc(max(0px, (var(--voll) / var(--ar) - 100svh) / 2) + 8px); z-index: 3; }
+  .szene-an .ve-buehne figcaption span { padding: 2px 6px; background: var(--grund); }
+  .szene-an .ve-linien, .szene-an .ve-baum { display: block; }
+  .szene-an .ve-linien { color: var(--akzent-text); } /* Runde 5: alle Linien in Projektfarbe */
+  /* Lauf 2, F1: Bäume erschienen nicht mehr. Ursache: visibility: hidden im CSS – deck() (scripts/szene.ts) setzt beim
+     Einblenden nur die eigene Inline-Angabe zurück (''), das CSS galt weiter. Sichtbarkeit steuert jetzt allein deck(). */
+  .szene-an .ve-baum { opacity: 0; transform-origin: 50% 60%; }
+  .szene-an .ve-bild { opacity: 0; }
+  .szene-an .ve-dias { margin-top: calc(var(--grid) * 1.5); }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { szeneErlaubt, ueberspringen } from '../scripts/effekte';
+  import { szene, deck, SCRUB } from '../scripts/szene';
+
+  const sek = document.querySelector<HTMLElement>('[data-vorentwurf]');
+  const pin = sek?.querySelector<HTMLElement>('.ve-pin');
+  if (sek && pin && szeneErlaubt()) {
+    sek.classList.add('szene-an');
+    const linien = Array.from(sek.querySelectorAll<SVGPathElement>('.ve-linien .l'));
+    const linienFeld = sek.querySelector<HTMLElement>('.ve-linien')!;
+    const baeume = Array.from(sek.querySelectorAll<HTMLElement>('.ve-baum'));
+    const bild = sek.querySelector<HTMLElement>('.ve-bild')!;
+    const kl = (x: number) => Math.max(0, Math.min(1, x));
+    const aus = gsap.parseEase('power2.out');
+
+    // Runde 6, Punkt 1: Die Strichzeichnung beginnt FRÜHER – schon während Bild 21 ins Bild scrollt (Oberkante bei 85 %
+    // der Fensterhöhe) und ist fertig, wenn die Bühne angeheftet wird. Vorher (Runde 4) begann sie erst nach dem Anheften.
+    const n = linien.length;
+    const strich = linien.map(() => NaN);
+    const zeichne = (p: number) => {
+      for (let i = 0; i < n; i++) {
+        const v = 1 - kl((p - (i / n) * 0.55) / 0.45);
+        if (v !== strich[i]) { strich[i] = v; linien[i].style.strokeDashoffset = v.toFixed(4); }
+      }
+    };
+    const li = { p: 0 };
+    gsap.to(li, {
+      p: 1, ease: 'none', onUpdate: () => zeichne(li.p),
+      scrollTrigger: { trigger: pin, start: 'top 85%', end: 'center center', scrub: SCRUB },
+    });
+    zeichne(0);
+
+    // Angeheftet (Runde 3/4: 120 % Scrollweg, kein Einrasten): Bäume einzeln 0–1.5 · Bild 21 1.6–2.2 · Ruhe bis 2.4
+    const nb = baeume.length;
+    const tl = szene({
+      trigger: pin, start: 'center center', laenge: () => 1.2 * window.innerHeight, ende: 2.4,
+      ebenen: baeume, // will-change nur, solange die Szene läuft (Sitzung D)
+      bilder: [...baeume, bild] as HTMLImageElement[], // Bäume + Bild 21 vor dem Anheften dekodiert
+      zeige: (t) => {
+        baeume.forEach((b, i) => {
+          const p = aus(kl((t - 0.05 - (i / Math.max(1, nb - 1)) * 1.2) / 0.3));
+          deck(b, p);
+          const s = (0.82 + 0.18 * p).toFixed(3);
+          if (b.dataset.s !== s) { b.dataset.s = s; b.style.transform = `scale(${s})`; }
+        });
+        const e = kl((t - 1.6) / 0.6);
+        deck(bild, e);
+        deck(linienFeld, 1 - e);
+      },
+    });
+    ueberspringen(pin, () => tl.scrollTrigger!.end);
+  }
+</script>

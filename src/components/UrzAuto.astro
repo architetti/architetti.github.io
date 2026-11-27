@@ -1,0 +1,29 @@
+---
+// Auto (URZELLE, Hero): kleines Pixel-Auto in Draufsicht, Schwarz-Weiß, im Retro-Stil der Radfahrer. Liegt als eigene Ebene im Hero-Bild
+// (über den Straßen, unter dem Titel). Ablauf, Auto, Größe und Zeiten: src/scripts/auto.ts · Fahrweg: src/data/urzelle-auto-weg.json.
+// Schalter: src/data/auto.ts (AUTO) bzw. ?auto=aus. Bei AUTO = 'aus' rendert diese Komponente nichts → alles wie vorher.
+import { AUTO } from '../data/auto';
+import '../styles/retro.css';
+---
+
+{AUTO === 'an' && (
+  <div class="auto-ebene" data-auto-ebene aria-hidden="true" hidden>
+    <div class="auto-figur"></div>
+    <p class="retro-blase zipfel-links" data-blase="moep"></p>
+    <p class="retro-blase" data-blase="auto"></p>
+  </div>
+)}
+
+<style is:global>
+  .auto-ebene { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .auto-figur { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform;
+    filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff); }
+  .auto-figur svg { display: block; shape-rendering: crispEdges; }
+  /* Rauchwölkchen: kleine graue Kreise, wachsen und blassen in Stufen aus */
+  .auto-rauch { position: absolute; left: 0; top: 0; border-radius: 50%; background: #9a9a9a; border: 1px solid #6e6e6e; }
+  @media (prefers-reduced-motion: reduce) { .auto-ebene { display: none; } }
+</style>
+
+<script>
+  import '../scripts/auto';
+</script>

@@ -1,0 +1,35 @@
+{
+  "hinweis": "Je ein Marker (Runde 1, Punkte 12 + 13). 'perspektive' liegt auf Bild 18 (Runde 8a: neues Bild aus dem PDF, x/y = Pixel in src/assets/freitreppe/r8a/18.jpg, 3840 x 2716; vorher 1236/1137 im alten Bild 2048 x 1448, umgerechnet per Bildvergleich, siehe _feedback/runde8a/lagegleichheit.txt) und öffnet das komplette Bild 53 (Ausführungsplan). 'plan' liegt auf Bild 54 (Bauantrag, 946 x 748) und öffnet das komplette Bild 55 (Ausführungsplan). Ohne 'ausschnitt' zeigt das Overlay das ganze Bild (Fadenkreuz/Lupe verfügbar). text = Seite, auf der das Label steht (oben/unten/links/rechts). Positionen sind Startwerte: Seite mit ?positionieren=1 öffnen, Marker ziehen, 'Speichern'.",
+  "perspektive": {
+    "bild": "18",
+    "breite": 3840,
+    "hoehe": 2716,
+    "marker": [
+      {
+        "id": "perspektive-1",
+        "art": "ansicht",
+        "label": "Ausführungsplan",
+        "ziel": "53",
+        "x": 2304,
+        "y": 2086,
+        "text": "oben"
+      }
+    ]
+  },
+  "plan": {
+    "bild": "54",
+    "breite": 946,
+    "hoehe": 748,
+    "marker": [
+      {
+        "id": "plan-1",
+        "art": "ansicht",
+        "label": "Ausführungsplan",
+        "ziel": "55",
+        "x": 590,
+        "y": 350,
+        "text": "rechts"
+      }
+    ]
+  }
+}

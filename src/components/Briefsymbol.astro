@@ -1,0 +1,50 @@
+---
+// Brief-Symbol (Runde 5, Punkt 8): schlichtes Linien-Icon im Planblatt-Stil, fest oben rechts am Bildschirm.
+// Unsichtbar, bis das Element `ab` (z. B. „Auf einen Blick“) erreicht ist – so bleibt die Kopfzeile frei –, dann weich
+// eingeblendet. Klick → Kontaktseite. Farbe/Hover in der Projektfarbe (--akzent). Mobil kleiner.
+// Liegt oben rechts: Kapitelleiste (Mitte rechts) und Signet (unten rechts) werden nicht überdeckt.
+// Ohne JS: immer sichtbar.
+interface Props {
+  ab: string; // CSS-Selektor des Elements, ab dem das Symbol erscheint
+}
+const { ab } = Astro.props;
+---
+
+<a class="brief" href="/ueber-mich/kontakt" aria-label="Kontakt" title="Kontakt" data-brief-ab={ab}>
+  <svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+    <rect x="0.6" y="0.6" width="26.8" height="18.8" />
+    <path d="M0.6 0.6 14 11.2 27.4 0.6" />
+    <path d="M0.6 19.4 10.4 8.4M27.4 19.4 17.6 8.4" stroke-width="0.6" />
+  </svg>
+</a>
+
+<style is:global>
+  .brief {
+    position: fixed; z-index: 45;
+    top: var(--rand); right: calc(var(--rand) + var(--grid) / 2);
+    display: grid; place-items: center;
+    width: calc(1.5 * var(--grid)); height: var(--grid);
+    background: var(--grund); color: var(--akzent-text);
+    box-shadow: 0 0 0 1px var(--linie);
+    transition: opacity 0.45s ease, visibility 0s linear 0s, background-color 0.2s ease, color 0.2s ease;
+  }
+  .brief svg { width: 62%; height: auto; overflow: visible; }
+  .brief:hover, .brief:focus-visible { background: var(--akzent-flaeche); color: var(--akzent-auf); box-shadow: 0 0 0 1px var(--akzent); }
+  .js .brief:not(.sichtbar) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.45s ease, visibility 0s linear 0.45s; }
+  .pre-an .brief { visibility: hidden; }
+  @media (max-width: 760px) {
+    .brief { width: var(--grid); height: calc(0.75 * var(--grid)); right: var(--rand); }
+  }
+</style>
+
+<script>
+  const brief = document.querySelector<HTMLElement>('.brief[data-brief-ab]');
+  const ziel = brief && document.querySelector<HTMLElement>(brief.dataset.briefAb!);
+  if (brief && ziel) {
+    // sichtbar, sobald die Oberkante des Ziels die untere Bildschirmhälfte erreicht (und danach bis zum Seitenende)
+    const pruefen = () => brief.classList.toggle('sichtbar', ziel.getBoundingClientRect().top < window.innerHeight * 0.6);
+    pruefen();
+    window.addEventListener('scroll', pruefen, { passive: true });
+    window.addEventListener('resize', pruefen);
+  } else if (brief) brief.classList.add('sichtbar');
+</script>

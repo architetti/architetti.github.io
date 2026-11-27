@@ -1,0 +1,25 @@
+---
+// Runde 6: ziehbarer Vorher/Nachher-Regler für zwei deckungsgleiche, vorhandene Bilder (gleiches Format, gleicher Ausschnitt).
+// Links das Vorher-Bild, rechts vom Griff das Nachher-Bild. Bedienung: ziehen (Maus/Touch) oder Pfeiltasten, Pos1/Ende
+// (natives input type="range" über dem ganzen Bild). Beim ersten Erscheinen deutet der Griff einmal kurz die Richtung an
+// (nur mit Bewegung).
+import { Image } from 'astro:assets';
+import '../../styles/film.css';
+interface Seite { bild: ImageMetadata; alt: string; name: string }
+interface Props { id: string; titel: string; vorher: Seite; nachher: Seite }
+const { id, titel, vorher, nachher } = Astro.props;
+const ar = (vorher.bild.width / vorher.bild.height).toFixed(4);
+---
+
+<section class="regler-band" id={id} aria-labelledby={`${id}-t`}>
+  <figure class="regler" data-regler>
+    <p class="rg-kopf mono"><b id={`${id}-t`}>{titel}</b><span>Regler ziehen oder Pfeiltasten</span></p>
+    <div class="rg-feld" style={`--ar:${ar}`}>
+      <Image class="rg-vor" src={vorher.bild} alt={vorher.alt} widths={[800, 1400, 2000]} sizes="(min-width: 1100px) 1008px, 92vw" loading="lazy" decoding="async" />
+      <div class="rg-nach"><Image src={nachher.bild} alt={nachher.alt} widths={[800, 1400, 2000]} sizes="(min-width: 1100px) 1008px, 92vw" loading="lazy" decoding="async" /></div>
+      <i class="rg-griff" aria-hidden="true"><span></span></i>
+      <input type="range" min="0" max="100" step="1" value="50" aria-label={`Vergleich ${vorher.name} und ${nachher.name}: Anteil ${vorher.name}`} aria-valuetext={`50 % ${vorher.name}`} data-vor={vorher.name} />
+    </div>
+    <figcaption class="rg-fuss mono"><span>← {vorher.name}</span><span>{nachher.name} →</span></figcaption>
+  </figure>
+</section>

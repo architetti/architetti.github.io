@@ -1,0 +1,259 @@
+/* Gemeinsame Gestaltung der Projektseiten (Muster WOHNEN & WACHSEN, dort noch im Seiten-Style von
+   src/pages/projekte/wohnen-wachsen.astro). Neue Projektseiten binden diese Datei ein. Farben nur über --akzent / --hell. */
+
+/* ---- Schrift: klein und ruhig; groß nur Titel und Statements ---- */
+.fliess { max-width: 23rem; font-size: 0.875rem; line-height: 1.5; }
+.fliess p { margin: 0 0 0.85em; }
+.fliess p:last-child { margin-bottom: 0; }
+.lead { margin: 0 0 1em; max-width: 34rem; font-size: 1.0625rem; line-height: 1.45; }
+.statement { max-width: 16em; margin: 0 0 var(--grid); font-size: clamp(1.5rem, 3.4vw, 3rem); }
+
+/* ---- Hero: Leitbild fast über die volle Rahmenbreite ---- */
+.buehne--hero {
+  --seite: min(100cqw - 2 * var(--rand) - 2 * var(--grid), (100svh - 2 * var(--rand) - var(--kopf) - 5.5 * var(--grid)) * var(--ar));
+  left: calc((100cqw - var(--seite)) / 2);
+  transform-origin: 50% 0;
+}
+.hero .schriftfeld { background: var(--grund); }
+.hero .blatt-fuss { align-items: end; }
+.hero h1 { font-size: clamp(1.9rem, 4.4vw, 4rem); }
+.hero-ort { margin: 0 0 6px; }
+
+/* ---- Startbild bildschirmfüllend (FREITREPPE, Runde 1 Punkt 4): Bild füllt das Blatt, Titel und Kurztext liegen im Bild.
+   Lesbarkeit ohne dunkle Verläufe: Schriftfeld in Blattfarbe (leicht durchscheinend) nur hinter dem Text. ---- */
+/* Runde 3: ca. 80 % der Bildschirmhöhe, damit Kopfzeile und Anfang von Block 2 zu sehen sind */
+.hero--voll { height: 80vh; height: 80svh; min-height: 460px; }
+.hero--voll .hero-bild { position: absolute; inset: 0; margin: 0; transform-origin: 50% 50%; }
+.hero--voll .hero-bild img { width: 100%; height: 100%; object-fit: cover; }
+/* Runde 2: Schriftgröße wie im Hero von W&W (.hero h1 + .schriftfeld, keine eigene Größe), Lage rechts unten bündig am Raster */
+.hero-text {
+  position: absolute; z-index: 3;
+  right: calc(var(--rand) + var(--grid)); bottom: calc(var(--rand) + var(--grid));
+  width: max-content; max-width: min(100% - 2 * var(--rand) - 2 * var(--grid), 34rem);
+  padding: 12px 16px 14px;
+  background: color-mix(in srgb, var(--grund) 90%, transparent);
+}
+.hero-text .titel { margin: 0 0 12px; }
+.hero-text .schriftfeld { max-width: 30rem; }
+.pre-an .hero-text { opacity: 0; }
+.hero-text { transition: opacity 0.6s ease 0.6s; }
+
+/* ---- Schlagzeile am Anfang von „Auf einen Blick“ (wie die These bei W&W), darunter eine Leitfrage ---- */
+.these { margin: 0 0 10px; max-width: 18em; font-size: clamp(1.3rem, 2.3vw, 1.9rem); font-weight: 400; line-height: 1.18; letter-spacing: -0.01em; color: var(--akzent-text); }
+.these-unter { margin: 0 0 var(--grid); font-size: 1.0625rem; line-height: 1.4; color: var(--akzent-text); } /* Runde 5: ganz in Projektfarbe */
+.these-unter b { font-weight: inherit; color: var(--akzent-text); }
+
+/* ---- Bild mit Text im Bild (Bild 03 + „Interventionen“), Runde 3: Text sitzt am unteren Bildrand und endet bündig
+   mit der Bildunterkante. Ausnahme zur Regel „ohne Hintergrund“ (nur Text auf einem Bild): Verlauf in Blattfarbe,
+   oben durchsichtig, unten ca. 88 % deckend. Der Text liegt über dem Bild → dort kein Fadenkreuz/keine Lupe. Mobil: darunter. ---- */
+/* Runde 4: Text deutlich tiefer – er beginnt bei ca. 80 % der Bildhöhe (unterhalb von Band, Sechsecken und Pfeilen),
+   läuft unten aus dem Bild heraus und auf dem Blattgrund weiter. Der Verlauf beginnt erst unter dem Motiv und ist
+   an der Bildunterkante voll deckend → geht nahtlos in den Grund über. Bildtitel steht unter dem Text. */
+.bild-mit-text { margin: 0; display: grid; container-type: inline-size; }
+.bmt-titel { padding-top: 5px; color: var(--grau); }
+.bmt-text { margin-top: var(--grid); }
+@media (min-width: 900px) {
+  .bild-mit-text > * { grid-column: 1; }
+  .bmt-bild { grid-row: 1; align-self: start; }
+  .bmt-titel { grid-row: 2; }
+  .bmt-text {
+    --oben: 0.8; /* Anteil der Bildhöhe, ab dem Verlauf und Text beginnen */
+    --rest: calc(100cqw / var(--ar) * (1 - var(--oben)));
+    grid-row: 1; align-self: start; position: relative; z-index: 2;
+    margin: calc(100cqw / var(--ar) * var(--oben)) 0 0;
+    padding: calc(var(--rest) * 0.45) var(--grid) 0;
+    background: linear-gradient(to bottom,
+      color-mix(in srgb, var(--grund) 0%, transparent) 0,
+      color-mix(in srgb, var(--grund) 80%, transparent) calc(var(--rest) * 0.55),
+      var(--grund) var(--rest),
+      var(--grund) 100%);
+  }
+}
+
+/* ---- Ergebnis (Runde 4): Bild 92 links, „Was ich gelernt habe“ rechts daneben in einer Spalte, oben bündig ---- */
+.schluss-reihe { display: grid; gap: var(--grid); align-items: start; }
+.schluss-reihe .textblock-text { columns: auto; }
+/* Runde 5: Bild 92 bündig am linken Inhaltsrand; rechte Spalte: Reflexion oben, Kontakt + Button darunter rechtsbündig */
+.schluss-bild .reihe--hoch { justify-content: flex-start; }
+.schluss-rechts { display: grid; gap: calc(1.5 * var(--grid)); align-content: start; }
+@media (min-width: 900px) {
+  .schluss-reihe { grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); }
+  .schluss-rechts .kontaktblock { justify-items: end; text-align: right; }
+}
+
+/* ---- Perspektiven (Runde 3): 18 groß, 19 + 20 klein daneben untereinander, oben und unten bündig mit 18.
+   Die rechte Spalte nimmt keine eigene Höhe ein (contain: size) und streckt sich auf die Höhe von 18;
+   19 und 20 teilen sich diese Höhe und werden per object-fit: cover minimal beschnitten. ---- */
+.perspektiven { display: grid; gap: calc(var(--grid) / 2); }
+.perspektiven-klein { display: grid; gap: calc(var(--grid) / 2); }
+.perspektiven-klein > * + * { margin-top: 0; }
+/* Bildunterschriften gleich hoch, damit die Bildkanten auf einer Linie liegen */
+.perspektiven figcaption, .plan-bau .reihe-bild figcaption, .plan-bau .dia-leiste { box-sizing: border-box; height: 29px; min-height: 0; padding-top: 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (min-width: 761px) {
+  .perspektiven { grid-template-columns: minmax(0, 2.04fr) minmax(0, 1fr); align-items: stretch; }
+  .perspektiven-klein { contain: size; display: flex; flex-direction: column; }
+  .perspektiven-klein > .reihe { flex: 1 1 0; min-height: 0; align-items: stretch; }
+  .perspektiven-klein .reihe-bild { display: flex; flex-direction: column; }
+  .perspektiven-klein .reihe-feld { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+  .perspektiven-klein .reihe-feld img { object-fit: cover; }
+}
+
+/* ---- FREITREPPE Runde 6, Punkt 5: Bau – große Diashow links, alle Fotos klein rechts daneben (Raster, aufklappbar).
+   (Die Bauantragspläne stehen jetzt als eigene Szene davor, Bauantrag.astro; .plan-bau entfällt.) ---- */
+.bau-block { display: grid; gap: var(--grid); align-items: start; }
+.bau-block .galerie { --zh: clamp(90px, 9.5vw, 150px); --luecke: 5px; }
+@media (min-width: 900px) {
+  /* Diashow so groß, wie die Fensterhöhe erlaubt (Fotos meist hochkant, --ar-bau), Raster nimmt den Rest der Breite */
+  .bau-block { grid-template-columns: min(58%, (100svh - 2 * var(--rand) - 2.5 * var(--grid)) * var(--ar-bau)) minmax(0, 1fr); }
+}
+
+/* ---- FREITREPPE Runde 6, Punkt 7: Abschluss wie W&W – Bild 92 groß, „Was ich gelernt habe“ unten rechts im Bild
+   (aufklappbar, öffnet nach oben, weißer Grund wie W&W Runde 7, Punkt 9), danach der Kontakt-Fuß ---- */
+.ft-schluss { position: relative; width: min(100%, 88svh * var(--ar-schluss, 1)); margin-inline: auto; }
+.ft-schluss .reihe--hoch .reihe-bild { flex: 1 1 100%; }
+.ft-klapp .textblock--klapp { background: #ffffff; }
+.ft-klapp .fliess { max-width: none; }
+.ft-klapp { margin-top: var(--grid); }
+@media (min-width: 761px) {
+  .js .ft-klapp { position: absolute; z-index: 5; right: var(--grid); bottom: var(--grid); width: min(10 * var(--grid), 100% - 2 * var(--grid)); margin: 0; }
+}
+#ergebnis > .bildnachweis { margin-top: 0; }
+
+/* ---- Laufband ---- */
+.laufband { overflow: hidden; border-block: 1px solid var(--linie); padding: 0.28em 0; font-size: clamp(1.6rem, 4.2vw, 3.6rem); white-space: nowrap; }
+.laufband-zug { display: inline-flex; animation: laufband 38s linear infinite; will-change: transform; }
+.laufband span { display: inline-flex; align-items: center; }
+.laufband i { width: 0.28em; height: 0.28em; margin: 0 0.5em; background: var(--akzent); }
+@keyframes laufband { to { transform: translateX(-50%); } }
+/* Leitfragen: ruhig, Schrift in Textfarbe, nur das Fragezeichen in der Projektfarbe */
+.laufband--fragen { font-size: clamp(1.4rem, 3.4vw, 2.9rem); }
+.laufband--fragen .laufband-zug { animation-duration: 90s; }
+.laufband--fragen b { font-weight: inherit; color: var(--akzent-text); }
+/* ohne Bewegung: die Fragen stehen untereinander, nichts läuft aus dem Bild */
+html:not(.anim) .laufband--fragen { white-space: normal; padding: var(--grid) calc(var(--rand) + var(--grid)); }
+html:not(.anim) .laufband--fragen .laufband-zug { display: block; animation: none; }
+html:not(.anim) .laufband--fragen span { display: block; }
+html:not(.anim) .laufband--fragen i, html:not(.anim) .laufband--fragen .doppel { display: none; }
+
+/* ---- Kapitel ---- */
+.kapitel { padding: calc(var(--rand) + var(--grid)) calc(var(--rand) + var(--grid)); }
+.kapitel > * + * { margin-top: var(--grid); }
+.kapitel > .rahmen + * { margin-top: 0; }
+.auftakt { display: grid; gap: var(--grid); align-items: start; }
+.auftakt .mono.gruen { margin: 0 0 8px; }
+.blick .zwischen { margin-bottom: 6px; }
+.blick .schriftfeld { background: var(--grund); }
+@media (min-width: 1024px) {
+  .auftakt { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: calc(2 * var(--grid)); }
+  /* Runde 3 (FREITREPPE): Schlagzeile | Lead | Auf einen Blick */
+  .auftakt--drei { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.auftakt--drei .lead { margin: 0; }
+/* G3 (Lauf 1): Titel in Block 2 auf allen drei Projektseiten gleich – einzeilig, gleiche Größe, darf über die Spaltengrenze laufen;
+   darunter Schlagzeile, dann Lead */
+.block2-titel { grid-column: 1 / -1; margin: 0.1em 0 0.2em; font-size: clamp(1.15rem, 4.6vw, 4rem); white-space: nowrap; }
+
+/* Signet: fest unten rechts im Blattrahmen, rechte Kante auf der Rasterlinie (wie die Navigation der Kopfzeile).
+   Liegt über dem Inhalt (z-index 40), aber unter Kapitelleiste, Overlays, Lightbox, Preloader und Kursor. */
+:root { --signet: calc(1.5 * var(--grid)); }
+@media (min-width: 900px) { :root { --signet: calc(2 * var(--grid)); } }
+.signet-halter { position: fixed; inset: 0; z-index: 40; container-type: inline-size; pointer-events: none; mix-blend-mode: multiply; }
+.signet {
+  position: absolute;
+  right: calc(var(--rand) + mod(100cqw - 2 * var(--rand), var(--grid)));
+  bottom: var(--rand);
+  width: var(--signet);
+  pointer-events: auto;
+  transition: opacity 0.4s ease, scale 0.15s ease;
+}
+.signet img { width: 100%; height: auto; }
+/* Hover/Fokus: Strich in Projektfarbe – farbige Fläche über dem Bild, „screen“ färbt nur die dunklen Linien */
+.signet::after { content: ''; position: absolute; inset: 0; background: var(--akzent); mix-blend-mode: screen; opacity: 0; transition: opacity 0.18s ease; }
+.signet:hover::after, .signet:focus-visible::after { opacity: 1; }
+.signet:hover, .signet:focus-visible { scale: 1.08; }
+.pre-an .signet { opacity: 0; visibility: hidden; }
+/* Runde 1 URZELLE (Punkt 17): Signet kleiner und dunkel wie der Text – Bild in Graustufen mit hohem Kontrast (Linien schwarz,
+   Papier weiß), darüber Textfarbe mit „screen“ (Schwarz → #3A3A3A). Hover/Fokus: Projektfarbe statt Textfarbe. */
+.signet img { filter: grayscale(1) contrast(6); }
+.signet::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--text); mix-blend-mode: screen; transition: opacity 0.18s ease; pointer-events: none; }
+.signet::after { z-index: 2; pointer-events: none; }
+.signet:hover::before, .signet:focus-visible::before { opacity: 0; }
+
+/* ---- Textblöcke (Textblock.astro): immer offen, 3 Spalten; mehrere Blöcke stehen untereinander ---- */
+.klapp-zeile { display: grid; gap: calc(1.5 * var(--grid)); align-items: start; }
+
+/* ---- Bildreihe: Bilder nebeneinander, gleiche Höhe (Breite nach Seitenverhältnis), unbeschnitten ---- */
+.reihe { display: flex; gap: calc(var(--grid) / 2); align-items: flex-start; }
+.reihe-bild { flex: var(--ar) 1 0%; min-width: 0; margin: 0; }
+.reihe-feld { position: relative; aspect-ratio: var(--ar); background: var(--grund); }
+.reihe-feld > a[data-pswp-width] { display: block; width: 100%; height: 100%; } /* nur der Bildlink, nicht die Marker */
+.reihe-feld img { width: 100%; height: 100%; }
+.reihe-feld .reihe-farbe { position: absolute; inset: 0; opacity: var(--farbe, 1); }
+.reihe-feld .pfeile { opacity: var(--farbe, 1); } /* bewegte Pfeile kommen mit dem Orange */
+.reihe-bild figcaption { padding-top: 5px; color: var(--grau); }
+.reihe-titel { margin: 5px 0 0; color: var(--grau); }
+.reihe--papier img { mix-blend-mode: multiply; } /* weißes Papier nimmt die Blattfarbe an */
+.reihe--rahmen .reihe-feld { outline: 1px solid var(--linie); }
+/* Einzelbild, das nicht höher als das Fenster werden soll */
+.reihe--hoch { justify-content: center; }
+.reihe--hoch .reihe-bild { flex: 0 1 min(100%, 88svh * var(--ar)); }
+@media (max-width: 760px) {
+  .reihe { flex-wrap: wrap; }
+  .reihe-bild { flex-basis: 100%; }
+  .reihe[data-mobil='2'] .reihe-bild { flex: 1 1 calc(50% - var(--grid) / 4); }
+  .reihe[data-mobil='3'] .reihe-bild { flex: 1 1 calc(33.333% - var(--grid) / 3); }
+}
+.bildnachweis { margin: 6px 0 0; color: var(--grau); }
+
+/* ---- Angeheftete Szenen: ohne Bewegung / mobil stehen sie als normales Bild im Kapitel (Klasse szene-an setzt das Skript) ---- */
+.szene:not(.szene-an) { padding: calc(var(--rand) + var(--grid)); }
+.szene:not(.szene-an) .szenenbild { position: relative; margin: 0 auto; width: min(100%, 80svh * var(--ar)); aspect-ratio: var(--ar); }
+.szenenbild > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.szenenbild figcaption { position: absolute; left: 0; right: 0; top: 100%; display: flex; justify-content: space-between; gap: 12px; padding-top: 5px; color: var(--grau); }
+.buehne.ohne-kopf { --kopf: 0px; top: calc(var(--rand) + var(--grid)); }
+
+/* [ÜBERSPRINGEN] in allen angehefteten Sequenzen */
+.skip {
+  position: absolute; right: calc(var(--rand) + 6px); top: calc(var(--rand) + 6px); z-index: 6;
+  padding: 3px 6px; border: 0; background: var(--grund); color: var(--grau); cursor: pointer; font-size: 0.6875rem;
+}
+.skip:hover, .skip:focus-visible { color: var(--akzent-text); }
+
+/* ---- Fuß ---- */
+.fuss-raster { display: grid; gap: calc(2 * var(--grid)); align-items: end; }
+@media (min-width: 900px) {
+  .fuss-raster { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+.fuss .schriftfeld { background: var(--grund); }
+.fuss-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 var(--grid); }
+.fuss-links .feld { background: var(--grund); }
+.fuss-links .feld:hover { background: var(--hell); }
+.platzhalter { margin: 0; color: var(--grau); }
+
+/* ---- Kapitelleiste im rechten Blattrand ---- */
+.leiste { display: none; }
+@media (min-width: 1280px) {
+  .leiste { position: fixed; right: 0; top: 50%; translate: 0 -50%; width: var(--rand); display: grid; gap: 9px; justify-items: center; padding: 8px 0; z-index: 50; }
+  .pre-an .leiste { visibility: hidden; }
+  .leiste-weg { position: absolute; right: 3px; top: 0; bottom: 0; width: 1px; background: var(--linie); }
+  .leiste-weg i { position: absolute; inset: 0; background: var(--akzent); transform-origin: 50% 0; transform: scaleY(var(--weg, 0)); }
+  .leiste a { position: relative; display: block; width: 14px; height: 9px; text-decoration: none; }
+  .leiste a::before { content: ''; position: absolute; left: 3px; right: 3px; top: 4px; height: 1px; background: var(--grau); transition: all 0.2s ease; }
+  .leiste a.aktiv::before { left: 0; right: 0; top: 3px; height: 3px; background: var(--akzent); }
+  .leiste a span { position: absolute; right: calc(100% + 6px); top: 50%; translate: 0 -50%; padding: 1px 6px; background: var(--feld-grau); color: var(--akzent-text); font-size: 0.625rem; white-space: nowrap; opacity: 0; pointer-events: none; }
+  .leiste a:hover span, .leiste a:focus-visible span { opacity: 1; }
+}
+
+/* ---- Lightbox der Galerien und Bildreihen (PhotoSwipe) im Planblatt-Stil ---- */
+.pswp {
+  --pswp-bg: #eeede8;
+  --pswp-placeholder-bg: #d6d5cf;
+  --pswp-root-z-index: 950; /* unter dem eigenen Kursor (1000), über allem anderen */
+  --pswp-icon-color: #3a3a3a;
+  --pswp-icon-color-secondary: #eeede8;
+  --pswp-icon-stroke-color: #eeede8;
+  --pswp-icon-stroke-width: 1px;
+  --pswp-error-text-color: #3a3a3a;
+}
+.pswp__counter { font-family: var(--mono); font-size: 0.6875rem; color: var(--text); text-shadow: none; opacity: 1; }
+.reihe-picture { display: contents; } /* Runde 8a: <picture> der Bildreihe ohne eigene Box */

@@ -1,0 +1,30 @@
+---
+// Rechtliche Seiten (Lauf 1, G6): neutral gestaltet (Anthrazit), einspaltiger Lesetext, Kopfzeile wie auf Über mich/Kontakt.
+import Blatt from './Blatt.astro';
+interface Props { titel: string; beschreibung: string }
+const { titel, beschreibung } = Astro.props;
+---
+
+<Blatt titel={`${titel} – Jo Chirchietti – Architektur, Köln`} beschreibung={beschreibung} projekt="neutral" preloader={false}>
+  <main>
+    <section class="blatt um recht">
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <p class="mono recht-label"><a href="/">Start</a> / {titel}</p>
+      <h1 class="titel recht-titel">{titel}</h1>
+      <div class="recht-text"><slot /></div>
+    </section>
+  </main>
+</Blatt>
+
+<style is:global>
+  .recht { min-height: 70svh; padding: calc(var(--rand) + var(--kopf) + 2 * var(--grid)) calc(var(--rand) + var(--grid)) calc(var(--rand) + 2 * var(--grid)); }
+  .recht-label { margin: 0 0 6px; color: var(--grau); }
+  .recht-label a { color: inherit; }
+  .recht-titel { margin: 0 0 var(--grid); font-size: clamp(2rem, 5vw, 4rem); }
+  .recht-text { max-width: 44rem; font-size: 1rem; line-height: 1.55; }
+  .recht-text h2 { margin: calc(1.5 * var(--grid)) 0 8px; font-size: 1.125rem; font-weight: 700; line-height: 1.25; }
+  .recht-text p { margin: 0 0 0.8em; }
+  .recht-text ul { margin: 0 0 0.8em; padding-left: 1.2em; }
+  .recht-text a { color: var(--text); text-decoration-color: var(--gelb); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .recht-stand { margin-top: calc(1.5 * var(--grid)); color: var(--grau); }
+</style>

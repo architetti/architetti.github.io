@@ -1,0 +1,36 @@
+﻿---
+// Radfahrer (URZELLE): Maria und José auf dem Lageplan M 1:500 (09-platz). Eigene Pixel-Figuren in Schwarz-Weiß im Retro-Spielstil
+// (leicht von oben, zwei Tritt-Bilder, Wippen, Bewegung in kleinen Schritten). Die Ebene wird per Skript in den ruhenden Platz
+// (.lp-ende in UrzLageplan.astro) gehängt und liegt damit über dem Plan und bewegt sich mit ihm.
+// Ablauf, Figuren und Wegpunkte (Liste WEGE): src/scripts/radfahrer.ts · Größe (PIXEL): src/scripts/retro.ts.
+// Schalter: src/data/rad.ts (RAD) bzw. ?rad=aus. Bei RAD = 'aus' rendert diese Komponente nichts → alles wie vorher.
+import { RAD } from '../data/rad';
+import '../styles/retro.css'; // gemeinsamer Stil der Sprechblasen (auch Auto)
+
+interface Props { bild: ImageMetadata }
+const { bild } = Astro.props;
+---
+
+{RAD === 'an' && (
+  <div class="rad-ebene" data-rad-ebene data-b={bild.width} data-h={bild.height} aria-hidden="true" hidden>
+    <div class="rad-figur" data-rad="maria"></div>
+    <div class="rad-figur" data-rad="jose"></div>
+    <p class="retro-blase" data-blase="ring"></p>
+    <p class="retro-blase" data-blase="maria"></p>
+    <p class="retro-blase" data-blase="jose"></p>
+  </div>
+)}
+
+<style is:global>
+  .rad-ebene { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  /* Pixel-Figur: scharfe Pixel, dünner weißer Rand, damit sie auf Dächern und Straßen lesbar bleibt */
+  .rad-figur { position: absolute; left: 0; top: 0; will-change: transform; filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff); }
+  .rad-figur svg { display: block; shape-rendering: crispEdges; }
+  /* Sprechblasen: gemeinsamer Stil in styles/retro.css (.retro-blase) */
+  .retro-blase[data-blase="ring"] { left: 50%; top: 50%; transform-origin: 50% 50%; }
+  @media (prefers-reduced-motion: reduce) { .rad-ebene { display: none; } }
+</style>
+
+<script>
+  import '../scripts/radfahrer';
+</script>

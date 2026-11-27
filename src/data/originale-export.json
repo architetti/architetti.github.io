@@ -1,0 +1,989 @@
+{
+ "urzelle": {
+  "11": {
+   "key": "11",
+   "uebersprungen": "kein Gewinn (1.00×, Original 767 px lang)"
+  },
+  "12": {
+   "key": "12",
+   "uebersprungen": "kein Gewinn (1.00×, Original 1200 px lang)"
+  },
+  "13": {
+   "key": "13",
+   "uebersprungen": "kein Gewinn (1.00×, Original 1200 px lang)"
+  },
+  "14": {
+   "key": "14",
+   "uebersprungen": "kein Gewinn (1.00×, Original 1201 px lang)"
+  },
+  "06-iso": {
+   "key": "06-iso",
+   "datei": "Pikto_Bestand.pdf",
+   "seite": 1,
+   "inlier": 881,
+   "rahmen": {
+    "P0": [
+     310.49142649287245,
+     169.64374334408808
+    ],
+    "P1": [
+     544.8917922162794,
+     169.93707920446508
+    ],
+    "P2": [
+     310.886354102808,
+     368.72784369157307
+    ]
+   },
+   "seitePt": [
+    842,
+    595
+   ],
+   "alt": "373×316",
+   "neu": "1600×1355",
+   "format": "jpg",
+   "kb": 241,
+   "gewinn": 4.3,
+   "farbabweichung": 4.5,
+   "texte": 0,
+   "sek": 0.6
+  },
+  "06-schwarzplan": {
+   "key": "06-schwarzplan",
+   "datei": "SW_Zanders.pdf",
+   "seite": 1,
+   "inlier": 937,
+   "rahmen": {
+    "P0": [
+     2.341177167219254,
+     0.5038591893565085
+    ],
+    "P1": [
+     512.6245624410618,
+     0.8032273029259648
+    ],
+    "P2": [
+     1.481259601856383,
+     508.49919160108254
+    ]
+   },
+   "seitePt": [
+    842,
+    595
+   ],
+   "alt": "855×850",
+   "neu": "3200×3181",
+   "format": "jpg",
+   "kb": 886,
+   "gewinn": 3.7,
+   "farbabweichung": 3.8,
+   "texte": 0,
+   "sek": 1.4
+  },
+  "09-lage": {
+   "key": "09-lage",
+   "datei": "Plätze Pikto.pdf",
+   "seite": 1,
+   "inlier": 633,
+   "alt": "400×466",
+   "neu": "1600×1864",
+   "format": "jpg",
+   "kb": 169,
+   "gewinn": 4,
+   "farbabweichung": 6.4,
+   "texte": 0,
+   "sek": 0.5
+  },
+  "zeichnung": {
+   "key": "zeichnung",
+   "datei": "SEK_Projektentwurf1_WS22-23_S4.pdf",
+   "seite": 1,
+   "inlier": 938,
+   "alt": "400×272",
+   "neu": "1600×1088",
+   "format": "jpg",
+   "kb": 183,
+   "gewinn": 4,
+   "farbabweichung": 10.6,
+   "texte": 43,
+   "sek": 0.9
+  },
+  "04-grund": {
+   "key": "04-grund",
+   "datei": "Erschließung.pdf",
+   "seite": 1,
+   "inlier": 359,
+   "alt": "1280×962",
+   "neu": "3200×2405",
+   "format": "jpg",
+   "kb": 488,
+   "gewinn": 2.5,
+   "farbabweichung": 9.8,
+   "texte": 0,
+   "sek": 1.1
+  },
+  "04-rein": {
+   "key": "04-rein",
+   "datei": "Erschließung.pdf",
+   "seite": 1,
+   "inlier": 963,
+   "alt": "1280×962",
+   "neu": "3200×2405",
+   "format": "jpg",
+   "kb": 664,
+   "gewinn": 2.5,
+   "farbabweichung": 9.6,
+   "texte": 0,
+   "svgPfade": 9,
+   "sek": 1.2
+  },
+  "08-iso": {
+   "key": "08-iso",
+   "datei": "07 Pikto Nutzungen.pdf",
+   "seite": 1,
+   "inlier": 881,
+   "rahmen": {
+    "P0": [
+     646.0228529857449,
+     250.57748668817618
+    ],
+    "P1": [
+     1114.8235844325588,
+     251.16415840893018
+    ],
+    "P2": [
+     646.812708205616,
+     648.7456873831461
+    ]
+   },
+   "seitePt": [
+    1684,
+    1191
+   ],
+   "rahmenVon": "06-iso",
+   "alt": "373×316",
+   "neu": "1600×1355",
+   "format": "jpg",
+   "kb": 311,
+   "gewinn": 4.3,
+   "farbabweichung": 16.9,
+   "texte": 12,
+   "sek": 0.3
+  },
+  "08-schwarzplan": {
+   "key": "08-schwarzplan",
+   "datei": "SW_Entwurf.pdf",
+   "seite": 1,
+   "inlier": 937,
+   "rahmen": {
+    "P0": [
+     2.341177167219254,
+     0.5038591893565085
+    ],
+    "P1": [
+     512.6245624410618,
+     0.8032273029259648
+    ],
+    "P2": [
+     1.481259601856383,
+     508.49919160108254
+    ]
+   },
+   "seitePt": [
+    842,
+    595
+   ],
+   "rahmenWie": "06-schwarzplan",
+   "alt": "855×850",
+   "neu": "3200×3181",
+   "format": "jpg",
+   "kb": 1010,
+   "gewinn": 3.7,
+   "farbabweichung": 9.8,
+   "texte": 0,
+   "sek": 1.1
+  },
+  "09-foto": {
+   "key": "09-foto",
+   "datei": "SEK_Projektentwurf1_WS22-23_S4.pdf",
+   "seite": 1,
+   "inlier": 938,
+   "alt": "400×272",
+   "neu": "1600×1088",
+   "format": "jpg",
+   "kb": 183,
+   "gewinn": 4,
+   "farbabweichung": 10.6,
+   "texte": 43,
+   "sek": 0.8
+  },
+  "09-platz": {
+   "key": "09-platz",
+   "datei": "Lageplan 1000.pdf",
+   "seite": 1,
+   "inlier": 981,
+   "alt": "862×758",
+   "neu": "3200×2814",
+   "format": "jpg",
+   "kb": 787,
+   "gewinn": 3.7,
+   "farbabweichung": 6.8,
+   "texte": 0,
+   "sek": 1.3
+  },
+  "10-rein": {
+   "key": "10-rein",
+   "datei": "SEK_Projektentwurf1_WS22-23_Entwurf.pdf",
+   "seite": 1,
+   "inlier": 770,
+   "alt": "1280×962",
+   "neu": "4800×3608",
+   "format": "jpg",
+   "kb": 2526,
+   "gewinn": 3.8,
+   "farbabweichung": 7.7,
+   "texte": 118,
+   "sek": 8.3
+  },
+  "pikto-05-1": {
+   "key": "pikto-05-1",
+   "datei": "Präsentation_Städtebau Entwurf_kleine größe_Piktos.pdf",
+   "seite": 1,
+   "inlier": 80,
+   "alt": "248×280",
+   "neu": "1417×1600",
+   "format": "png",
+   "kb": 64,
+   "gewinn": 5.7,
+   "farbabweichung": 12.3,
+   "texte": 5,
+   "sek": 0.7
+  },
+  "pikto-05-2": {
+   "key": "pikto-05-2",
+   "datei": "Präsentation_Städtebau Entwurf_kleine größe_Piktos.pdf",
+   "seite": 1,
+   "inlier": 219,
+   "alt": "248×280",
+   "neu": "1417×1600",
+   "format": "png",
+   "kb": 108,
+   "gewinn": 5.7,
+   "farbabweichung": 12,
+   "texte": 5,
+   "sek": 0.3
+  },
+  "pikto-05-3": {
+   "key": "pikto-05-3",
+   "datei": "Präsentation_Städtebau Entwurf_kleine größe_Piktos.pdf",
+   "seite": 1,
+   "inlier": 221,
+   "alt": "248×280",
+   "neu": "1417×1600",
+   "format": "png",
+   "kb": 47,
+   "gewinn": 5.7,
+   "farbabweichung": 6.9,
+   "texte": 5,
+   "sek": 0.2
+  },
+  "03": {
+   "key": "03",
+   "datei": "Präsentation_Städtebau Entwurf_kleine größe_Pikots 2.pdf",
+   "seite": 1,
+   "inlier": 177,
+   "rahmen": {
+    "P0": [
+     218.31581391121225,
+     475.0891169715009
+    ],
+    "P1": [
+     1381.690440861871,
+     476.931006269426
+    ],
+    "P2": [
+     219.92430317607514,
+     694.7155462800976
+    ]
+   },
+   "seitePt": [
+    1701,
+    1134
+   ],
+   "alt": "927×157",
+   "neu": "3200×542",
+   "format": "png",
+   "kb": 42,
+   "gewinn": 3.5,
+   "farbabweichung": 4.3,
+   "texte": 3,
+   "sek": 0.5
+  },
+  "09-platz-s4": {
+   "key": "09-platz",
+   "datei": "SEK_Projektentwurf1_WS22-23_S4.pdf",
+   "seite": 1,
+   "inlier": 181,
+   "rahmen": {
+    "P0": [
+     44.73590481681616,
+     1500.6605626273267
+    ],
+    "P1": [
+     1112.2123550703611,
+     1499.3682814384451
+    ],
+    "P2": [
+     49.920353057095,
+     2441.879308284599
+    ]
+   },
+   "seitePt": [
+    1191,
+    3458
+   ],
+   "alt": "862×758",
+   "neu": "3200×2814",
+   "format": "jpg",
+   "kb": 797,
+   "gewinn": 3.7,
+   "farbabweichung": 7.5,
+   "texte": 43,
+   "sek": 2.3
+  }
+ },
+ "wohnen-wachsen": {
+  "10": {
+   "key": "10",
+   "datei": "Schnitt Durchlüftung_49.pdf",
+   "seite": 1,
+   "inlier": 680,
+   "alt": "2048×1024",
+   "neu": "3200×1600",
+   "format": "jpg",
+   "kb": 143,
+   "gewinn": 1.6,
+   "farbabweichung": 0.6,
+   "texte": 0,
+   "sek": 0.8
+  },
+  "11": {
+   "key": "11",
+   "datei": "Schnitt Belichtung_52.pdf",
+   "seite": 1,
+   "inlier": 1191,
+   "alt": "2048×1024",
+   "neu": "3200×1600",
+   "format": "jpg",
+   "kb": 189,
+   "gewinn": 1.6,
+   "farbabweichung": 1.1,
+   "texte": 0,
+   "sek": 0.8
+  },
+  "12": {
+   "key": "12",
+   "datei": "Schnitt Belichtung_51.pdf",
+   "seite": 1,
+   "inlier": 737,
+   "alt": "2048×1024",
+   "neu": "3200×1600",
+   "format": "jpg",
+   "kb": 126,
+   "gewinn": 1.6,
+   "farbabweichung": 1.1,
+   "texte": 0,
+   "sek": 0.8
+  },
+  "15": {
+   "key": "15",
+   "datei": "Pikto Stufen der intimität _ EG_40.pdf",
+   "seite": 1,
+   "inlier": 392,
+   "alt": "1181×1181",
+   "neu": "2359×2359",
+   "format": "jpg",
+   "kb": 159,
+   "gewinn": 2,
+   "farbabweichung": 0.9,
+   "texte": 0,
+   "sek": 0.8
+  },
+  "16": {
+   "key": "16",
+   "datei": "Pikto Stufen der intimität _ ZG_41.pdf",
+   "seite": 1,
+   "inlier": 263,
+   "alt": "1181×1181",
+   "neu": "2358×2358",
+   "format": "jpg",
+   "kb": 172,
+   "gewinn": 2,
+   "farbabweichung": 0.8,
+   "texte": 0,
+   "sek": 0.8
+  },
+  "17": {
+   "key": "17",
+   "datei": "Pikto Stufen der intimität _ 1. OG_42.pdf",
+   "seite": 1,
+   "inlier": 270,
+   "alt": "1181×1181",
+   "neu": "2361×2361",
+   "format": "jpg",
+   "kb": 195,
+   "gewinn": 2,
+   "farbabweichung": 1.2,
+   "texte": 0,
+   "sek": 0.8
+  },
+  "18": {
+   "key": "18",
+   "datei": "Pikto Stufen der intimität _ 2. OG_43.pdf",
+   "seite": 1,
+   "inlier": 334,
+   "alt": "1181×1181",
+   "neu": "2362×2362",
+   "format": "jpg",
+   "kb": 169,
+   "gewinn": 2,
+   "farbabweichung": 1,
+   "texte": 0,
+   "sek": 0.8
+  },
+  "19": {
+   "key": "19",
+   "datei": "Pikto Stufen der intimität _ 3. OG_44.pdf",
+   "seite": 1,
+   "inlier": 275,
+   "alt": "1181×1181",
+   "neu": "2363×2363",
+   "format": "jpg",
+   "kb": 155,
+   "gewinn": 2,
+   "farbabweichung": 1.5,
+   "texte": 0,
+   "sek": 0.8
+  },
+  "20": {
+   "key": "20",
+   "datei": "500 Orientierung_56.pdf",
+   "seite": 1,
+   "inlier": 481,
+   "rahmen": {
+    "P0": [
+     -0.4277594799988275,
+     0.16622803469338746
+    ],
+    "P1": [
+     851.0624492101069,
+     -0.23400927947449424
+    ],
+    "P2": [
+     0.3873301052823262,
+     849.4879339723599
+    ]
+   },
+   "seitePt": [
+    850,
+    850
+   ],
+   "rahmenWie": "21",
+   "alt": "2048×2048",
+   "neu": "3200×3200",
+   "format": "jpg",
+   "kb": 462,
+   "gewinn": 1.6,
+   "farbabweichung": 0.9,
+   "texte": 0,
+   "sek": 1.3
+  },
+  "21": {
+   "key": "21",
+   "datei": "500 Erschließung_54.pdf",
+   "seite": 1,
+   "inlier": 481,
+   "rahmen": {
+    "P0": [
+     -0.4277594799988275,
+     0.16622803469338746
+    ],
+    "P1": [
+     851.0624492101069,
+     -0.23400927947449424
+    ],
+    "P2": [
+     0.3873301052823262,
+     849.4879339723599
+    ]
+   },
+   "seitePt": [
+    850,
+    850
+   ],
+   "alt": "2048×2048",
+   "neu": "3200×3200",
+   "format": "jpg",
+   "kb": 453,
+   "gewinn": 1.6,
+   "farbabweichung": 1.1,
+   "texte": 0,
+   "sek": 1.8
+  },
+  "22": {
+   "key": "22",
+   "datei": "500 Schwelle_55.pdf",
+   "seite": 1,
+   "inlier": 481,
+   "rahmen": {
+    "P0": [
+     -0.4277594799988275,
+     0.16622803469338746
+    ],
+    "P1": [
+     851.0624492101069,
+     -0.23400927947449424
+    ],
+    "P2": [
+     0.3873301052823262,
+     849.4879339723599
+    ]
+   },
+   "seitePt": [
+    850,
+    850
+   ],
+   "rahmenWie": "21",
+   "alt": "2048×2048",
+   "neu": "3200×3200",
+   "format": "jpg",
+   "kb": 361,
+   "gewinn": 1.6,
+   "farbabweichung": 0.7,
+   "texte": 0,
+   "sek": 1.3
+  },
+  "23": {
+   "key": "23",
+   "datei": "Grundrisse 200_32.pdf",
+   "seite": 1,
+   "inlier": 531,
+   "alt": "1280×1155",
+   "neu": "4800×4331",
+   "format": "jpg",
+   "kb": 1095,
+   "gewinn": 3.8,
+   "farbabweichung": 1.4,
+   "texte": 40,
+   "sek": 2.6
+  },
+  "24": {
+   "key": "24",
+   "datei": "Ansicht Ost 200_25.pdf",
+   "seite": 1,
+   "inlier": 1005,
+   "alt": "2048×1024",
+   "neu": "4800×2400",
+   "format": "jpg",
+   "kb": 1099,
+   "gewinn": 2.3,
+   "farbabweichung": 1.5,
+   "texte": 0,
+   "sek": 2.1
+  },
+  "25": {
+   "key": "25",
+   "datei": "Schnitt B_27.pdf",
+   "seite": 1,
+   "inlier": 1305,
+   "alt": "2048×1024",
+   "neu": "4800×2400",
+   "format": "jpg",
+   "kb": 637,
+   "gewinn": 2.3,
+   "farbabweichung": 1,
+   "texte": 0,
+   "sek": 1.8
+  },
+  "26": {
+   "key": "26",
+   "datei": "Schnitt A_26.pdf",
+   "seite": 1,
+   "inlier": 1321,
+   "alt": "2048×1024",
+   "neu": "4800×2400",
+   "format": "jpg",
+   "kb": 706,
+   "gewinn": 2.3,
+   "farbabweichung": 1.3,
+   "texte": 0,
+   "sek": 1.8
+  },
+  "27": {
+   "key": "27",
+   "datei": "Ansicht Nord 200_24.pdf",
+   "seite": 1,
+   "inlier": 1090,
+   "alt": "2048×1024",
+   "neu": "4800×2400",
+   "format": "jpg",
+   "kb": 1014,
+   "gewinn": 2.3,
+   "farbabweichung": 1.1,
+   "texte": 0,
+   "sek": 1.9
+  },
+  "30": {
+   "key": "30",
+   "datei": "Detail_35.pdf",
+   "seite": 1,
+   "inlier": 957,
+   "alt": "682×2047",
+   "neu": "1066×3200",
+   "format": "jpg",
+   "kb": 424,
+   "gewinn": 1.6,
+   "farbabweichung": 4.5,
+   "texte": 0,
+   "sek": 4.3
+  },
+  "02": {
+   "key": "02",
+   "datei": "Lageplan 1000_62.pdf",
+   "seite": 1,
+   "inlier": 843,
+   "alt": "1040×1040",
+   "neu": "4800×4800",
+   "format": "jpg",
+   "kb": 1127,
+   "gewinn": 4.6,
+   "farbabweichung": 1,
+   "texte": 0,
+   "sek": 3
+  },
+  "03": {
+   "key": "03",
+   "datei": "Ansicht SÜD 100_21.pdf",
+   "seite": 1,
+   "inlier": 807,
+   "alt": "2048×974",
+   "neu": "4800×2283",
+   "format": "jpg",
+   "kb": 936,
+   "gewinn": 2.3,
+   "farbabweichung": 5.5,
+   "texte": 0,
+   "sek": 3.1
+  },
+  "04": {
+   "key": "04",
+   "datei": "Ansicht WEST 100_22.pdf",
+   "seite": 1,
+   "inlier": 1251,
+   "alt": "2048×974",
+   "neu": "4800×2283",
+   "format": "jpg",
+   "kb": 1075,
+   "gewinn": 2.3,
+   "farbabweichung": 0.9,
+   "texte": 0,
+   "sek": 3.5
+  },
+  "05": {
+   "key": "05",
+   "datei": "2. OG 100_30.pdf",
+   "seite": 1,
+   "inlier": 689,
+   "alt": "1280×1280",
+   "neu": "3200×3200",
+   "format": "jpg",
+   "kb": 859,
+   "gewinn": 2.5,
+   "farbabweichung": 1.3,
+   "texte": 14,
+   "sek": 2.7
+  },
+  "06": {
+   "key": "06",
+   "datei": "2000 Platz Erschließung_58.pdf",
+   "seite": 1,
+   "inlier": 915,
+   "rahmen": {
+    "P0": [
+     -1.6923733746030678,
+     -0.8363883718026867
+    ],
+    "P1": [
+     567.6658487183711,
+     -0.13844196920448518
+    ],
+    "P2": [
+     0.703282791864175,
+     424.47536918563486
+    ]
+   },
+   "seitePt": [
+    567,
+    425
+   ],
+   "rahmenWie": "07",
+   "alt": "2048×1536",
+   "neu": "3200×2400",
+   "format": "jpg",
+   "kb": 531,
+   "gewinn": 1.6,
+   "farbabweichung": 6.4,
+   "texte": 0,
+   "sek": 1
+  },
+  "07": {
+   "key": "07",
+   "datei": "Nolliplan 2000_63.pdf",
+   "seite": 1,
+   "inlier": 915,
+   "rahmen": {
+    "P0": [
+     -1.6923733746030678,
+     -0.8363883718026867
+    ],
+    "P1": [
+     567.6658487183711,
+     -0.13844196920448518
+    ],
+    "P2": [
+     0.703282791864175,
+     424.47536918563486
+    ]
+   },
+   "seitePt": [
+    567,
+    425
+   ],
+   "alt": "2048×1536",
+   "neu": "3200×2400",
+   "format": "jpg",
+   "kb": 275,
+   "gewinn": 1.6,
+   "farbabweichung": 6.3,
+   "texte": 0,
+   "sek": 1.3
+  },
+  "08": {
+   "key": "08",
+   "datei": "2000 Platz Zusammenspiel_59.pdf",
+   "seite": 1,
+   "inlier": 915,
+   "rahmen": {
+    "P0": [
+     -1.6923733746030678,
+     -0.8363883718026867
+    ],
+    "P1": [
+     567.6658487183711,
+     -0.13844196920448518
+    ],
+    "P2": [
+     0.703282791864175,
+     424.47536918563486
+    ]
+   },
+   "seitePt": [
+    567,
+    425
+   ],
+   "rahmenWie": "07",
+   "alt": "2048×1536",
+   "neu": "3200×2400",
+   "format": "jpg",
+   "kb": 397,
+   "gewinn": 1.6,
+   "farbabweichung": 6.2,
+   "texte": 0,
+   "sek": 0.9
+  },
+  "09": {
+   "key": "09",
+   "datei": "Schnitt Luftzug_50.pdf",
+   "seite": 1,
+   "inlier": 964,
+   "alt": "2048×1024",
+   "neu": "3200×1600",
+   "format": "jpg",
+   "kb": 213,
+   "gewinn": 1.6,
+   "farbabweichung": 1.3,
+   "texte": 0,
+   "sek": 0.9
+  }
+ },
+ "freitreppe-ebertplatz": {
+  "13": {
+   "key": "13",
+   "datei": "Picto_03.pdf",
+   "seite": 1,
+   "inlier": 167,
+   "alt": "810×677",
+   "neu": "3200×2675",
+   "format": "jpg",
+   "kb": 400,
+   "gewinn": 4,
+   "farbabweichung": 4,
+   "texte": 0,
+   "sek": 1.5
+  },
+  "14": {
+   "key": "14",
+   "datei": "Picto_02_Isometric.pdf",
+   "seite": 1,
+   "inlier": 1293,
+   "alt": "1280×1068",
+   "neu": "2984×2490",
+   "format": "jpg",
+   "kb": 340,
+   "gewinn": 2.3,
+   "farbabweichung": 1.7,
+   "texte": 0,
+   "sek": 1.1
+  },
+  "15": {
+   "key": "15",
+   "datei": "Picto_06_laufen_sitzen.pdf",
+   "seite": 1,
+   "inlier": 1312,
+   "alt": "1280×1068",
+   "neu": "3200×2670",
+   "format": "jpg",
+   "kb": 374,
+   "gewinn": 2.5,
+   "farbabweichung": 1,
+   "texte": 2,
+   "sek": 1.3
+  },
+  "16": {
+   "key": "16",
+   "datei": "Picto_04.pdf",
+   "seite": 1,
+   "inlier": 147,
+   "alt": "774×646",
+   "neu": "3096×2584",
+   "format": "jpg",
+   "kb": 116,
+   "gewinn": 4,
+   "farbabweichung": 1,
+   "texte": 0,
+   "sek": 0.9
+  },
+  "17": {
+   "key": "17",
+   "datei": "Perspektive_Treppe_1701.pdf",
+   "seite": 1,
+   "inlier": 1374,
+   "alt": "2048×1451",
+   "neu": "3200×2267",
+   "format": "jpg",
+   "kb": 301,
+   "gewinn": 1.6,
+   "farbabweichung": 0.4,
+   "texte": 0,
+   "sek": 1.3
+  },
+  "18": {
+   "key": "18",
+   "datei": "230114_WS2223_WM_InterventionEbertplatz_rhino6_master_GRUNDRISS_ANSICHT_SCHNITT_FERTIG.pdf",
+   "seite": 1,
+   "inlier": 1290,
+   "alt": "2048×1448",
+   "neu": "4800×3394",
+   "format": "jpg",
+   "kb": 1259,
+   "gewinn": 2.3,
+   "farbabweichung": 1.5,
+   "texte": 0,
+   "sek": 3.6
+  },
+  "19": {
+   "key": "19",
+   "datei": "PerspektiveLichthofe_1701.pdf",
+   "seite": 1,
+   "inlier": 1346,
+   "alt": "2048×1513",
+   "neu": "3200×2364",
+   "format": "jpg",
+   "kb": 421,
+   "gewinn": 1.6,
+   "farbabweichung": 0.7,
+   "texte": 0,
+   "sek": 1.4
+  },
+  "20": {
+   "key": "20",
+   "datei": "Perspektive_Podeste_1701.pdf",
+   "seite": 1,
+   "inlier": 1394,
+   "alt": "2048×1447",
+   "neu": "3200×2261",
+   "format": "jpg",
+   "kb": 197,
+   "gewinn": 1.6,
+   "farbabweichung": 0.3,
+   "texte": 0,
+   "sek": 1.2
+  },
+  "21": {
+   "key": "21",
+   "datei": "230114_WS2223_WM_InterventionEbertplatz_rhino6_master_GRUNDRISS_Fertig.pdf",
+   "seite": 1,
+   "inlier": 1255,
+   "alt": "1280×871",
+   "neu": "3200×2178",
+   "format": "jpg",
+   "kb": 1315,
+   "gewinn": 2.5,
+   "farbabweichung": 1.4,
+   "texte": 1,
+   "sek": 2.4
+  },
+  "54": {
+   "key": "54",
+   "datei": "A3_Grundriss_1_200.pdf",
+   "seite": 1,
+   "inlier": 771,
+   "alt": "946×748",
+   "neu": "3784×2992",
+   "format": "jpg",
+   "kb": 611,
+   "gewinn": 4,
+   "farbabweichung": 2.7,
+   "texte": 2,
+   "sek": 1.5
+  },
+  "02": {
+   "key": "02",
+   "datei": "Isometrie_Gesamt_1701.pdf",
+   "seite": 1,
+   "inlier": 1144,
+   "alt": "1280×1406",
+   "neu": "2913×3200",
+   "format": "jpg",
+   "kb": 378,
+   "gewinn": 2.3,
+   "farbabweichung": 1.3,
+   "texte": 0,
+   "sek": 1.7
+  },
+  "03": {
+   "key": "03",
+   "datei": "Picto_01.pdf",
+   "seite": 1,
+   "inlier": 503,
+   "alt": "1280×428",
+   "neu": "3200×1070",
+   "format": "jpg",
+   "kb": 302,
+   "gewinn": 2.5,
+   "farbabweichung": 2.7,
+   "texte": 0,
+   "sek": 0.9
+  }
+ }
+}

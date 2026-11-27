@@ -1,0 +1,100 @@
+---
+// Runde 8a/8b (FREITREPPE): Fertige Treppe 85–93 – „Öffnen + Querband“, Abschluss der Seitenmitte.
+//  A  Das erste Foto (Runde 8b: das erste Querformat, 86) öffnet sich beim Hereinscrollen aus einem kleineren Rahmen auf
+//     volle Größe – NICHT beschnitten: volle Breite, soweit die Höhe der Bühne reicht, sonst volle Bühnenhöhe
+//     (nur transform: scale). Läuft schon, während der Abschnitt hereinkommt → kein leerer Vorlauf.
+//  B  Danach heftet der Abschnitt kurz an und die übrigen Fotos laufen beim Scrollen seitlich durch (bündige Höhe, nicht
+//     beschnitten). Alles hängt am Scrollen (scrub) → läuft rückwärts, schnelles Scrollen wird nicht blockiert.
+// Ab 900 px mit Bewegung. Sonst (reduzierte Bewegung, Handy, ohne JS): erstes Foto groß, darunter die übrigen als bündige Reihe.
+import { Image } from 'astro:assets';
+import { breiten } from '../scripts/bildbreiten';
+interface Bild { nr: string; bild: ImageMetadata; alt: string }
+interface Props { erst: Bild; rest: Bild[]; name: string; nachweis?: string; id?: string }
+const { erst, rest, name, nachweis, id } = Astro.props;
+const ar0 = erst.bild.width / erst.bild.height;
+---
+
+<section class="blatt kapitel ft-fertig" id={id} data-fertig style={`--ar0:${ar0.toFixed(4)}`}>
+  <div class="ff-buehne">
+    <div class="ff-zug">
+      <div class="ff-erst">
+        <div class="ff-rahmen">
+          <Image class="ff-bild" src={erst.bild} alt={erst.alt} widths={breiten(erst.bild)} sizes="(min-width: 900px) 100vw, 92vw" loading="lazy" />
+        </div>
+      </div>
+      <div class="ff-reihe">
+        {rest.map((b) => (
+          <div class="ff-foto" style={`--ar:${(b.bild.width / b.bild.height).toFixed(4)}`}>
+            <Image src={b.bild} alt={b.alt} widths={breiten(b.bild, 1600)} sizes="(min-width: 900px) 70svh, 46vw" loading="lazy" />
+          </div>
+        ))}
+      </div>
+    </div>
+    <p class="mono ft-zeile ff-zeile"><span>{name}</span>{nachweis && <span>{nachweis}</span>}</p>
+  </div>
+</section>
+
+<style is:global>
+  /* ---- Grundzustand: erstes Foto groß (ganz, mittig), darunter die übrigen als bündige Reihe ---- */
+  .ff-erst { margin: 0 auto; width: min(100%, (100svh - 2 * var(--rand) - 3 * var(--grid)) * var(--ar0)); }
+  .ff-rahmen { position: relative; aspect-ratio: var(--ar0); }
+  .ff-bild { display: block; width: 100%; height: 100%; }
+  .ff-reihe { display: flex; gap: calc(var(--grid) / 2); margin-top: calc(var(--grid) / 2); }
+  .ff-foto { flex: var(--ar) 1 0%; min-width: 0; aspect-ratio: var(--ar); }
+  .ff-foto img { display: block; width: 100%; height: 100%; }
+  .ff-zeile { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 760px) { .ff-reihe { flex-wrap: wrap; } .ff-foto { flex: 1 1 calc(50% - var(--grid) / 4); } }
+
+  /* ---- Szene (ab 900 px mit Bewegung): Bühne = Bildschirm, Band in voller Höhe minus Bildzeile ----
+     --w1 = Endbreite des ersten Fotos: volle Breite, höchstens so breit, dass es in die Bandhöhe passt (nie beschnitten).
+     Das Band beginnt und endet mit gleichem Rand, damit das erste Foto mittig steht. */
+  .ft-fertig.szene-an { padding: 0; height: 100svh; min-height: 520px; overflow: hidden; container-type: inline-size; }
+  .szene-an .ff-buehne { --bh: calc(100svh - 3 * var(--grid)); --w1: min(100cqw, var(--bh) * var(--ar0)); position: absolute; inset: 0; }
+  .szene-an .ff-zug { position: absolute; left: 0; top: var(--grid); height: var(--bh); display: flex; gap: calc(var(--grid) / 2); padding-inline: calc((100cqw - var(--w1)) / 2); will-change: transform; }
+  .szene-an .ff-erst { flex: none; width: var(--w1); height: 100%; margin: 0; display: grid; align-items: center; }
+  .szene-an .ff-rahmen { width: 100%; aspect-ratio: var(--ar0); transform-origin: 50% 50%; }
+  .szene-an .ff-reihe { display: flex; gap: calc(var(--grid) / 2); margin: 0; height: 100%; }
+  .szene-an .ff-foto { flex: none; height: 100%; width: auto; aspect-ratio: var(--ar); }
+  .szene-an .ff-zeile { position: absolute; left: calc(var(--rand) + var(--grid)); right: calc(var(--rand) + var(--grid)); bottom: 0; height: calc(2 * var(--grid)); align-items: center; margin: 0; }
+</style>
+
+<script>
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { szeneErlaubt } from '../scripts/effekte';
+  import { szene, SCRUB } from '../scripts/szene';
+
+  const sek = document.querySelector<HTMLElement>('[data-fertig]');
+  if (sek && szeneErlaubt()) {
+    sek.classList.add('szene-an');
+    const zug = sek.querySelector<HTMLElement>('.ff-zug')!;
+    const rahmen = sek.querySelector<HTMLElement>('.ff-rahmen')!;
+    const weich = (x: number) => x * x * (3 - 2 * x);
+    const S0 = 0.45; // Anfangsrahmen: 45 % der Endgröße
+    let ueber = 0, a = 0, b = 0, alt = '';
+    // Maße nur beim Vermessen (refresh)
+    const messen = () => { ueber = Math.max(0, zug.scrollWidth - sek.clientWidth); }; // so weit läuft das Band
+    const zeige = () => {
+      const s = S0 + (1 - S0) * weich(a);
+      const x = -ueber * b;
+      const schluessel = `${s.toFixed(4)}${x.toFixed(1)}`;
+      if (schluessel === alt) return;
+      alt = schluessel;
+      rahmen.style.transform = `scale(${s.toFixed(4)})`;
+      zug.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+    };
+    messen();
+    // B: angeheftet, Band läuft seitlich (Scrollweg = 55 % der Bandstrecke → kurz)
+    szene({
+      trigger: sek, laenge: () => { messen(); return Math.max(0.4 * window.innerHeight, 0.55 * ueber); }, ende: 1,
+      messen, zeige: (t) => { b = t; zeige(); },
+      ebenen: [zug, rahmen],
+      bilder: Array.from(sek.querySelectorAll<HTMLImageElement>('img')),
+    });
+    // A: Öffnen, während der Abschnitt hereinkommt (Oberkante 85 % → 0 % der Fensterhöhe)
+    ScrollTrigger.create({
+      trigger: sek.parentElement!, start: 'top 85%', end: 'top top', scrub: SCRUB,
+      onUpdate: (s) => { a = s.progress; zeige(); }, onRefresh: (s) => { messen(); a = s.progress; zeige(); },
+    });
+    messen(); zeige();
+  }
+</script>

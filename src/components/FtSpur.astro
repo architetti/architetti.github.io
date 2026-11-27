@@ -1,0 +1,245 @@
+---
+// Runde 8a/8b (FREITREPPE): Image Trail – Fotos 07–12 und 22–52. Eigene Fläche ohne Text; bewegt man die Maus darüber,
+// erscheinen die Fotos der Reihe nach als Spur hinter der Maus und verblassen VOLLSTÄNDIG (nur transform + opacity).
+// Runde 8b: Fotos bleiben ganz innerhalb der Fläche (Lage begrenzt); höchstens 4 gleichzeitig sichtbar (das älteste blendet
+// sofort weich aus). Maus gedrückt halten: das oberste Foto unter der Maus wird groß (ganz im Fenster) und bleibt stehen,
+// bis man loslässt – solange keine neuen Fotos; beim Loslassen schrumpft es weich zurück und verblasst normal.
+// Tastatur: Fokus auf der Fläche, Enter/Leertaste zeigt das zuletzt gezeigte Foto groß, Esc schließt.
+// Beim ersten Erreichen zieht eine kurze Spur von selbst über die Fläche (zeigt, dass hier etwas passiert).
+// Läuft nur, solange die Fläche sichtbar ist. Ohne Maus (Touch) und bei reduzierter Bewegung: ruhige Reihe
+// (waagerecht blätterbar). Bildschirmleser: immer die Liste der Fotos mit Alt-Texten (die Spur selbst ist dekorativ).
+import { Image, getImage } from 'astro:assets';
+interface Bild { nr: string; bild: ImageMetadata; alt: string }
+interface Props { bilder: Bild[]; name: string; id?: string }
+const { bilder, name, id } = Astro.props;
+// Spur-Bilder 560 px (Anzeige ca. 17 rem → 2× Pixeldichte), Großansicht bis 1600 px – beide WebP
+const spur = await Promise.all(bilder.map(async (b) => ({
+  src: (await getImage({ src: b.bild, width: Math.min(560, b.bild.width), format: 'webp' })).src,
+  gross: (await getImage({ src: b.bild, width: Math.min(1600, b.bild.width), format: 'webp' })).src,
+  ar: b.bild.width / b.bild.height,
+})));
+---
+
+<figure class="ft-spur" id={id} data-spur={JSON.stringify(spur)}>
+  <div class="fs-flaeche" role="img" aria-label={`${name}: Fotospur – Maus bewegen; gedrückt halten oder Enter zeigt ein Foto groß, Esc schließt.`}></div>
+  <ul class="fs-liste" aria-label={name} tabindex="0">
+    {bilder.map((b) => (
+      <li style={`--ar:${(b.bild.width / b.bild.height).toFixed(4)}`}><Image src={b.bild} alt={b.alt} widths={[240, 360, 480].filter((w) => w < b.bild.width).concat(Math.min(720, b.bild.width))} sizes="(min-width: 900px) 15rem, 40vw" loading="lazy" /></li>
+    ))}
+  </ul>
+  <figcaption class="mono ft-zeile"><span>{name}</span></figcaption>
+</figure>
+
+<style is:global>
+  .ft-spur { margin: 0; }
+  /* Grundzustand (Touch, reduzierte Bewegung, ohne JS): ruhige Reihe, waagerecht blätterbar */
+  .fs-flaeche { display: none; }
+  .fs-liste { list-style: none; margin: 0; padding: 0 0 8px; display: flex; gap: calc(var(--grid) / 2); overflow-x: auto; scrollbar-width: thin; }
+  .fs-liste:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
+  .fs-liste li { flex: none; height: clamp(9rem, 22vw, 15rem); aspect-ratio: var(--ar); }
+  .fs-liste img { display: block; width: 100%; height: 100%; }
+  /* Spur (Maus + Bewegung): Fläche ohne Text, die Liste nur noch für Bildschirmleser */
+  .ft-spur.spur-an .fs-flaeche { display: block; position: relative; height: clamp(26rem, 64svh, 46rem); overflow: hidden; background: #fff; }
+  .ft-spur.spur-an .fs-flaeche:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
+  .ft-spur.spur-an .fs-liste { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; }
+  .fs-bild { position: absolute; left: 0; top: 0; height: clamp(10rem, 15vw, 17rem); width: auto; max-width: none; pointer-events: none; opacity: 0; will-change: transform, opacity; }
+  /* Großansicht: liegt über allem (fest im Fenster), wächst aus der Lage des Fotos (nur transform) */
+  .fs-gross { position: fixed; left: 0; top: 0; z-index: 900; pointer-events: none; transform-origin: 0 0; box-shadow: 0 18px 50px rgb(0 0 0 / 0.22); will-change: transform; }
+  .ft-spur.spur-an .ft-zeile { padding-top: 5px; }
+</style>
+
+<script>
+  import { bewegt } from '../scripts/effekte';
+  import { nurSichtbar } from '../scripts/szene';
+
+  const fig = document.querySelector<HTMLElement>('[data-spur]');
+  if (fig && bewegt() && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const liste: { src: string; gross: string; ar: number }[] = JSON.parse(fig.dataset.spur || '[]');
+    const flaeche = fig.querySelector<HTMLElement>('.fs-flaeche')!;
+    fig.classList.add('spur-an');
+    fig.querySelector('.fs-liste')?.removeAttribute('tabindex'); // Liste ist dann nur für Bildschirmleser, nicht scrollbar
+    flaeche.tabIndex = 0;
+    const MAX = 4;                    // höchstens so viele gleichzeitig sichtbar
+    const ABSTAND = 95;               // px Mausweg bis zum nächsten Foto
+    // Runde 8c: Fotos bleiben etwa doppelt so lang sichtbar. Vorher lag die Kurve EASE über der ganzen Animation – dadurch
+    // stand ein Foto nur ca. 0,15 s voll da und war nach ca. 0,65 s weg (deckend über 50 %: ca. 0,3 s). Jetzt: Zeitachse linear,
+    // jede Phase mit eigener Kurve: Erscheinen EIN, Stehen bis HALT, Verblassen AUS → deckend über 50 % ca. 0,75 s, weg nach ca. 1,1 s.
+    // Das zuletzt erschienene Foto bleibt bei stehender Maus mindestens RUHE ms voll sichtbar; kommt ein neues Foto,
+    // gilt für das vorige wieder die normale Zeit (gerechnet ab seinem Erscheinen).
+    const EIN = 200, HALT = 500, AUS = 600; // ms: erscheinen · voll sichtbar bis · verblassen
+    const RUHE = 5000;                      // ms voll sichtbar für das letzte Foto bei stehender Maus
+    let neuestes: Foto | null = null;
+    const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    type Foto = { img: HTMLImageElement; anim: Animation | null; nr: number; x: number; y: number; x0: number; y0: number; w: number; h: number; aktiv: boolean; halt: number };
+    let geladen = false, sichtbar = false, nr = 0, z = 1, letzt: { x: number; y: number } | null = null, demoLief = false, zuletzt = -1;
+    const pool: Foto[] = Array.from({ length: MAX + 2 }, () => {
+      const img = document.createElement('img');
+      img.className = 'fs-bild'; img.alt = ''; img.decoding = 'async';
+      flaeche.append(img);
+      return { img, anim: null, nr: -1, x: 0, y: 0, x0: 0, y0: 0, w: 0, h: 0, aktiv: false, halt: 0 };
+    });
+    const vorladen = () => { if (geladen) return; geladen = true; liste.forEach((b) => { const i = new Image(); i.decoding = 'async'; i.src = b.src; }); };
+    // ein Foto weich ausblenden (vom jetzigen Stand aus, bis opacity 0)
+    const weg = (p: Foto, ms = 220) => {
+      if (!p.aktiv) return;
+      const o = Number(getComputedStyle(p.img).opacity);
+      p.anim?.cancel();
+      p.aktiv = false;
+      p.anim = p.img.animate([{ transform: `translate3d(${p.x}px, ${p.y}px, 0)`, opacity: o }, { transform: `translate3d(${p.x}px, ${p.y}px, 0)`, opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
+    };
+    const aktive = () => pool.filter((p) => p.aktiv).sort((a, b) => Number(a.img.style.zIndex) - Number(b.img.style.zIndex));
+    let gross: { el: HTMLImageElement; quelle: Foto | null; von: DOMRect; anim: Animation | null } | null = null;
+    const setze = (x: number, y: number, dx: number, dy: number) => {
+      // höchstens MAX sichtbar (aktive + ausblendende): höchstens MAX − 1 aktive, das älteste blendet weich aus;
+      // von den ausblendenden bleibt höchstens eines, ältere verschwinden sofort (sind schon fast durchsichtig)
+      const an = aktive();
+      while (an.length >= MAX - 1) weg(an.shift()!, 160);
+      const blassend = pool.filter((q) => !q.aktiv && q.anim?.playState === 'running').sort((x, y) => Number(x.img.style.zIndex) - Number(y.img.style.zIndex));
+      while (blassend.length > 1) blassend.shift()!.anim!.cancel();
+      const p = pool.find((q) => !q.aktiv && (!q.anim || q.anim.playState === 'finished')) ?? pool.find((q) => !q.aktiv)!;
+      const b = liste[nr % liste.length]; p.nr = nr % liste.length; zuletzt = p.nr; nr++;
+      // das bisher neueste Foto bekommt wieder die normale Standzeit (gerechnet ab seinem Erscheinen)
+      if (neuestes && neuestes !== p) verkuerzen(neuestes);
+      neuestes = p;
+      p.anim?.cancel();
+      p.img.src = b.src;
+      p.img.style.width = ''; p.img.style.height = '';
+      const W = flaeche.clientWidth, H = flaeche.clientHeight;
+      const h0 = Math.min(p.img.offsetHeight || 220, H), w = Math.min(h0 * b.ar, W), h = w / b.ar;
+      p.img.style.width = `${w}px`; p.img.style.height = `${h}px`;
+      p.img.style.zIndex = String(z++);
+      // Mitte an der Maus, aber ganz innerhalb der Fläche (kein Abschneiden an den Rändern)
+      const x1 = Math.max(0, Math.min(W - w, x - w / 2)), y1 = Math.max(0, Math.min(H - h, y - h / 2));
+      const x0 = Math.max(0, Math.min(W - w, x1 - dx * 0.35)), y0 = Math.max(0, Math.min(H - h, y1 - dy * 0.35));
+      Object.assign(p, { x: x1, y: y1, w, h, aktiv: true });
+      // Skalierung um die Mitte (transform-origin 50 %), bleibt damit innerhalb der Fläche
+      p.img.style.transformOrigin = '50% 50%';
+      Object.assign(p, { x0, y0 });
+      animiere(p, RUHE, 0);
+    };
+    // Lauf eines Fotos: erscheinen (0 … EIN), voll sichtbar bis halt, verblassen (halt … halt + AUS); ab Zeitpunkt t
+    function animiere(p: Foto, halt: number, t: number) {
+      const D = halt + AUS;
+      const a = p.img.animate([
+        { transform: `translate3d(${p.x0}px, ${p.y0}px, 0) scale(0.92)`, opacity: 0, easing: EASE },
+        { transform: `translate3d(${p.x}px, ${p.y}px, 0) scale(1)`, opacity: 1, offset: EIN / D },
+        { transform: `translate3d(${p.x}px, ${p.y}px, 0) scale(1)`, opacity: 1, offset: halt / D, easing: 'ease-in-out' },
+        { transform: `translate3d(${p.x}px, ${p.y}px, 0) scale(0.97)`, opacity: 0 },
+      ], { duration: D, easing: 'linear', fill: 'forwards' });
+      a.currentTime = t;
+      p.anim = a; p.halt = halt;
+      a.onfinish = () => { if (p.anim === a) p.aktiv = false; };
+    }
+    // Standzeit des bisher neuesten Fotos auf die normale Zeit zurücksetzen (an derselben Stelle der Zeitachse weiter)
+    function verkuerzen(p: Foto) {
+      const a = p.anim;
+      if (!p.aktiv || !a || a.playState !== 'running') return;
+      const t = Number(a.currentTime) || 0;
+      const halt = Math.max(t, HALT);
+      if (halt >= p.halt) return; // verblasst schon bzw. keine Änderung
+      a.cancel();
+      animiere(p, halt, t);
+    }
+    const bewegen = (x: number, y: number) => {
+      if (gross) return; // während der Großansicht keine neuen Fotos
+      if (!letzt) { letzt = { x, y }; setze(x, y, 0, 0); return; }
+      const dx = x - letzt.x, dy = y - letzt.y;
+      if (Math.hypot(dx, dy) < ABSTAND) return;
+      letzt = { x, y };
+      setze(x, y, dx, dy);
+    };
+
+    // ---- Großansicht (gedrückt halten bzw. Enter) ----
+    const zeigeGross = (fotoNr: number, quelle: Foto | null) => {
+      if (gross || fotoNr < 0) return;
+      const b = liste[fotoNr];
+      const fr = flaeche.getBoundingClientRect();
+      // Ausgang: Lage des Spur-Fotos bzw. (Tastatur) Mitte der Fläche
+      const von = quelle ? new DOMRect(fr.left + quelle.x, fr.top + quelle.y, quelle.w, quelle.h)
+        : (() => { const h = Math.min(220, fr.height), w = h * b.ar; return new DOMRect(fr.left + (fr.width - w) / 2, fr.top + (fr.height - h) / 2, w, h); })();
+      // Ziel: so groß wie möglich, ganz im Fenster (Rand 4 %), um die Ausgangsmitte, an den Fensterrand geschoben
+      const VW = document.documentElement.clientWidth, VH = innerHeight, rand = Math.max(16, 0.04 * Math.min(VW, VH));
+      const zw = Math.min(VW - 2 * rand, (VH - 2 * rand) * b.ar, 1600), zh = zw / b.ar;
+      const zx = Math.max(rand, Math.min(VW - rand - zw, von.left + von.width / 2 - zw / 2));
+      const zy = Math.max(rand, Math.min(VH - rand - zh, von.top + von.height / 2 - zh / 2));
+      const el = document.createElement('img');
+      el.className = 'fs-gross'; el.alt = ''; el.decoding = 'async';
+      el.src = b.src; // sofort sichtbar (schon geladen), die große Fassung ersetzt es, sobald sie da ist
+      const hoch = new Image(); hoch.src = b.gross; hoch.decode?.().then(() => { if (gross?.el === el) el.src = b.gross; }).catch(() => {});
+      Object.assign(el.style, { width: `${zw}px`, height: `${zh}px` });
+      document.body.append(el);
+      if (quelle) { quelle.anim?.pause(); quelle.img.style.visibility = 'hidden'; }
+      const anim = el.animate([
+        { transform: `translate3d(${von.left}px, ${von.top}px, 0) scale(${von.width / zw})` },
+        { transform: `translate3d(${zx}px, ${zy}px, 0) scale(1)` },
+      ], { duration: 380, easing: EASE, fill: 'forwards' });
+      gross = { el, quelle, von, anim };
+    };
+    const schliesseGross = () => {
+      if (!gross) return;
+      const g = gross; gross = null;
+      const fr = flaeche.getBoundingClientRect();
+      const ziel = g.quelle ? new DOMRect(fr.left + g.quelle.x, fr.top + g.quelle.y, g.quelle.w, g.quelle.h) : g.von;
+      const zw = parseFloat(g.el.style.width);
+      const jetzt = getComputedStyle(g.el).transform;
+      g.anim?.cancel();
+      const a = g.el.animate([
+        { transform: jetzt === 'none' ? 'none' : jetzt, opacity: 1 },
+        { transform: `translate3d(${ziel.left}px, ${ziel.top}px, 0) scale(${ziel.width / zw})`, opacity: g.quelle ? 1 : 0 },
+      ], { duration: 320, easing: EASE, fill: 'forwards' });
+      a.onfinish = () => {
+        g.el.remove();
+        // danach verblasst das Spur-Foto normal (seine Animation läuft weiter)
+        if (g.quelle) { g.quelle.img.style.visibility = ''; g.quelle.anim?.play(); }
+      };
+    };
+    flaeche.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      const fr = flaeche.getBoundingClientRect(), x = e.clientX - fr.left, y = e.clientY - fr.top;
+      // oberstes sichtbares Foto unter der Maus
+      const treffer = pool.filter((p) => p.aktiv && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h && Number(getComputedStyle(p.img).opacity) > 0.15)
+        .sort((a, b) => Number(b.img.style.zIndex) - Number(a.img.style.zIndex))[0];
+      if (!treffer) return;
+      e.preventDefault();
+      try { flaeche.setPointerCapture(e.pointerId); } catch {}
+      zeigeGross(treffer.nr, treffer);
+    });
+    const loslassen = () => { if (gross?.quelle) schliesseGross(); };
+    flaeche.addEventListener('pointerup', loslassen);
+    flaeche.addEventListener('pointercancel', loslassen);
+    flaeche.addEventListener('lostpointercapture', loslassen);
+    flaeche.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !gross) { e.preventDefault(); zeigeGross(Math.max(0, zuletzt), null); }
+      else if (e.key === 'Escape' && gross) { e.preventDefault(); schliesseGross(); }
+    });
+    flaeche.addEventListener('blur', () => { if (gross && !gross.quelle) schliesseGross(); });
+
+    flaeche.addEventListener('pointermove', (e) => {
+      if (!sichtbar || e.pointerType !== 'mouse') return;
+      const r = flaeche.getBoundingClientRect();
+      bewegen(e.clientX - r.left, e.clientY - r.top);
+    });
+    flaeche.addEventListener('pointerleave', () => { letzt = null; });
+    // einmalige kurze Spur von selbst, wenn die Fläche zum ersten Mal gut im Bild ist (zeigt die Bedienung)
+    const demo = () => {
+      if (demoLief) return; demoLief = true;
+      const r = flaeche.getBoundingClientRect();
+      const t0 = performance.now(), D = 1800;
+      const schritt = (t: number) => {
+        if (!sichtbar) return;
+        const p = Math.min(1, (t - t0) / D);
+        bewegen(r.width * (0.12 + 0.76 * p), r.height * (0.5 + 0.18 * Math.sin(p * Math.PI * 2)));
+        if (p < 1) requestAnimationFrame(schritt); else letzt = null;
+      };
+      requestAnimationFrame(schritt);
+    };
+    nurSichtbar(flaeche, (s) => { if (s) vorladen(); }, '100% 0px 100% 0px');
+    nurSichtbar(flaeche, (s) => {
+      sichtbar = s;
+      if (!s) { schliesseGross(); pool.forEach((p) => { p.anim?.cancel(); p.aktiv = false; p.img.style.visibility = ''; }); letzt = null; }
+    }, '0px');
+    // Demo erst, wenn die Fläche zu 60 % zu sehen ist
+    const io = new IntersectionObserver((e) => e.forEach((x) => { if (x.isIntersecting && x.intersectionRatio >= 0.6) { io.disconnect(); setTimeout(demo, 250); } }), { threshold: [0.6] });
+    io.observe(flaeche);
+  }
+</script>

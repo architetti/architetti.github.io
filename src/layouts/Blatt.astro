@@ -1,0 +1,71 @@
+---
+import hauptschrift from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import '../styles/schriften.css';
+import '../styles/global.css';
+import Cursor from '../components/Cursor.astro';
+import Fadenkreuz from '../components/Fadenkreuz.astro';
+import Bildwerkzeug from '../components/Bildwerkzeug.astro';
+import Navleiste from '../components/Navleiste.astro';
+import { VORNAME } from '../data/vorname';
+
+interface Props {
+  titel: string;
+  beschreibung: string;
+  projekt?: 'gruen' | 'rot' | 'orange' | 'gelb' | 'neutral'; // Projektfarbe der Seite (Farbsystem: styles/global.css). Ohne Angabe: Grün
+  // Preloader: Schlüssel im Speicher; dauerhaft = nur beim ersten Besuch (localStorage), sonst 1× pro Sitzung
+  // false = Seite ohne Preloader (URZELLE Runde 1: der Hero ist der Auftakt)
+  preloader?: { schluessel: string; dauerhaft: boolean } | false;
+  // Runde 5 Teil D: Zeiger wie auf der Startseite (CAD-Fadenkreuz) statt Quadrat – für die Projektseiten
+  zeiger?: 'kreuz' | 'quadrat' | 'kein'; // Runde 9b: 'kein' = Seite bringt ihren eigenen Zeiger mit (Über mich, Kontakt: ZeigerKreis)
+  kopfFest?: boolean; // Runde 12g: Kopfzeile bleibt in der hellen Variante (kein Farbwechsel beim Scrollen), nur Über mich
+}
+const { titel, beschreibung, projekt = 'gruen', preloader: pre = { schluessel: 'jc-preloader', dauerhaft: false }, zeiger = 'quadrat', kopfFest = false } = Astro.props;
+const preloader = pre || { schluessel: '', dauerhaft: false };
+---
+
+<!doctype html>
+<html lang="de" class={`p-${projekt}${VORNAME === 'alt' ? ' vorname-alt' : ''}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={hauptschrift} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{titel}</title>
+    <meta name="description" content={beschreibung} />
+    <script is:inline define:vars={{ preSchluessel: preloader.schluessel, preDauerhaft: preloader.dauerhaft }}>
+      // Vor dem ersten Zeichnen: Klassen setzen, damit nichts aufblitzt.
+      // js = JavaScript läuft · anim = Bewegung erlaubt · pre-an = Preloader zeigen (1× pro Sitzung bzw. nur beim ersten Besuch)
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        // Nach dem Neuladen (F5) oben beginnen: sonst stellt der Browser die alte Scroll-Lage wieder her, während die
+        // angehefteten Szenen die Seite noch verlängern – die Seite springt dann nach unten. Sprungmarken (#…) bleiben.
+        if ('scrollRestoration' in history && !location.hash) history.scrollRestoration = 'manual';
+        // Vorname „Jo“ (Probe): ?vorname=alt zeigt den alten Stand (JO), ?vorname=neu erzwingt „Jo“ – Standard steht in src/data/vorname.ts
+        if (/[?&]vorname=alt/.test(location.search)) d.classList.add('vorname-alt');
+        if (/[?&]vorname=neu/.test(location.search)) d.classList.remove('vorname-alt');
+        // ?ruhig=1 zeigt die Seite wie bei „Bewegung reduzieren“ (zum Prüfen)
+        var ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]ruhig=1/.test(location.search);
+        if (ruhig) return;
+        d.classList.add('anim');
+        var gesehen = false;
+        try { gesehen = (preDauerhaft ? localStorage : sessionStorage).getItem(preSchluessel) === '1'; } catch (e) {}
+        // Runde 6b: Preloader nur am Desktop – auf schmalen Bildschirmen hielt er das Hauptbild 3 s zurück (LCP, Lighthouse mobil)
+        if (window.matchMedia('(max-width: 760px)').matches) gesehen = true;
+        if (/[?&]preloader=1/.test(location.search)) gesehen = false;
+        if (!gesehen && preSchluessel) d.classList.add('pre-an');
+        d.dataset.preSchluessel = preSchluessel;
+        if (preDauerhaft) d.dataset.preDauerhaft = '1';
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- Runde 9c: gemeinsame schwebende Kopfzeile aller Seiten (fest über dem Inhalt, zuerst im Tab-Weg) -->
+    <Navleiste fest={kopfFest} />
+    <slot />
+    <Bildwerkzeug />
+    {zeiger === 'kreuz' ? <Fadenkreuz /> : zeiger === 'kein' ? null : <Cursor />}
+  </body>
+</html>

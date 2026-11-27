@@ -1,0 +1,147 @@
+---
+// Textblock (Runde 1 Freitreppe, Teil A 3): ohne Hintergrundfarbe, Nummer + Titel (VT323, Projektfarbe),
+// darunter der Text in 3 Spalten, mobil 1 Spalte. Die Spaltenzahl richtet sich nach der Breite des Blocks
+// (Container-Abfrage): in schmalen Feldern bleibt es bei 1 Spalte.
+// Standard: immer offen (Freitreppe). Option `aufklappbar` (Runde 4, Teil B – W&W): das frühere Klapp-Verhalten
+// (Scan-Aufriss, Bit-Effekt im Titel, +/−, Anriss, `gruppe` = immer nur einer offen). Ohne JS: alles offen.
+interface Props {
+  id?: string;
+  nr?: string; // z. B. „04“
+  titel: string;
+  aufklappbar?: boolean;
+  offen?: boolean; // nur aufklappbar: beim Laden geöffnet (Über mich: Berufserfahrung)
+  anriss?: string; // nur aufklappbar: Anfang des Textes, geschlossen auf 2 Zeilen gekürzt
+  gruppe?: string; // nur aufklappbar: Blöcke mit gleicher Gruppe – immer nur einer offen
+}
+const { id, nr, titel, aufklappbar = false, offen = false, anriss, gruppe } = Astro.props;
+const feldId = id ? `${id}-text` : undefined;
+---
+
+{aufklappbar ? (
+  <div class={`textblock textblock--klapp${offen ? ' offen' : ''}`} id={id} data-klapp data-gruppe={gruppe}>
+    <h2 class="textblock-kopf">
+      <button type="button" aria-expanded={offen ? 'true' : 'false'} aria-controls={feldId}>
+        {nr && <span class="mono textblock-nr">{nr}</span>}
+        <span class="pixel klapp-titel" aria-label={titel}><span data-klapp-titel aria-hidden="true">{titel}</span></span>
+        <i class="klapp-zeichen" aria-hidden="true"></i>
+      </button>
+    </h2>
+    {anriss && <p class="klapp-anriss" aria-hidden="true">{anriss}</p>}
+    <div class="klapp-feld" id={feldId}>
+      <div class="textblock-text klapp-innen"><slot /></div>
+      <i class="klapp-linie" aria-hidden="true"></i>
+    </div>
+  </div>
+) : (
+  <div class="textblock" id={id}>
+    <h2 class="textblock-kopf">
+      {nr && <span class="mono textblock-nr">{nr}</span>}
+      <span class="pixel">{titel}</span>
+    </h2>
+    <div class="textblock-text"><slot /></div>
+  </div>
+)}
+
+<style is:global>
+  .textblock { container-type: inline-size; min-width: 0; }
+  .textblock-kopf { display: grid; gap: 2px; margin: 0 0 10px; font: inherit; }
+  .textblock-nr { color: var(--grau); }
+  .textblock-text .fliess, .textblock-text .spalten3 { max-width: none; }
+  /* vorher in drei Rasterzellen geteilte Texte fließen jetzt durch die Spalten */
+  .textblock-text .spalten3 { display: block; }
+  .textblock-text .spalten3 > .fliess + .fliess { margin-top: 0.85em; }
+  @container (min-width: 40rem) {
+    /* Absätze dürfen umbrechen – sonst stünde ein einzelner langer Absatz nur in der ersten Spalte */
+    .textblock-text { columns: 3; column-gap: var(--grid); }
+    .textblock-text p { orphans: 3; widows: 3; }
+  }
+
+  /* ---- Variante aufklappbar (ohne Hintergrund) ---- */
+  /* Runde 5: dünner Rahmen in der Projektfarbe, weiterhin ohne Hintergrund */
+  .textblock--klapp { border: 1px solid var(--akzent); padding: 10px 12px 4px; }
+  .textblock--klapp .textblock-kopf { margin: 0; }
+  .textblock--klapp .textblock-kopf button {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: start; width: 100%;
+    padding: 0 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  }
+  .textblock--klapp .textblock-nr { grid-column: 1 / -1; }
+  .klapp-titel { min-width: 0; }
+  /* „+“ aus zwei Balken; der senkrechte dreht sich beim Öffnen in die Waagerechte → „–“ */
+  .klapp-zeichen { position: relative; width: 13px; height: 13px; margin-top: 3px; color: var(--akzent-text); }
+  .klapp-zeichen::before, .klapp-zeichen::after { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 1.5px; background: currentColor; transition: transform 0.45s ease; }
+  .klapp-zeichen::after { transform: rotate(90deg); }
+  .textblock--klapp.offen .klapp-zeichen::after, .textblock--klapp.offen .klapp-zeichen::before { transform: rotate(180deg); }
+  html:not(.js) .klapp-zeichen { display: none; }
+  .klapp-anriss {
+    margin: 0 0 6px; color: var(--grau); font-size: 0.8125rem; line-height: 1.45;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  }
+  .textblock--klapp.offen .klapp-anriss, html:not(.js) .klapp-anriss { display: none; }
+  .klapp-feld { position: relative; overflow: hidden; }
+  .klapp-innen { padding: 2px 0 4px; }
+  .js .textblock--klapp:not(.offen) .klapp-feld { height: 0; visibility: hidden; }
+  .klapp-linie { position: absolute; left: 0; right: 0; top: 0; height: 2px; margin-top: -1px; background: var(--akzent); opacity: 0; pointer-events: none; will-change: transform; }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { bewegt, bit } from '../scripts/effekte';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Nach jedem Öffnen/Schließen: Scroll-Marken der Szenen weiter unten neu vermessen (entprellt)
+  let timer = 0;
+  const neuMessen = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-klapp]').forEach((klapp) => {
+    const knopf = klapp.querySelector<HTMLButtonElement>('.textblock-kopf button')!;
+    const feld = klapp.querySelector<HTMLElement>('.klapp-feld')!;
+    const innen = klapp.querySelector<HTMLElement>('.klapp-innen')!;
+    const linie = klapp.querySelector<HTMLElement>('.klapp-linie')!;
+    const titel = klapp.querySelector<HTMLElement>('[data-klapp-titel]')!;
+    let lauf: gsap.core.Timeline | null = null;
+
+    const fertig = () => {
+      gsap.set([feld, innen, linie], { clearProps: 'height,clipPath,transform,opacity' });
+      neuMessen();
+    };
+
+    const schalten = (auf: boolean) => {
+      lauf?.kill();
+      if (auf && klapp.dataset.gruppe) {
+        // Gruppe: die anderen offenen Blöcke schließen
+        document.querySelectorAll<HTMLElement>(`[data-klapp][data-gruppe="${klapp.dataset.gruppe}"].offen`).forEach((k) => {
+          if (k !== klapp) k.querySelector<HTMLButtonElement>('.textblock-kopf button')!.click();
+        });
+      }
+      knopf.setAttribute('aria-expanded', String(auf));
+      if (!bewegt()) { klapp.classList.toggle('offen', auf); fertig(); return; }
+      delete titel.dataset.laeuft;
+      bit(titel, 420);
+      if (auf) {
+        klapp.classList.add('offen');
+        const h = feld.offsetHeight;
+        // Block wächst zügig auf, die Scan-Linie fährt nach unten und legt den Text frei
+        lauf = gsap.timeline({ onComplete: fertig })
+          .fromTo(feld, { height: 0 }, { height: h, duration: 0.3, ease: 'power2.out' }, 0)
+          .fromTo(innen, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.5, ease: 'power1.inOut' }, 0)
+          .fromTo(linie, { y: 0, opacity: 1 }, { y: h, duration: 0.5, ease: 'power1.inOut' }, 0)
+          .to(linie, { opacity: 0, duration: 0.08 }, 0.46);
+      } else {
+        const h = feld.offsetHeight;
+        // Scan-Linie fährt hoch und deckt den Text zu, dann schließt sich der Block
+        lauf = gsap.timeline({ onComplete: () => { klapp.classList.remove('offen'); fertig(); } })
+          .fromTo(innen, { clipPath: 'inset(0 0 0% 0)' }, { clipPath: 'inset(0 0 100% 0)', duration: 0.4, ease: 'power1.inOut' }, 0)
+          .fromTo(linie, { y: h, opacity: 1 }, { y: 0, duration: 0.4, ease: 'power1.inOut' }, 0)
+          .fromTo(feld, { height: h }, { height: 0, duration: 0.3, ease: 'power2.inOut' }, 0.2)
+          .to(linie, { opacity: 0, duration: 0.08 }, 0.42);
+      }
+    };
+
+    knopf.addEventListener('click', () => schalten(knopf.getAttribute('aria-expanded') !== 'true'));
+  });
+</script>

@@ -1,0 +1,25 @@
+---
+// Runde 6g/6h: Pfeile eines Städtebau-Plans als Vektoren (Daten aus scripts/ww-pfeile-vektor.mjs bzw. ww-pfeile-plan.mjs).
+// viewBox = Original-Rasterbild, liegt genau über (Städtebau) bzw. unter (Konzept-Schnitt, Bild multipliziert) dem Plan ohne
+// Pfeile. Linien wandern per stroke-dashoffset, Spitzen stehen. Läuft nur unter .pfeile-an (am SVG oder an einem Vorfahren).
+interface Linie { d: string; farbe: string; b: number; dash: number; luecke: number; off: number; dauer?: number }
+interface Props { daten: { viewBox: string; linien: Linie[]; spitzen: { d: string; farbe: string }[] }; liste: string; nr: number }
+const { daten, liste, nr } = Astro.props;
+---
+
+<svg class="st-pfeile" viewBox={daten.viewBox} preserveAspectRatio="none" aria-hidden="true" data-liste={liste} data-nr={nr}>
+  {daten.linien.map((l) => (
+    <path class:list={['pl', l.dash === 0 && 'pl--punkt']} d={l.d} stroke={l.farbe} stroke-width={l.b} stroke-dasharray={`${l.dash} ${l.luecke}`} style={`--o:${l.off};--p:${(l.dash + l.luecke).toFixed(1)}${l.dauer ? `;animation-duration:${l.dauer}s` : ''}`} />
+  ))}
+  {daten.spitzen.map((z) => <path d={z.d} fill={z.farbe} />)}
+</svg>
+
+<style is:global>
+  /* ein Takt (Strich + Lücke) in 1,5 s, Punktreihen in 2,2 s, linear; in Ruhe = Original */
+  .st-pfeile { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .st-pfeile .pl { fill: none; stroke-linecap: round; stroke-dashoffset: calc(var(--o) * 1px); animation: st-fluss 1.5s linear infinite paused; }
+  .st-pfeile .pl--punkt { animation-duration: 2.2s; }
+  .pfeile-an .pl { animation-play-state: running; }
+  @keyframes st-fluss { from { stroke-dashoffset: calc(var(--o) * 1px); } to { stroke-dashoffset: calc((var(--o) - var(--p)) * 1px); } }
+  @media (prefers-reduced-motion: reduce) { .st-pfeile .pl { animation: none; } }
+</style>

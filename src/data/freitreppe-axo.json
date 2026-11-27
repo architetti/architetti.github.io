@@ -1,0 +1,13 @@
+{
+  "hinweis": "Explosions-Axonometrie Bild 02 (1280 x 1406). linien = die fünf gestrichelten Verbindungslinien im Original (x = Spalte, y1/y2 = Anfang und Ende in Pixeln). scripts/freitreppe.mjs entfernt sie aus den Ebenen, die Seite zeichnet sie als SVG neu. hub = Weg in Pixeln, um den die Platzebene im Original über der Passagenebene schwebt.",
+  "breite": 1280,
+  "hoehe": 1406,
+  "hub": 420,
+  "linien": [
+    { "x": 331, "y1": 484, "y2": 908 },
+    { "x": 527, "y1": 579, "y2": 958 },
+    { "x": 850, "y1": 587, "y2": 613 },
+    { "x": 964, "y1": 598, "y2": 1025 },
+    { "x": 1268, "y1": 433, "y2": 851 }
+  ]
+}

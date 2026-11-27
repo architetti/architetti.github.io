@@ -1,0 +1,70 @@
+---
+// Runde 6i/6j: Lichtschimmer auf durchgezogenen Pfeilen/Strahlen (Daten: scripts/ww-schimmer.mjs). Der Pfeil selbst steht im
+// Bild; darüber gleitet ein Lichtband vom Außenende zur Spitze (Doppelpfeil: von der Mitte nach außen), je Gruppe versetzt.
+// Exakt auf die Pfeil-Pixel beschnitten (clipPath) – nie auf Wänden oder Decken. Schallbögen (art 'schall'): die Verstärkung
+// wandert vom innersten zum äußersten Bogen, nichts bewegt sich. Läuft nur unter .pfeile-an; sonst und bei reduzierter
+// Bewegung unsichtbar (Bild wie im Original).
+//
+// Stellschrauben (Runde 6j):
+//   Band:  Spitze 65 % Deckkraft in der Glanzfarbe (dunkle Linien: Weiß = Aufhellung; helle Linien: gesättigte Linienfarbe),
+//          dazu ein weißer Kern mit 30 %; Länge = ¼ der Linienlänge (scripts/ww-schimmer.mjs, W), weiche Enden.
+//   Dauer: 2 s Weg + 0,6 s Pause (Zyklus 2,6 s, Weg bis 77 %), versetzt je Linie.
+//   Schall: Durchlauf innen → außen 2,4 s + 0,6 s Pause (Zyklus 3 s), je Bogen ein weiches An- und Abschwellen in 0,9 s.
+interface Lauf { x: number; y: number; w: number; L: number; H: number; W: number }
+interface Gruppe { art: string; farbe?: string; clip: string[]; laeufe?: Lauf[]; stufe?: number; stufen?: number }
+interface Props { daten: { viewBox: string; gruppen: Gruppe[] }; id: string }
+const { daten, id } = Astro.props;
+const [, , vbW, vbH] = daten.viewBox.split(/\s+/).map(Number);
+const farben = [...new Set(daten.gruppen.map((g) => g.farbe ?? '#ffffff'))];
+const vid = (f: string) => `${id}-v${farben.indexOf(f)}`;
+const ZYKLUS = 2.6;
+---
+
+<svg class="schimmer" viewBox={daten.viewBox} preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    {farben.map((f) => (
+      <linearGradient id={vid(f)} x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color={f} stop-opacity="0" />
+        <stop offset="0.25" stop-color={f} stop-opacity="0.35" />
+        <stop offset="0.5" stop-color={f} stop-opacity="0.65" />
+        <stop offset="0.75" stop-color={f} stop-opacity="0.35" />
+        <stop offset="1" stop-color={f} stop-opacity="0" />
+      </linearGradient>
+    ))}
+    <linearGradient id={`${id}-kern`} x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0" />
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0.3" />
+      <stop offset="0.65" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    {daten.gruppen.map((g, i) => <clipPath id={`${id}-c${i}`}>{g.clip.map((d) => <path d={d} />)}</clipPath>)}
+  </defs>
+  {daten.gruppen.map((g, i) =>
+    g.art === 'schall' ? (
+      <rect class="sch-puls" clip-path={`url(#${id}-c${i})`} x="0" y="0" width={vbW} height={vbH} fill={g.farbe ?? '#fff'} style={`animation-delay:${((g.stufe ?? 0) * 1.5 / Math.max(1, (g.stufen ?? 1) - 1)).toFixed(2)}s`} />
+    ) : (
+      <g clip-path={`url(#${id}-c${i})`}>
+        {(g.laeufe ?? []).map((l) => {
+          const st = `--von:${-l.W};--bis:${l.L};animation-delay:${(-((i * 1.37) % ZYKLUS)).toFixed(2)}s`;
+          return (
+            <g transform={`translate(${l.x} ${l.y}) rotate(${l.w})`}>
+              <rect class="sch" x="0" y={-l.H} width={l.W} height={2 * l.H} fill={`url(#${vid(g.farbe ?? '#ffffff')})`} style={st} />
+              {g.farbe && g.farbe !== '#ffffff' && <rect class="sch" x="0" y={-l.H} width={l.W} height={2 * l.H} fill={`url(#${id}-kern)`} style={st} />}
+            </g>
+          );
+        })}
+      </g>
+    ),
+  )}
+</svg>
+
+<style is:global>
+  .schimmer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .schimmer .sch { visibility: hidden; transform: translateX(calc(var(--von) * 1px)); animation: sch-gleiten 2.6s linear infinite paused; }
+  .schimmer .sch-puls { visibility: hidden; opacity: 0; animation: sch-puls 3s ease-in-out infinite paused; }
+  .pfeile-an .schimmer .sch, .pfeile-an .schimmer .sch-puls { visibility: visible; animation-play-state: running; }
+  /* 2 s Weg, 0,6 s Pause (Band außerhalb der Linie) */
+  @keyframes sch-gleiten { 0% { transform: translateX(calc(var(--von) * 1px)); } 77%, 100% { transform: translateX(calc(var(--bis) * 1px)); } }
+  /* je Bogen 0,9 s weich an und ab (0 → 0,65 → 0), Rest des Zyklus aus */
+  @keyframes sch-puls { 0% { opacity: 0; } 15% { opacity: 0.65; } 30%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .schimmer { display: none; } }
+</style>

@@ -1,0 +1,72 @@
+---
+// Marker auf einem Bild (Positionen: src/data/marker-wohnen-wachsen.json). Das Elternelement braucht
+// position: relative und das Attribut data-markerfeld="<schluessel>" (marker = Grundriss 05, startbild = Ansicht 04).
+// Klick öffnet das Overlay (MarkerOverlay.astro). Ohne JS sind die Marker normale Links zum Bild.
+import { getImage } from 'astro:assets';
+import { original } from '../data/wohnenWachsen';
+import { breiten } from '../scripts/bildbreiten';
+
+// ausschnitt = [x, y, breite, hoehe] als Anteile 0–1 des Zielbilds: das Overlay zeigt direkt diesen Teil (sonst viertel oder alles)
+interface Eintrag { id: string; art: string; label: string; ziel: string; x: number; y: number; text?: string; winkel?: number; laenge?: number; textVersatz?: number; umkehren?: boolean; viertel?: string; ausschnitt?: number[] }
+interface Props {
+  feld: { breite: number; hoehe: number; marker: Eintrag[] };
+  zurueck?: string;
+  bilder?: Record<string, ImageMetadata>; // Zielbilder nach Nummer (Standard: WOHNEN & WACHSEN)
+  projekt?: string; // Projektname für die Alt-Texte
+  scharf?: boolean; // Runde 6i: Ansichten im Overlay scharf als AVIF-srcset (bis 4800 px), WebP als Rückfall
+}
+const { feld, zurueck = 'Zurück', bilder = original, projekt = 'WOHNEN & WACHSEN', scharf = false } = Astro.props;
+
+const viertel: Record<string, string> = {
+  'oben-links': '0,0,0.5,0.5',
+  'oben-rechts': '0.5,0,0.5,0.5',
+  'unten-links': '0,0.5,0.5,0.5',
+  'unten-rechts': '0.5,0.5,0.5,0.5',
+};
+const marker = await Promise.all(feld.marker.map(async (m) => {
+  const bild = bilder[m.ziel];
+  return {
+    ...m,
+    src: (await getImage({ src: bild })).src,
+    srcset: scharf && m.art === 'ansicht' ? (await getImage({ src: bild, format: 'avif', widths: breiten(bild, 4800) })).srcSet.attribute : undefined,
+    b: bild.width,
+    h: bild.height,
+    ausschnitt: (m.ausschnitt?.length === 4 ? m.ausschnitt.join(',') : m.viertel ? viertel[m.viertel] : undefined) ?? '0,0,1,1',
+    alt: m.art === 'ausschnitt' ? `Grundriss ${m.label} – ${projekt}` : `${m.label} – ${projekt}`,
+  };
+}));
+---
+
+{marker.map((m) => (
+  <a
+    class:list={['gr-marker', `gr-marker--${m.art}`, `gr-text--${m.text ?? 'rechts'}`]}
+    href={m.src}
+    style={`left:${((m.x / feld.breite) * 100).toFixed(3)}%;top:${((m.y / feld.hoehe) * 100).toFixed(3)}%`}
+    data-id={m.id}
+    data-winkel={m.art === 'schnitt' ? m.winkel ?? 0 : undefined}
+    data-label={m.label}
+    data-alt={m.alt}
+    data-srcset={m.srcset}
+    data-b={m.b}
+    data-h={m.h}
+    data-ausschnitt={m.ausschnitt}
+    data-zurueck={zurueck}
+    aria-label={`${m.art === 'ausschnitt' ? 'Grundriss ' : ''}${m.label} öffnen`}
+  >
+    {m.art === 'schnitt' && m.laenge ? (
+      <svg class="gr-linie gr-linie--lang" aria-hidden="true" style={`--gl:${m.laenge};transform:rotate(${(m.winkel ?? 0) + (m.umkehren ? 180 : 0)}deg)`}>
+        <line x1="0" x2="100%" y1="14" y2="14" stroke-dasharray="9 3 1.5 3" />
+        <svg x="0" y="14" overflow="visible"><path d="M0 0v-11m-3.5 4.5 3.5-4.5 3.5 4.5" /></svg>
+        <svg x="100%" y="14" overflow="visible"><path d="M0 0v-11m-3.5 4.5 3.5-4.5 3.5 4.5" /></svg>
+      </svg>
+    ) : m.art === 'schnitt' ? (
+      <svg class="gr-linie" viewBox="-36 -14 72 28" aria-hidden="true" style={`transform:rotate(${(m.winkel ?? 0) + (m.umkehren ? 180 : 0)}deg)`}>
+        <path d="M-28 0H28" stroke-dasharray="9 3 1.5 3" />
+        <path d="M-28 0v-11m-3.5 4.5 3.5-4.5 3.5 4.5M28 0v-11m-3.5 4.5 3.5-4.5 3.5 4.5" />
+      </svg>
+    ) : (
+      <i class="gr-punkt"></i>
+    )}
+    <span class="mono" aria-hidden="true" style={m.textVersatz ? `${(m.winkel ?? 0) === 90 ? 'margin-top' : 'margin-left'}:${((m.textVersatz / feld.breite) * 100).toFixed(2)}cqw` : undefined}>{m.label}</span>
+  </a>
+))}

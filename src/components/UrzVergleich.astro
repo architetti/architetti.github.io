@@ -1,0 +1,189 @@
+---
+// URZELLE Runde 7a, Punkt 2: Schwarzplan Bestand ↔ Entwurf als Schieberegler (Juxtapose). Ersetzt hier ScanPaar.
+// Beide Pläne deckungsgleich übereinander (gleiches Format 3200 × 3181, gleicher Ausschnitt), senkrechte Trennlinie:
+// links davon Zustand a, rechts Zustand b. Runde 7b: a = Entwurf, b = Bestand, Startlage 5 % (95 % Bestand, links ein schmaler
+// Streifen Entwurf) – man zieht den Entwurf nach rechts auf. Das Wippen geht immer zur Mitte hin (bei 5 % nach rechts).
+// Größe: so groß, wie es ins Fenster passt (Plan und Griff ganz sichtbar); Beschriftung links und rechts NEBEN dem Plan.
+// Bedienung: ziehen (Maus/Touch), Klick auf den Plan setzt die Linie, Pfeiltasten/Pos1/Ende/Bild↑↓ am Griff (role="slider").
+// Senkrechtes Scrollen bleibt frei (touch-action: pan-y). Beim ersten Erreichen wippt die Linie einmal (nur mit Bewegung);
+// Zugreifen bricht das Wippen sofort ab. Bewegt wird nur per transform (Maske + gegenläufiges Innenbild, Linie).
+import { Image } from 'astro:assets';
+import { breiten } from '../scripts/bildbreiten';
+
+interface Zustand { label: string; bild: ImageMetadata; alt: string; titel?: string }
+interface Props { zustaende: [Zustand, Zustand]; start?: number }
+const { zustaende, start = 5 } = Astro.props;
+const [a, b] = zustaende;
+const ar = a.bild.width / a.bild.height;
+// srcset bis zur vollen Breite der Pläne (3200 px): bei devicePixelRatio 2 und ~1000 px Planbreite werden ~2000 px gebraucht
+const w = (z: Zustand) => breiten(z.bild, z.bild.width);
+const sizes = '(min-width: 900px) min(100vh - 108px, 100vw - 30rem), 92vw';
+const text = (p: number) => `${a.label} ${p} %, ${b.label} ${100 - p} %`;
+---
+
+<div class="vgl" data-vergleich data-start={start} data-a={a.label} data-b={b.label} data-lade="2" style={`--ar:${ar.toFixed(4)}`}>
+  <p class="vgl-seite vgl-seite--a">
+    <span class="mono vgl-label">{a.label}</span>
+    {a.titel && <span class="mono vgl-titel">{a.titel}</span>}
+  </p>
+  <div class="vgl-feld">
+    <div class="vgl-plan vgl-plan--a">
+      <Image src={a.bild} alt={a.alt} widths={w(a)} sizes={sizes} loading="lazy" draggable="false" />
+    </div>
+    <div class="vgl-maske" style={`transform:translateX(${start}%)`}>
+      <div class="vgl-plan vgl-plan--b" style={`transform:translateX(-${start}%)`}>
+        <Image src={b.bild} alt={b.alt} widths={w(b)} sizes={sizes} loading="lazy" draggable="false" />
+      </div>
+    </div>
+    <div class="vgl-linie" style={`transform:translateX(${start}%)`}>
+      <i class="vgl-strich" aria-hidden="true"></i>
+      <span class="vgl-griff" role="slider" tabindex="0" aria-orientation="horizontal"
+        aria-label={`Trennlinie zwischen ${a.label} und ${b.label} verschieben`}
+        aria-valuemin="0" aria-valuemax="100" aria-valuenow={start} aria-valuetext={text(start)}>
+        <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M7 1 2 6l5 5M17 1l5 5-5 5" /></svg>
+      </span>
+    </div>
+  </div>
+  <p class="vgl-seite vgl-seite--b">
+    <span class="mono vgl-label">{b.label}</span>
+    {b.titel && <span class="mono vgl-titel">{b.titel}</span>}
+  </p>
+</div>
+
+<style is:global>
+  /* Plan so groß wie möglich: Höhe = Fenster minus Rand oben/unten, Breite höchstens Inhaltsbreite minus Beschriftungsspalten */
+  .vgl {
+    --vgl-seite: min(100cqw - 2 * (var(--rand) + var(--grid)) - 2 * 13rem, (100svh - 2 * var(--rand) - 2 * var(--grid)) * var(--ar));
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--vgl-seite) minmax(0, 1fr); column-gap: var(--grid);
+    align-items: end; margin: 0 0 calc(1.5 * var(--grid));
+  }
+  .vgl-seite { display: grid; gap: 4px; margin: 0; padding-bottom: 2px; }
+  .vgl-seite--a { text-align: right; justify-items: end; }
+  .vgl-label { font-size: 1rem; color: var(--akzent-text); }
+  .vgl-titel { color: var(--grau); text-wrap: balance; }
+  .vgl-feld {
+    position: relative; aspect-ratio: var(--ar); background: #fff; cursor: ew-resize;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .vgl-plan, .vgl-maske { position: absolute; inset: 0; }
+  .vgl-maske { overflow: hidden; }
+  .vgl-plan img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+  /* Linie: Ebene über die ganze Feldbreite, per translateX um p % verschoben; Strich und Griff sitzen an ihrer linken Kante */
+  .vgl-linie { position: absolute; inset: 0; pointer-events: none; }
+  .vgl-strich { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--akzent); }
+  .vgl-griff {
+    position: absolute; left: 0; top: 50%; translate: -50% -50%;
+    display: grid; place-items: center; width: 44px; height: 44px;
+    background: #fff; color: var(--text); border: 1.5px solid var(--text); border-radius: 10px;
+    pointer-events: auto; cursor: grab; touch-action: none;
+    transition: background-color 0.4s cubic-bezier(0.23, 1, 0.32, 1), color 0.4s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .vgl-griff svg { width: 22px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .vgl-griff:focus-visible { outline: 3px solid var(--akzent-text); outline-offset: 3px; }
+  .vgl.zieht .vgl-griff, .vgl-griff:focus-visible { background: var(--akzent-flaeche); color: var(--akzent-auf); border-color: var(--akzent-flaeche); }
+  @media (hover: hover) and (pointer: fine) { .vgl-griff:hover { background: var(--akzent-flaeche); color: var(--akzent-auf); border-color: var(--akzent-flaeche); } }
+  .vgl.zieht, .vgl.zieht .vgl-feld, .vgl.zieht .vgl-griff { cursor: grabbing; }
+  @media (prefers-reduced-motion: reduce) { .vgl-griff { transition: none; } }
+  /* schmal: Plan volle Breite, Beschriftung darüber links (Bestand) und rechts (Entwurf) */
+  @media (max-width: 899px) {
+    .vgl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'a b' 'feld feld'; row-gap: 8px; }
+    .vgl-feld { grid-area: feld; }
+    .vgl-seite--a { grid-area: a; text-align: left; justify-items: start; }
+    .vgl-seite--b { grid-area: b; text-align: right; justify-items: end; }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { bewegt } from '../scripts/effekte';
+
+  document.querySelectorAll<HTMLElement>('[data-vergleich]').forEach((vgl) => {
+    const feld = vgl.querySelector<HTMLElement>('.vgl-feld')!;
+    const maske = vgl.querySelector<HTMLElement>('.vgl-maske')!;
+    const innen = vgl.querySelector<HTMLElement>('.vgl-plan--b')!;
+    const linie = vgl.querySelector<HTMLElement>('.vgl-linie')!;
+    const griff = vgl.querySelector<HTMLElement>('.vgl-griff')!;
+    const START = Number(vgl.dataset.start) || 5;
+    const A = vgl.dataset.a ?? '', B = vgl.dataset.b ?? '';
+    let p = START, angezeigt = -1;
+    let wippen: gsap.core.Tween | null = null;
+
+    const setze = (wert: number) => {
+      p = Math.max(0, Math.min(100, wert));
+      maske.style.transform = `translateX(${p.toFixed(2)}%)`;
+      innen.style.transform = `translateX(${(-p).toFixed(2)}%)`;
+      linie.style.transform = `translateX(${p.toFixed(2)}%)`;
+      const r = Math.round(p);
+      if (r !== angezeigt) {
+        angezeigt = r;
+        griff.setAttribute('aria-valuenow', String(r));
+        griff.setAttribute('aria-valuetext', `${A} ${r} %, ${B} ${100 - r} %`);
+      }
+    };
+    const abbrechen = () => { if (wippen) { wippen.kill(); wippen = null; } };
+
+    // Ziehen und Klicken: Lage aus der Zeigerposition (Feldmaße nur beim Zugreifen gemessen, nicht im Scroll)
+    let r0 = { left: 0, width: 1 }, zieht = false, tipp = -1;
+    const aus = (x: number) => setze(((x - r0.left) / r0.width) * 100);
+    feld.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      abbrechen();
+      const r = feld.getBoundingClientRect();
+      r0 = { left: r.left, width: r.width || 1 };
+      // Maus/Stift: sofort ziehen. Touch: nur am Griff (sonst bleibt das senkrechte Scrollen frei, touch-action: pan-y);
+      // ein Tipp auf den Plan setzt die Linie trotzdem (pointerup ohne Scrollen).
+      const amGriff = e.target instanceof Element && !!e.target.closest('.vgl-griff');
+      if (e.pointerType === 'touch' && !amGriff) { tipp = e.pointerId; return; }
+      aus(e.clientX);
+      zieht = true;
+      vgl.classList.add('zieht');
+      feld.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      griff.focus({ preventScroll: true });
+    });
+    feld.addEventListener('pointermove', (e) => { if (zieht) aus(e.clientX); });
+    const los = (e: PointerEvent) => {
+      if (e.type === 'pointerup' && tipp === e.pointerId) aus(e.clientX); // Tipp ohne Scrollen
+      tipp = -1;
+      if (!zieht) return;
+      zieht = false;
+      vgl.classList.remove('zieht');
+      if (feld.hasPointerCapture(e.pointerId)) feld.releasePointerCapture(e.pointerId);
+    };
+    feld.addEventListener('pointerup', los);
+    feld.addEventListener('pointercancel', los); // Touch-Scrollen beginnt → pointercancel, die Linie bleibt
+
+    // Tastatur am Griff
+    griff.addEventListener('keydown', (e) => {
+      const schritt = e.shiftKey ? 10 : 2;
+      const ziel = ({ ArrowLeft: p - schritt, ArrowDown: p - schritt, ArrowRight: p + schritt, ArrowUp: p + schritt,
+        PageDown: p - 10, PageUp: p + 10, Home: 0, End: 100 } as Record<string, number>)[e.key];
+      if (ziel === undefined) return;
+      e.preventDefault();
+      if (wippen) { abbrechen(); p = START; }
+      setze(Math.round(ziel));
+    });
+    griff.addEventListener('focus', () => { if (wippen) { abbrechen(); setze(START); } });
+
+    setze(START);
+
+    // Einmaliger Hinweis beim ersten Erreichen: Linie wippt kurz zur Mitte hin (Runde 7b: Start 5 % → nach rechts, 12 Punkte)
+    // und kehrt auf die Startlage zurück.
+    // Nur mit Bewegung (nicht bei prefers-reduced-motion / ?ruhig=1), nur einmal pro Seitenaufruf.
+    if (bewegt()) {
+      const beob = new IntersectionObserver((eintraege) => {
+        if (!eintraege.some((x) => x.isIntersecting)) return;
+        beob.disconnect();
+        if (zieht || p !== START) return; // schon zugegriffen
+        const stand = { p: START };
+        wippen = gsap.to(stand, {
+          keyframes: [{ p: START + (START < 50 ? 12 : -12), duration: 0.45, ease: 'power2.out' }, { p: START, duration: 0.7, ease: 'power2.inOut' }],
+          delay: 0.25,
+          onUpdate: () => setze(stand.p),
+          onComplete: () => { wippen = null; setze(START); },
+        });
+      }, { threshold: 0.75 });
+      beob.observe(feld);
+    }
+  });
+</script>

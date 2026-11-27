@@ -1,0 +1,89 @@
+---
+// Runde 8a (FREITREPPE): Modell 07–12 – „Maus blättert“. Ein Bildfeld; fährt die Maus von links nach rechts darüber,
+// wechseln die Fotos der Reihe nach (wie das Modell umrunden), kurze Überblendung (nur opacity).
+// Tastatur: Fokus auf dem Feld, Pfeiltasten blättern. Touch: Wischen. Ohne Maus / bei reduzierter Bewegung steht Foto 07,
+// Pfeiltasten bzw. Wischen funktionieren weiterhin (ohne Überblendung). Alle Fotos laden vor, sobald das Feld in die Nähe kommt.
+// Fotos nicht beschnitten (contain auf Weiß), Feld im Seitenverhältnis von Foto 07.
+import { Image } from 'astro:assets';
+import { breiten } from '../scripts/bildbreiten';
+interface Bild { nr: string; bild: ImageMetadata; alt: string }
+interface Props { bilder: Bild[]; name: string; id?: string }
+const { bilder, name, id } = Astro.props;
+const ar = bilder[0].bild.width / bilder[0].bild.height;
+---
+
+<figure class="ft-modell" id={id} data-modell>
+  <div class="fm-feld" style={`--ar:${ar.toFixed(4)}`} tabindex="0" role="group" aria-roledescription="Bildfolge" aria-label={`${name}: ${bilder.length} Fotos, mit der Maus darüberfahren, wischen oder Pfeiltasten zum Blättern`}>
+    {bilder.map((b, i) => (
+      <Image class:list={['fm-bild', i === 0 && 'an']} src={b.bild} alt={b.alt} aria-hidden={i === 0 ? undefined : 'true'} widths={breiten(b.bild, 2000)} sizes="(min-width: 900px) min(72vw, 110svh), 92vw" loading="lazy" draggable="false" />
+    ))}
+    <!-- feine Markierung: wo man gerade ist (ohne Zahlen) -->
+    <i class="fm-spur" aria-hidden="true"><i></i></i>
+  </div>
+  <figcaption class="mono ft-zeile"><span>{name}</span><span class="fm-hinweis" aria-hidden="true">Maus darüber · Pfeiltasten: blättern</span></figcaption>
+</figure>
+
+<style is:global>
+  .ft-modell { margin: 0 auto; width: min(100%, (100svh - 2 * var(--rand) - 3 * var(--grid)) * 1.5); }
+  .fm-feld { position: relative; aspect-ratio: var(--ar); background: #fff; touch-action: pan-y; user-select: none; }
+  .fm-bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; -webkit-user-drag: none; }
+  .fm-bild.an { opacity: 1; }
+  .anim .fm-bild { transition: opacity 0.22s ease-out; }
+  .fm-feld:focus-visible { outline: 2px solid var(--akzent); outline-offset: 4px; }
+  /* feine Markierung unten: kurzer Strich wandert mit (Lage = aktuelles Foto), ohne Zähler */
+  .fm-spur { position: absolute; left: 0; right: 0; bottom: -9px; height: 2px; background: var(--linie); }
+  .fm-spur i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(100% / var(--n, 6)); background: var(--akzent); transform: translateX(calc(100% * var(--i, 0))); }
+  .anim .fm-spur i { transition: transform 0.22s ease-out; }
+  .ft-zeile { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding-top: 14px; color: var(--grau); }
+  .fm-hinweis { display: none; }
+  @media (hover: hover) and (pointer: fine) { .js .fm-hinweis { display: inline; } }
+</style>
+
+<script>
+  import { bewegt } from '../scripts/effekte';
+  import { nurSichtbar } from '../scripts/szene';
+
+  document.querySelectorAll<HTMLElement>('[data-modell]').forEach((fig) => {
+    const feld = fig.querySelector<HTMLElement>('.fm-feld')!;
+    const bilder = Array.from(feld.querySelectorAll<HTMLImageElement>('.fm-bild'));
+    const spur = feld.querySelector<HTMLElement>('.fm-spur')!;
+    const n = bilder.length;
+    spur.style.setProperty('--n', String(n));
+    let jetzt = 0;
+    const zeige = (i: number) => {
+      i = Math.max(0, Math.min(n - 1, i));
+      if (i === jetzt) return;
+      bilder[jetzt].classList.remove('an'); bilder[jetzt].setAttribute('aria-hidden', 'true');
+      bilder[i].classList.add('an'); bilder[i].removeAttribute('aria-hidden');
+      jetzt = i;
+      spur.style.setProperty('--i', String(i));
+    };
+    // alle Fotos vorladen, sobald das Feld in die Nähe kommt (ein Bildschirm vorher)
+    const weg = nurSichtbar(feld, (s) => { if (!s) return; weg(); bilder.forEach((b) => { b.loading = 'eager'; b.decode?.().catch(() => {}); }); }, '100% 0px 100% 0px');
+    // Maus: Lage von links nach rechts → Foto (nur mit Bewegung; bei reduzierter Bewegung bleibt Foto 07 stehen)
+    if (bewegt()) {
+      feld.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = feld.getBoundingClientRect();
+        zeige(Math.floor(((e.clientX - r.left) / r.width) * n));
+      });
+    }
+    // Tastatur
+    feld.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { zeige(jetzt + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { zeige(jetzt - 1); e.preventDefault(); }
+      else if (e.key === 'Home') { zeige(0); e.preventDefault(); }
+      else if (e.key === 'End') { zeige(n - 1); e.preventDefault(); }
+    });
+    // Touch: waagerecht wischen (senkrechtes Scrollen bleibt frei, touch-action: pan-y)
+    let x0 = NaN, y0 = NaN;
+    feld.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; x0 = e.clientX; y0 = e.clientY; });
+    feld.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'mouse' || Number.isNaN(x0)) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) zeige(jetzt + (dx < 0 ? 1 : -1));
+      x0 = y0 = NaN;
+    });
+    feld.addEventListener('pointercancel', () => { x0 = y0 = NaN; });
+  });
+</script>

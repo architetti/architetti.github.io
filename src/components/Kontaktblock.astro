@@ -1,0 +1,40 @@
+---
+// Kontaktblock (Runde 5): Wortlaut 1:1 von der alten Startseite (inhalte/start-alt.md):
+// „Kontakt:“ · Adresse · E-Mail (Telefon entfällt, Runde 9b), darunter der Schlusssatz als Button → /ueber-mich/kontakt.
+// Rahmen und Hover in der Farbe der Seite (--akzent: Projektfarbe bzw. neutral auf Start/Über mich).
+// schluss: 'knopf' (Standard) = Schlusssatz als Button · 'text' = als normaler Text (Kontaktseite) · 'aus' = ohne Satz
+interface Props {
+  id?: string;
+  schluss?: 'knopf' | 'text' | 'aus';
+}
+import { KONTAKT } from '../data/kontakt';
+const { id, schluss = 'knopf' } = Astro.props;
+---
+
+<div class="kontaktblock" id={id}>
+  <address class="kb-adresse">
+    <span class="mono kb-label">Kontakt:</span>
+    <span>{KONTAKT.adresse}</span>
+    <a href={`mailto:${KONTAKT.mail}`}>{KONTAKT.mail}</a>
+  </address>
+  {schluss === 'knopf' && <a class="kb-knopf" href="/ueber-mich/kontakt">{KONTAKT.schluss}</a>}
+  {schluss === 'text' && <p class="kb-satz">{KONTAKT.schluss}</p>}
+</div>
+
+<style is:global>
+  .kontaktblock { display: grid; gap: var(--grid); justify-items: start; }
+  .kb-adresse { display: grid; gap: 2px; font-style: normal; line-height: 1.45; }
+  .kb-label { color: var(--grau); }
+  .kb-adresse a { color: inherit; text-decoration: none; background: linear-gradient(var(--akzent), var(--akzent)) 0 100% / 0 1px no-repeat; transition: background-size 0.25s ease, color 0.2s ease; }
+  .kb-adresse a:hover, .kb-adresse a:focus-visible { color: var(--akzent-text); background-size: 100% 1px; }
+  .kb-knopf {
+    display: inline-block; max-width: 24em; padding: 12px 16px;
+    border: 1px solid var(--akzent); color: var(--text); text-decoration: none;
+    font-size: 1.0625rem; line-height: 1.35; text-align: left;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .kb-knopf::after { content: ' →'; color: var(--akzent-text); transition: color 0.2s ease; }
+  .kb-knopf:hover, .kb-knopf:focus-visible { background: var(--akzent-flaeche); color: var(--akzent-auf); }
+  .kb-knopf:hover::after, .kb-knopf:focus-visible::after { color: #fff; }
+  .kb-satz { margin: 0; max-width: 24em; font-size: 1.0625rem; line-height: 1.35; }
+</style>

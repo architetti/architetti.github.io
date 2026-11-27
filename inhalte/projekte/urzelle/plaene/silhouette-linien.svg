@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 927 157" fill="none" stroke="currentColor" stroke-linejoin="miter" stroke-linecap="square" role="img" aria-label="Silhouette: Fachwerkhaus, Bäume, Fabrik mit zwei Schornsteinen, Block und Haus auf einer Bodenlinie">
+  <!-- Von Hand nach bilder/03.jpg (927 × 157), nur die wichtigsten Kanten, an den gemessenen Bildkanten ausgerichtet – deckungsgleich mit dem Bild. -->
+<g stroke-width="2">
+  <path class="l" pathLength="1" d="M0 141.5L52 141.5L99 151.5L827 151.5L867 142L927 142"/>
+  <path class="l" pathLength="1" d="M189 151V126L219 98L245 125V151"/>
+  <path class="l" pathLength="1" d="M201 115V151M217.5 99V151M233.5 113V151"/>
+  <path class="l" pathLength="1" d="M206 110.5H231M190 124H243M190 137.5H244"/>
+  <path class="l" pathLength="1" d="M276 70L291 67L298 78L299 92L302 98L301 107L288 112L278 111L268 106L270 96L265 86L267 75Z"/>
+  <path class="l" pathLength="1" d="M284 112V151"/>
+  <path class="l" pathLength="1" d="M311 77L322 74L330 79L338 84L336 98L336 111L325 115L316 116L306 111L300 104L300 88L302 79Z"/>
+  <path class="l" pathLength="1" d="M316.5 116V151"/>
+  <path class="l" pathLength="1" d="M377 151V134H392V128H413V106H490V151"/>
+</g>
+<g stroke-width="2.6">
+  <path class="l" pathLength="1" d="M512 151V33"/>
+  <path class="l" pathLength="1" d="M556.5 151V5"/>
+</g>
+<g stroke-width="2">
+  <path class="l" pathLength="1" d="M622 80L634 77L638 84L643 90L642 117L636 121L628 122L619 120L612 117L614 106L610 98L611 85Z"/>
+  <path class="l" pathLength="1" d="M628 122V151"/>
+  <path class="l" pathLength="1" d="M666 151V68H731V151"/>
+  <path class="l" pathLength="1" d="M762 151V122L784.5 102L806 122V151"/>
+</g>
+</svg>

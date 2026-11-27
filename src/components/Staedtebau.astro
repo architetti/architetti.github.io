@@ -1,0 +1,262 @@
+---
+// Runde 6e – Szene Städtebau, neu aus den Original-PDFs (scripts/ww-plaene-pdf.mjs → assets/wohnen-wachsen/plaene/).
+// Keine nachbearbeiteten Bilder mehr (keine Flicken, keine Differenz-Ebenen, keine eingerechnete Blattfarbe).
+//  1. Statement 1 · 2. Statement 2 (blenden groß ein und wieder aus)
+//  3. M 1:2000, deckungsgleich nacheinander: Nolliplan → Platz – Erschließung → Platz – Zusammenspiel → Platz – Intimität
+//     (der Plan füllt den Bildschirm wie object-fit: cover)
+//  4. Zoom auf das Grundstück → M 1:500, deckungsgleich nacheinander: Erschließung → Schwelle → Orientierung.
+//     Die 1:500-Pläne haben keine harte Kante: ihr Rand läuft über eine weiche Maske in den Hintergrund aus.
+//  Hintergrund: der Nolliplan zart als Vollbild über die ganze Fläche, maßstabs- und deckungsgleich mit dem Plan davor; er
+//  zoomt mit (dieselbe Transformation). Bewegt werden nur transform und opacity (scripts/szene.ts).
+//  Passung 1:2000 → 1:500 wie bisher (passung.schwarzplan, Stützenkranz): die PDF-Bilder haben denselben Ausschnitt wie die
+//  bisherigen Bilder 07/20 (geprüft: Maßstab ≤ 0,3 %, Versatz ≤ 1 px bei 600 px Breite).
+// Mobil / ohne Bewegung / ohne JS: Statements und die sieben Pläne untereinander bzw. nebeneinander.
+import { Image, getImage } from 'astro:assets';
+import { passung } from '../data/wohnenWachsen';
+import { breiten } from '../scripts/bildbreiten';
+import nolli from '../assets/wohnen-wachsen/plaene/sp-2000-nolli.jpg';
+import erschl2000 from '../assets/wohnen-wachsen/plaene/sp-2000-erschliessung.jpg';
+import zusammen2000 from '../assets/wohnen-wachsen/plaene/sp-2000-zusammenspiel.jpg';
+import intim2000 from '../assets/wohnen-wachsen/plaene/sp-2000-intimitaet.jpg';
+import erschl500 from '../assets/wohnen-wachsen/plaene/sp-500-erschliessung.jpg';
+// Runde 6g (Testplan): 1:500 Erschließung ohne Pfeile (scripts/ww-pfeile-retusche.mjs) + Pfeile als Vektoren
+// (scripts/ww-pfeile-vektor.mjs → data/ww-pfeile-500-erschliessung.json), Striche wandern per stroke-dashoffset
+import erschl500Ohne from '../assets/wohnen-wachsen/plaene/sp-500-erschliessung-ohne-pfeile.jpg';
+import pfeileErschl from '../data/ww-pfeile-500-erschliessung.json';
+import schwelle500 from '../assets/wohnen-wachsen/plaene/sp-500-schwelle.jpg';
+// Runde 6h: dasselbe Verfahren für die übrigen Pläne mit Pfeilen (scripts/ww-pfeile-plan.mjs); Intimität hat keine Pfeile
+import erschl2000Ohne from '../assets/wohnen-wachsen/plaene/sp-2000-erschliessung-ohne-pfeile.jpg';
+import zusammen2000Ohne from '../assets/wohnen-wachsen/plaene/sp-2000-zusammenspiel-ohne-pfeile.jpg';
+import schwelle500Ohne from '../assets/wohnen-wachsen/plaene/sp-500-schwelle-ohne-pfeile.jpg';
+import orient500Ohne from '../assets/wohnen-wachsen/plaene/sp-500-orientierung-ohne-pfeile.jpg';
+import pfeileErschl2000 from '../data/ww-pfeile-2000-erschliessung.json';
+import pfeileZusammen2000 from '../data/ww-pfeile-2000-zusammenspiel.json';
+import pfeileSchwelle from '../data/ww-pfeile-500-schwelle.json';
+import pfeileOrient from '../data/ww-pfeile-500-orientierung.json';
+import PfeilSvg from './PfeilSvg.astro';
+import orient500 from '../assets/wohnen-wachsen/plaene/sp-500-orientierung.jpg';
+
+// Beschriftung nach dem Dateinamen der PDF
+const gross2000 = [
+  { bild: nolli, name: 'Nolliplan · M 1:2000' },
+  { bild: erschl2000, name: 'Platz – Erschließung · M 1:2000', ohne: erschl2000Ohne, pfeile: pfeileErschl2000 },
+  { bild: zusammen2000, name: 'Platz – Zusammenspiel · M 1:2000', ohne: zusammen2000Ohne, pfeile: pfeileZusammen2000 },
+  { bild: intim2000, name: 'Platz – Intimität · M 1:2000' },
+];
+const klein500 = [
+  { bild: erschl500, name: 'Erschließung · M 1:500', ohne: erschl500Ohne, pfeile: pfeileErschl },
+  { bild: schwelle500, name: 'Schwelle · M 1:500', ohne: schwelle500Ohne, pfeile: pfeileSchwelle },
+  { bild: orient500, name: 'Orientierung · M 1:500', ohne: orient500Ohne, pfeile: pfeileOrient },
+];
+type Plan = { bild: ImageMetadata; name: string; ohne?: ImageMetadata; pfeile?: any };
+const alle = [...gross2000, ...klein500];
+const namen = alle.map((e) => e.name);
+const gross = await Promise.all(alle.map(async (e) => (await getImage({ src: e.bild })).src));
+const p = passung.schwarzplan;
+const AR = nolli.width / nolli.height;
+const GROESSE_PLAN = '(min-width: 900px) max(100vw, 134svh), 92vw';
+const GROESSE_HG = '(min-width: 900px) max(200vw, 268svh), 92vw';
+const GROESSE_ZIEL = '(min-width: 900px) 100svh, 92vw';
+const alt = (n: string) => `${n} – Plan zu WOHNEN & WACHSEN`;
+---
+
+<section class="blatt stadt" id="staedtebau" data-stadt data-passung={JSON.stringify(p)} data-namen={JSON.stringify(namen)} style={`--sar:${AR.toFixed(4)}`}>
+  <div class="st-worte">
+    <p class="st-wort titel"><span>Vom Schrottplatz zum lebenswerten Veedel</span><i class="st-cursor"></i></p>
+    <p class="st-wort titel"><span>Ecosystem statt E-Commerce</span><i class="st-cursor"></i></p>
+  </div>
+
+  <!-- Hintergrund: Nolliplan zart, Vollbild, zoomt mit -->
+  <div class="st-welt st-hg" aria-hidden="true">
+    <Image src={nolli} alt="" widths={breiten(nolli)} sizes={GROESSE_HG} loading="lazy" />
+  </div>
+
+  <div class="st-buehne" data-messbild data-lightbox>
+    <div class="st-welt st-vorn">
+      <div class="st-plan">
+        {(gross2000 as Plan[]).map((e, i) => (
+          <>
+            <Image class:list={['st-p2000', i === 0 && 'ist-aktiv']} src={e.ohne ?? e.bild} alt={alt(e.name)} widths={breiten(e.bild)} sizes={GROESSE_PLAN} loading="lazy" data-gross={gross[i]} />
+            {e.pfeile && <PfeilSvg daten={e.pfeile} liste="p2000" nr={i} />}
+          </>
+        ))}
+      </div>
+      <div class="st-ziel" style={`--pass: translate(${(p.tx * 100).toFixed(2)}%, ${(p.ty * 100).toFixed(2)}%) rotate(${p.grad}deg) scale(${p.s})`}>
+        {(klein500 as Plan[]).map((e, i) => (
+          <>
+            <Image class="st-p500" src={e.ohne ?? e.bild} alt={alt(e.name)} widths={breiten(e.bild)} sizes={GROESSE_ZIEL} loading="lazy" data-gross={gross[4 + i]} />
+            {e.pfeile && <PfeilSvg daten={e.pfeile} liste="p500" nr={i} />}
+          </>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <aside class="infokasten">
+    <div class="infokasten-text"><p class="mono" data-name>{namen[0]}</p></div>
+  </aside>
+
+  <div class="st-statisch">
+    {alle.map((e, i) => (
+      <figure class="bild" data-messbild data-lightbox>
+        <Image src={e.bild} alt={alt(e.name)} width={960} widths={[480, 960, 1600]} sizes="(min-width: 760px) 32vw, 92vw" loading="lazy" decoding="async" data-gross={gross[i]} />
+        <figcaption class="mono">{e.name}</figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style is:global>
+  /* ---- Grundzustand (mobil / ohne Bewegung) ---- */
+  .stadt { padding: calc(var(--rand) + var(--grid)) calc(var(--rand) + var(--grid)) calc(var(--rand) + 2 * var(--grid)); }
+  .st-wort { margin: 0 0 0.35em; font-size: clamp(1.7rem, 6vw, 3.4rem); max-width: 14em; }
+  .st-cursor { display: inline-block; width: 0.32em; height: 0.32em; margin-left: 0.18em; background: var(--akzent); }
+  .st-worte { margin-bottom: var(--grid); }
+  .stadt .st-buehne, .stadt .st-hg, .stadt > .infokasten { display: none; }
+  .st-statisch { display: grid; gap: calc(2 * var(--grid)) var(--grid); align-items: start; }
+  @media (min-width: 760px) { .st-statisch { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* ---- Szene ---- */
+  .stadt.szene-an { height: 100svh; min-height: 520px; overflow: hidden; padding: 0; --sw: max(100cqw, 100svh * var(--sar)); }
+  .szene-an .st-statisch { display: none; }
+  .szene-an .st-worte { position: absolute; inset: 0; margin: 0; z-index: 4; pointer-events: none; }
+  .szene-an .st-wort {
+    position: absolute; left: 50%; top: 50%; width: min(86cqw, 15em); max-width: none; margin: 0;
+    translate: -50% -50%; text-align: center; font-size: clamp(2.2rem, 6.4vw, 6rem); opacity: 0;
+  }
+  .szene-an .st-cursor { animation: st-blink 0.9s steps(2, jump-none) infinite; }
+  @keyframes st-blink { from { opacity: 1; } to { opacity: 0; } }
+  /* Welt = der 1:2000-Plan in Deckgröße (wie object-fit: cover) mittig im Bildschirm; Hintergrund und Vordergrund liegen
+     in derselben Welt und bekommen dieselbe Transformation */
+  /* die ganze Bühne multipliziert auf den Hintergrund: weiße Flächen der Pläne decken ihn nicht ab (kein heller Hof um 1:500) */
+  .stadt.szene-an .st-buehne { display: block; position: absolute; inset: 0; opacity: 0; }
+  .stadt.szene-an .st-hg { display: block; opacity: 0; mix-blend-mode: multiply; }
+  .szene-an .st-welt {
+    position: absolute; left: calc((100cqw - var(--sw)) / 2); top: calc((100svh - var(--sw) / var(--sar)) / 2);
+    width: var(--sw); height: calc(var(--sw) / var(--sar)); transform-origin: 0 0; pointer-events: none;
+  }
+  .st-welt img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .st-plan { position: absolute; inset: 0; background: var(--grund); }
+  .st-p2000:not(:first-child) { opacity: 0; }
+  /* Runde 6f: 1:500 voll deckend auf weißem Grund. Nur der Randstreifen außerhalb aller Pfeile und des Grundstücks läuft
+     weich in den Nolliplan aus. Farbige Inhalte aller drei Pläne liegen bei x 27,8–90,5 %, y 14,0–92,7 % (gemessen);
+     deckend bis 1,5 % darüber hinaus, Verlauf 6 % breit (Maske auf der ganzen Gruppe, nicht je Bild). */
+  .st-ziel {
+    position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; transform-origin: 0 0; opacity: 0; background: #fff;
+    -webkit-mask-image: linear-gradient(to right, transparent 20.3%, #000 26.3%, #000 92%, transparent 98%), linear-gradient(to bottom, transparent 6.5%, #000 12.5%, #000 94.2%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 20.3%, #000 26.3%, #000 92%, transparent 98%), linear-gradient(to bottom, transparent 6.5%, #000 12.5%, #000 94.2%, transparent 100%);
+    mask-composite: intersect;
+  }
+  .st-ziel img { height: 100%; }
+  /* 1:500 ohne harte Kante: Rand läuft weich in den Hintergrund aus (feste Maske, wird nicht animiert) */
+  /* Runde 6f: kein mix-blend-mode mehr – multipliziert lagen alle drei Pläne zugleich sichtbar übereinander */
+  .st-p500 { opacity: 0; }
+  .st-p500:first-child { opacity: 1; }
+  /* Runde 6g: Pfeile als Vektoren über dem Plan ohne Pfeile. Striche/Punkte wandern in Pfeilrichtung (nur stroke-dashoffset,
+     linear): ein Takt (Strich + Lücke) in 1,5 s, Punktreihen in 2,2 s. Spitzen stehen. Läuft nur, solange der Plan zu sehen ist
+     (.pfeile-an, Skript); in Ruhe steht jede Linie auf ihrer Ausgangslage = wie im Original. */
+  /* Pfeil-Ebenen: Grundform und Bewegung in PfeilSvg.astro; hier nur unsichtbar bis zum Skript */
+  .st-plan .st-pfeile, .st-ziel .st-pfeile { opacity: 0; }
+  .stadt.szene-an > .infokasten { display: block; opacity: 0; left: auto; top: auto; right: calc(var(--rand) + 6px); bottom: calc(var(--rand) + 6px); width: auto; }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { bit, szeneErlaubt, zoomMatrix, type Passung } from '../scripts/effekte';
+  import { szene, deck, nurSichtbar } from '../scripts/szene';
+
+  const sek = document.querySelector<HTMLElement>('[data-stadt]');
+  if (sek && szeneErlaubt()) {
+    sek.classList.add('szene-an');
+    const p0: Passung = JSON.parse(sek.dataset.passung || '{}');
+    const namen: string[] = JSON.parse(sek.dataset.namen || '[]');
+    const worte = Array.from(sek.querySelectorAll<HTMLElement>('.st-wort'));
+    const buehne = sek.querySelector<HTMLElement>('.st-buehne')!;
+    const welten = Array.from(sek.querySelectorAll<HTMLElement>('.st-welt'));
+    const hg = sek.querySelector<HTMLElement>('.st-hg')!;
+    const plan = sek.querySelector<HTMLElement>('.st-plan')!;
+    const p2000 = Array.from(sek.querySelectorAll<HTMLImageElement>('.st-p2000'));
+    const ziel = sek.querySelector<HTMLElement>('.st-ziel')!;
+    const p500 = Array.from(sek.querySelectorAll<HTMLImageElement>('.st-p500'));
+    // Pfeil-Ebenen je Plan (Runde 6g/6h): Deckkraft wie ihr Plan; bewegt nur, solange der Plan zu sehen ist
+    const pfeile = Array.from(sek.querySelectorAll<SVGSVGElement>('.st-pfeile')).map((el) => ({ el, liste: el.dataset.liste, nr: Number(el.dataset.nr), zeigen: false, an: false }));
+    let imBild = false;
+    const pfeileSetzen = () => pfeile.forEach((q) => { const an = q.zeigen && imBild; if (an !== q.an) { q.an = an; q.el.classList.toggle('pfeile-an', an); } });
+    nurSichtbar(sek, (s) => { imBild = s; pfeileSetzen(); }, '0px');
+    const kasten = sek.querySelector<HTMLElement>('.infokasten')!;
+    const name = sek.querySelector<HTMLElement>('[data-name]')!;
+    const pass = ziel.style.getPropertyValue('--pass');
+    const weich = gsap.parseEase('power2.inOut');
+    const kl = (x: number) => Math.max(0, Math.min(1, x));
+    const HG = 0.12; // Deckkraft des Nolliplans im Hintergrund („zart“)
+    // Zeitachse (1 Einheit = 50 % Bildschirmhöhe): Statements je WORT · 1:2000-Wechsel · Zoom · 1:500-Wechsel · Ende
+    // Runde 6f: kurze Überblendung (0,25 von 9,2 = 2,7 % der Szene); der vorige Plan verschwindet, sobald der neue steht
+    const WORT = 0.8, WECHSEL = 0.25;
+    const T = { p2000: [0, 2.7, 3.6, 4.5], zoom: 5.3, zoomDauer: 1.4, p500: [0, 7.4, 8.3], ende: 9.2 };
+    let stufe = -1;
+    let breite = 0, p: Passung = p0;
+    // Endlage des 1:500-Plans: füllt die Bildschirmhöhe, mittig (Anteile der Weltbreite, wie zoomMatrix sie erwartet)
+    const messen = () => {
+      const w = welten[0];
+      breite = w.offsetWidth;
+      const vw = sek.clientWidth, vh = sek.clientHeight;
+      const Z = Math.min(vh, vw * 0.8);
+      p = { ...p0, f: Z / breite, ox: ((vw - Z) / 2 - w.offsetLeft) / breite, oy: ((vh - Z) / 2 - w.offsetTop) / breite };
+    };
+
+    const zeige = (t: number) => {
+      // 1 + 2: Statements blenden ein (leicht wachsend) und wieder aus
+      worte.forEach((w, i) => {
+        const u = (t - i * WORT) / WORT, rein = kl(u / 0.3), raus = kl((u - 0.7) / 0.3);
+        deck(w, i === 0 && t <= 0 ? 1 : rein * (1 - raus));
+        w.style.transform = `scale(${(0.95 + 0.05 * rein + 0.05 * raus).toFixed(4)})`;
+      });
+      // 3: Bühne und Hintergrund blenden ein, wenn das zweite Statement fort ist
+      const da = weich(kl((t - 2 * WORT) / 0.4));
+      deck(buehne, da);
+      deck(hg, HG * da);
+      deck(kasten, kl((t - 2 * WORT - 0.3) / 0.2));
+      const folge = (liste: HTMLImageElement[], start: number[]) => {
+        const rein = start.map((s0, i) => (i ? kl((t - s0) / WECHSEL) : 1));
+        const deckk = liste.map((_, i) => (i + 1 < rein.length && rein[i + 1] >= 1 ? 0 : rein[i]));
+        liste.forEach((e, i) => deck(e, deckk[i]));
+        return deckk;
+      };
+      const d2000 = folge(p2000, T.p2000);
+      // 4: Zoom – alle Welten (Hintergrund + Vordergrund) mit derselben Transformation
+      const k = weich(kl((t - T.zoom) / T.zoomDauer));
+      const m = zoomMatrix(k, p, breite);
+      welten.forEach((w) => { w.style.transform = m; });
+      ziel.style.transform = pass;
+      const zielDeck = kl((k - 0.4) / 0.45), planDeck = 1 - kl((k - 0.5) / 0.45);
+      deck(ziel, zielDeck);
+      deck(plan, planDeck);
+      const d500 = folge(p500, T.p500);
+      pfeile.forEach((q) => {
+        const d = (q.liste === 'p2000' ? d2000 : d500)[q.nr] ?? 0;
+        deck(q.el, d);
+        q.zeigen = da * d * (q.liste === 'p2000' ? planDeck : zielDeck) > 0.02;
+      });
+      pfeileSetzen();
+      // Beschriftung nach der vorn liegenden Ebene
+      const h = WECHSEL / 2;
+      const grenzen = [T.p2000[1] + h, T.p2000[2] + h, T.p2000[3] + h, T.zoom + T.zoomDauer * 0.6, T.p500[1] + h, T.p500[2] + h];
+      const neu = grenzen.filter((g) => t >= g).length;
+      if (neu !== stufe) {
+        stufe = neu;
+        [...p2000, ...p500].forEach((e, i) => e.classList.toggle('ist-aktiv', i === neu));
+        delete name.dataset.laeuft;
+        name.dataset.bit = namen[neu];
+        bit(name, 380);
+      }
+    };
+
+    szene({
+      trigger: sek, laenge: () => T.ende * 0.5 * window.innerHeight, scrub: 0.6, ende: T.ende,
+      zeige, messen,
+      ebenen: [...welten, ziel, plan, ...p2000, ...p500, ...worte],
+      bilder: Array.from(sek.querySelectorAll<HTMLImageElement>('.st-welt img')),
+    });
+  }
+</script>

@@ -1,0 +1,57 @@
+---
+// Platzhalterseite „in Arbeit“ im Planblatt-Stil – für Projekte, deren Seite noch nicht gebaut ist (kein 404).
+// Titel und Projektdaten kommen aus dem Frontmatter von inhalte/projekte/<slug>/text.md.
+import fs from 'node:fs';
+import path from 'node:path';
+import Blatt from '../layouts/Blatt.astro';
+import Vorname from './Vorname.astro';
+
+interface Props { slug: string; farbe: string }
+const { slug, farbe } = Astro.props;
+
+const roh = fs.readFileSync(path.join(process.cwd(), 'inhalte', 'projekte', slug, 'text.md'), 'utf8');
+const daten = Object.fromEntries(
+  Array.from((roh.split('---')[1] ?? '').matchAll(/^(\w+):\s*"?(.*?)"?\s*$/gm)).map((m) => [m[1], m[2]]),
+);
+---
+
+<Blatt titel={`${daten.titel} – in Arbeit – Jo Chirchietti`} beschreibung={`Die Projektseite ${daten.titel} ist in Arbeit.`}>
+  <main>
+    <section class="blatt blatt--voll inarbeit" style={`--pf:${farbe}`}>
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <div class="inarbeit-mitte">
+        <p class="zwischen">In Arbeit</p>
+        <h1 class="titel">{daten.titel}</h1>
+        <p class="mono">Diese Projektseite folgt in Kürze.</p>
+        <p><a class="feld mono" href="/projekte/wohnen-wachsen"><i class="marker"></i>Zum Projekt Wohnen &amp; Wachsen</a></p>
+      </div>
+      <div class="blatt-fuss" id="kontakt">
+        <dl class="schriftfeld mono">
+          <div><dt>Typologie</dt><dd>{daten.typologie}</dd></div>
+          <div><dt>Ort</dt><dd>{daten.ort}</dd></div>
+          <div><dt>Kontext</dt><dd>{daten.kontext}</dd></div>
+        </dl>
+        <dl class="schriftfeld mono">
+          <div><dt>Name</dt><dd><Vorname /> Chirchietti</dd></div>
+          <div><dt>E-Mail</dt><dd><a href="mailto:jo.chirchietti@gmail.com">jo.chirchietti@gmail.com</a></dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+</Blatt>
+
+<style is:global>
+  .inarbeit-mitte {
+    position: absolute;
+    left: calc(var(--rand) + var(--grid));
+    right: calc(var(--rand) + var(--grid));
+    top: calc(var(--rand) + var(--kopf) + 3 * var(--grid));
+  }
+  .inarbeit-mitte .zwischen { margin-bottom: 8px; color: var(--pf); }
+  .inarbeit-mitte h1 { margin-bottom: var(--grid); }
+  .inarbeit-mitte p { margin: 0 0 var(--grid); }
+  .inarbeit-mitte p.mono { color: var(--grau); }
+  .inarbeit-mitte .feld { background: var(--grund); }
+  .inarbeit-mitte .marker { background: var(--pf); }
+  .inarbeit .schriftfeld { background: var(--grund); }
+</style>

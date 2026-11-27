@@ -1,0 +1,49 @@
+---
+// Gerüst nur für die Startseite V3: Schriften, Grundklassen, Preloader-Logik. Ohne den alten Maus-Cursor und das Bildwerkzeug.
+import hauptschrift from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import '../styles/schriften.css';
+import { VORNAME } from '../data/vorname';
+
+interface Props { titel: string; beschreibung: string; }
+const { titel, beschreibung } = Astro.props;
+---
+
+<!doctype html>
+<html lang="de" class={VORNAME === 'alt' ? 'vorname-alt' : ''}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={hauptschrift} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{titel}</title>
+    <meta name="description" content={beschreibung} />
+    <meta name="theme-color" content="#efede6" />
+    <slot name="kopf" />
+    <script is:inline>
+      // Vor dem ersten Zeichnen: js = Skript läuft · anim = Bewegung erlaubt (?ruhig=1 simuliert „Bewegung reduzieren“)
+      // Runde 11a: intro = Intro „Jo“ (ersetzt den Preloader): 1× pro Sitzung, nicht bei Sprungmarke (?intro=1 erzwingt es)
+      //   io-verdeckt = Elemente des ersten Bereichs warten auf den Einflug. Notausgang: übernimmt das Seitenskript nicht (io-an), endet es nach 4 s, sonst spätestens nach 36 s.
+      (function () {
+        var d = document.documentElement, q = location.search;
+        d.classList.add('js');
+        if ('scrollRestoration' in history && !location.hash) history.scrollRestoration = 'manual';
+        if (/[?&]vorname=alt/.test(q)) d.classList.add('vorname-alt');
+        if (/[?&]vorname=neu/.test(q)) d.classList.remove('vorname-alt');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]ruhig=1/.test(q)) return;
+        d.classList.add('anim');
+        var gesehen = false, zwingen = /[?&]intro=1/.test(q);
+        try { gesehen = sessionStorage.getItem('jc-start') === '1'; sessionStorage.setItem('jc-start', '1'); } catch (e) {}
+        if ((gesehen || location.hash) && !zwingen) return;
+        d.classList.add('intro', 'io-verdeckt');
+        function weg() { d.classList.remove('intro', 'io-verdeckt'); var o = document.querySelector('.io'); if (o) o.remove(); }
+        setTimeout(function () { if (!d.classList.contains('io-an')) weg(); }, 4000);
+        setTimeout(weg, 36000);
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

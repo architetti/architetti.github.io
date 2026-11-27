@@ -1,0 +1,60 @@
+---
+// Farbszene: ein Bild liegt in mehreren deckungsgleichen Fassungen übereinander (z. B. grau → Bäume orange → Original).
+// Beim Scrollen blenden die Fassungen nacheinander ein – zuerst so wenig wie möglich, dann kommt die Farbe dazu.
+// Kurz und leicht: nur Deckkraft, keine Masken. Mobil / ohne Bewegung / ohne JS: nur die letzte Fassung (das Original).
+import { Image, getImage } from 'astro:assets';
+
+interface Props {
+  stufen: ImageMetadata[]; // von „wenig“ bis „alles“, alle gleich groß
+  alt: string;
+  titel?: string; // Bildunterschrift
+  id?: string;
+  lade?: number; // Schritt in der Lade-Reihenfolge (src/scripts/vorladen.ts)
+}
+const { stufen, alt, titel, id, lade = 2 } = Astro.props;
+const letzte = stufen.length - 1;
+const ar = stufen[0].width / stufen[0].height;
+const gross = (await getImage({ src: stufen[letzte] })).src;
+---
+
+<section class="blatt szene farbszene" id={id} data-farbszene data-lade={lade}>
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  <figure class="szenenbild" style={`--ar:${ar.toFixed(4)}`} data-lightbox>
+    {stufen.map((s, i) => (
+      <Image
+        class:list={['farb-stufe', i === letzte && 'ist-aktiv']}
+        src={s}
+        alt={i === letzte ? alt : ''}
+        widths={[640, 960, s.width]}
+        sizes="(min-width: 900px) 80vw, 92vw"
+        loading="lazy"
+        data-gross={i === letzte ? gross : undefined}
+      />
+    ))}
+    {titel && <figcaption class="mono"><span>{titel}</span></figcaption>}
+  </figure>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { szeneErlaubt, ueberspringen } from '../scripts/effekte';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  if (szeneErlaubt()) {
+    document.querySelectorAll<HTMLElement>('[data-farbszene]').forEach((sek) => {
+      const stufen = Array.from(sek.querySelectorAll<HTMLElement>('.farb-stufe'));
+      if (stufen.length < 2) return;
+      sek.classList.add('blatt--voll', 'szene-an');
+      sek.querySelector('.szenenbild')!.classList.add('buehne', 'buehne--gross', 'ohne-kopf');
+      gsap.set(stufen.slice(1), { opacity: 0 });
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: sek, start: 'top top', end: `+=${(stufen.length - 1) * 55}%`, pin: true, scrub: 0.4 },
+      });
+      tl.to({}, { duration: 0.25 });
+      stufen.slice(1).forEach((s) => tl.to(s, { opacity: 1, duration: 1, ease: 'none' }).to({}, { duration: 0.3 }));
+      ueberspringen(sek, () => tl.scrollTrigger!.end);
+    });
+  }
+</script>

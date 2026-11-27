@@ -1,0 +1,190 @@
+---
+// Galerie: kompaktes Bildraster mit gleicher Zeilenhöhe (Hoch- und Querformate sauber in Zeilen), Rahmenlinien wie
+// auf einem Planblatt. Zu sehen sind zuerst nur die ersten Reihen, der Knopf „+ Alle zeigen (n)“ klappt den Rest mit
+// dem Scan-Aufriss der Klapp-Blöcke auf. Klick auf ein Bild → Lightbox (PhotoSwipe), durch die ganze Galerie blättern.
+// Wiederverwendbar: Bildliste als Prop. Mobil: 2 Spalten. Ohne JS: alle Bilder sichtbar, Links öffnen das große Bild.
+import { Image, getImage } from 'astro:assets';
+
+interface Eintrag { nr: string; bild: ImageMetadata; alt: string }
+interface Props {
+  bilder: Eintrag[];
+  name: string; // für Screenreader, z. B. „Workshops“
+  reihen?: number; // sichtbare Reihen im geschlossenen Zustand
+  id?: string;
+  diashow?: string; // FREITREPPE Runde 6: id einer Diashow – Klick zeigt das Bild dort groß (statt Lightbox), gleiche Reihenfolge
+  knopf?: string; // Beschriftung des Klapp-Knopfs (Standard: Alle zeigen)
+  sizes?: string;
+}
+const { bilder, name, reihen = 2, id, diashow, knopf = 'Alle zeigen', sizes = '(min-width: 761px) 280px, 46vw' } = Astro.props;
+const eintraege = await Promise.all(bilder.map(async (b) => ({
+  ...b,
+  ar: b.bild.width / b.bild.height,
+  gross: (await getImage({ src: b.bild })).src,
+})));
+---
+
+<div class:list={['galerie', diashow && 'galerie--dia']} id={id} data-galerie data-reihen={reihen} data-diashow={diashow}>
+  <div class="galerie-raster" data-pswp={!diashow || undefined} role="group" aria-label={`Galerie ${name}, ${eintraege.length} Bilder`}>
+    {eintraege.map((e) => (
+      <a
+        class="galerie-bild"
+        href={e.gross}
+        style={`--ar:${e.ar.toFixed(4)}`}
+        data-pswp-width={e.bild.width}
+        data-pswp-height={e.bild.height}
+        target="_blank"
+        rel="noopener"
+      >
+        <Image src={e.bild} alt={e.alt} widths={[240, 360, 480, 720]} sizes={sizes} loading="lazy" />
+      </a>
+    ))}
+  </div>
+  <button class="galerie-knopf" type="button" aria-expanded="false" hidden>
+    <span class="pixel" data-galerie-text data-zu={`${knopf} (${eintraege.length})`} data-auf="Weniger zeigen">{knopf} ({eintraege.length})</span>
+    <i class="klapp-zeichen" aria-hidden="true"></i>
+  </button>
+  <i class="galerie-linie" aria-hidden="true"></i>
+</div>
+
+<style is:global>
+  .galerie { --zh: clamp(118px, 12.5vw, 190px); --luecke: 6px; position: relative; }
+  /* Zeilen gleicher Höhe: jedes Bild ist so breit wie sein Seitenverhältnis verlangt und wächst, bis die Zeile voll ist */
+  .galerie-raster { display: flex; flex-wrap: wrap; gap: var(--luecke); overflow: hidden; }
+  .galerie-raster::after { content: ''; flex: 1000 1 0%; } /* letzte Zeile: Bilder behalten ihre Breite */
+  .galerie-bild {
+    flex: var(--ar) 1 calc(var(--ar) * var(--zh));
+    height: var(--zh);
+    outline: 1px solid var(--linie);
+    outline-offset: -1px;
+    background: var(--feld-grau);
+  }
+  .galerie-bild img { width: 100%; height: 100%; object-fit: cover; }
+  .galerie-bild:hover, .galerie-bild:focus-visible { outline: 2px solid var(--akzent); outline-offset: -2px; }
+  .galerie-bild.versteckt { visibility: hidden; }
+  /* mit Diashow: das gerade groß gezeigte Bild ist markiert */
+  .galerie--dia .galerie-bild { cursor: pointer; }
+  .galerie--dia .galerie-bild.ist-gross { outline: 2px solid var(--akzent); outline-offset: -2px; }
+  /* geschlossen: nur die ersten Reihen (die genaue Höhe setzt das Skript, das hier ist der Startwert ohne Sprung) */
+  .js .galerie:not(.offen) .galerie-raster { max-height: calc(2 * var(--zh) + var(--luecke)); }
+  .js .galerie[data-reihen='1']:not(.offen) .galerie-raster { max-height: var(--zh); }
+
+  /* Knopf im Stil der Klapp-Blöcke: Pixelschrift, +/−, Rahmen in Projektfarbe */
+  .galerie-knopf {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; margin-top: var(--luecke); padding: 7px 12px 6px;
+    border: 1px solid var(--akzent); background: var(--klapp-grund, var(--grund)); color: inherit; font: inherit; text-align: left; cursor: pointer;
+  }
+  .galerie-knopf[hidden] { display: none; }
+  /* „+“ aus zwei Balken; der senkrechte dreht sich beim Öffnen in die Waagerechte → „–“ (früher in Klapp.astro) */
+  .galerie-knopf .klapp-zeichen { position: relative; width: 13px; height: 13px; margin-top: 0; color: var(--akzent-text); }
+  .galerie-knopf .klapp-zeichen::before, .galerie-knopf .klapp-zeichen::after { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 1.5px; background: currentColor; transition: transform 0.45s ease; }
+  .galerie-knopf .klapp-zeichen::after { transform: rotate(90deg); }
+  html:not(.js) .galerie-knopf .klapp-zeichen { display: none; }
+  .galerie.offen .klapp-zeichen::after, .galerie.offen .klapp-zeichen::before { transform: rotate(180deg); }
+  .galerie-linie { position: absolute; left: 0; right: 0; top: 0; height: 2px; margin-top: -1px; background: var(--akzent); opacity: 0; pointer-events: none; will-change: transform; }
+
+  @media (max-width: 760px) {
+    /* Mobil: 2 Spalten, gleiches Format */
+    .galerie-raster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .galerie-raster::after { content: none; }
+    .galerie-bild { height: auto; aspect-ratio: 4 / 3; }
+    .js .galerie:not(.offen) .galerie-raster, .js .galerie[data-reihen='1']:not(.offen) .galerie-raster { max-height: 72vw; }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { bewegt, bit } from '../scripts/effekte';
+  import { lichtbox } from '../scripts/lichtbox';
+
+  gsap.registerPlugin(ScrollTrigger);
+  lichtbox();
+
+  // Nach dem Auf-/Zuklappen stimmen die Scroll-Marken der Szenen weiter unten nicht mehr → neu vermessen (entprellt)
+  let timer = 0;
+  const neuMessen = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-galerie]').forEach((galerie) => {
+    const raster = galerie.querySelector<HTMLElement>('.galerie-raster')!;
+    const knopf = galerie.querySelector<HTMLButtonElement>('.galerie-knopf')!;
+    const text = galerie.querySelector<HTMLElement>('[data-galerie-text]')!;
+    const linie = galerie.querySelector<HTMLElement>('.galerie-linie')!;
+    const bilder = Array.from(raster.querySelectorAll<HTMLElement>('.galerie-bild'));
+    const reihen = Number(galerie.dataset.reihen) || 2;
+    let lauf: gsap.core.Timeline | null = null;
+    let zuHoch = 0; // Höhe im geschlossenen Zustand
+
+    // Reihen vermessen: Höhe der ersten Reihen bestimmen; Bilder darunter sind geschlossen weder sicht- noch fokussierbar
+    const ordnen = () => {
+      const offen = galerie.classList.contains('offen');
+      const oben = Array.from(new Set(bilder.map((b) => b.offsetTop))).sort((a, b) => a - b);
+      const grenze = oben[reihen]; // Oberkante der ersten verborgenen Reihe
+      const luecke = parseFloat(getComputedStyle(raster).rowGap) || 0;
+      zuHoch = grenze === undefined ? 0 : grenze - oben[0] - luecke;
+      knopf.hidden = grenze === undefined;
+      if (!offen) raster.style.maxHeight = grenze === undefined ? 'none' : zuHoch + 'px';
+      bilder.forEach((b) => b.classList.toggle('versteckt', !offen && grenze !== undefined && b.offsetTop >= grenze));
+    };
+
+    const schalten = (auf: boolean) => {
+      lauf?.kill();
+      knopf.setAttribute('aria-expanded', String(auf));
+      text.textContent = (auf ? text.dataset.auf : text.dataset.zu) ?? '';
+      delete text.dataset.laeuft;
+      delete text.dataset.bit;
+      const fertig = () => {
+        gsap.set([raster, linie], { clearProps: 'clipPath,transform,opacity' });
+        raster.style.maxHeight = auf ? 'none' : zuHoch + 'px';
+        if (!auf) galerie.classList.remove('offen');
+        ordnen();
+        neuMessen();
+      };
+      if (auf) {
+        galerie.classList.add('offen');
+        bilder.forEach((b) => b.classList.remove('versteckt'));
+      }
+      if (!bewegt()) { fertig(); return; }
+      bit(text, 420);
+      const ganz = raster.scrollHeight;
+      if (auf) {
+        // Raster wächst auf, die Scan-Linie fährt von der alten Unterkante nach unten und legt die Bilder frei
+        lauf = gsap.timeline({ onComplete: fertig })
+          .fromTo(raster, { maxHeight: zuHoch }, { maxHeight: ganz, duration: 0.55, ease: 'power1.inOut' }, 0)
+          .fromTo(linie, { y: zuHoch, opacity: 1 }, { y: ganz, duration: 0.55, ease: 'power1.inOut' }, 0)
+          .to(linie, { opacity: 0, duration: 0.08 }, 0.5);
+      } else {
+        lauf = gsap.timeline({ onComplete: fertig })
+          .fromTo(raster, { maxHeight: ganz }, { maxHeight: zuHoch, duration: 0.45, ease: 'power1.inOut' }, 0)
+          .fromTo(linie, { y: ganz, opacity: 1 }, { y: zuHoch, duration: 0.45, ease: 'power1.inOut' }, 0)
+          .to(linie, { opacity: 0, duration: 0.08 }, 0.4);
+        // Knopf bleibt im Blick: war die Galerie höher als das Fenster, zurück zum Anfang der Galerie
+        if (galerie.getBoundingClientRect().top < 0) galerie.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    };
+
+    // Runde 6 FREITREPPE: kleine Bilder steuern eine Diashow (gleiche Reihenfolge) – Klick zeigt das Bild dort groß
+    const dia = galerie.dataset.diashow ? document.getElementById(galerie.dataset.diashow) : null;
+    if (dia) {
+      bilder.forEach((b, i) => {
+        b.setAttribute('aria-label', `Bild ${i + 1} groß in der Diashow zeigen`);
+        b.addEventListener('click', (e) => {
+          e.preventDefault();
+          dia.dispatchEvent(new CustomEvent('dia:zeige', { detail: i }));
+        });
+      });
+      dia.addEventListener('dia:gewechselt', (e) => {
+        const k = (e as CustomEvent<number>).detail;
+        bilder.forEach((b, i) => b.classList.toggle('ist-gross', i === k));
+      });
+      bilder[0]?.classList.add('ist-gross');
+    }
+
+    knopf.addEventListener('click', () => schalten(knopf.getAttribute('aria-expanded') !== 'true'));
+    ordnen();
+    new ResizeObserver(() => { if (!lauf?.isActive()) ordnen(); }).observe(galerie);
+  });
+</script>

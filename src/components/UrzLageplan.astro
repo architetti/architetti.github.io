@@ -1,0 +1,304 @@
+---
+// URZELLE Szene Lageplan (Runde 2, Punkt 8 – docs/AUFTRAG-URZELLE-RUNDE-2.md): ohne Straßennetz, ohne Bild 04.
+// Runde 7b: Pläne getauscht – Lageplan M 1:1000 und M 1:500 neu aus den PDFs (scripts/urz-plaene-pdf.mjs). Weltkoordinaten =
+// Pixel des neuen 1000ers (3600 × 3600); Lage des 500ers darin aus der Formsuche (scripts/urz-lage.mjs → urzelle-lage-7b.json).
+// Anfang: ganzer 1000er in der Bühne (contain), Ende: ganzer 500er in der Bühne (contain). Ablauf und Übergang unverändert.
+// Die Bildzeile (Name, Zoom) steht unter der Bühne statt auf dem Plan, damit nichts vom Plan verdeckt wird.
+// 1. Start direkt mit dem Lageplan des Entwurfs (10, scharf aus SEK_Projektentwurf1_WS22-23_Entwurf.pdf)
+// 2. Zoom in 10 auf den Platz (Lageplan M 1:500 aus SEK_Projektentwurf1_WS22-23_S4.pdf, deckungsgleich: gleicher Ausschnitt
+//    wie der bisherige Platz, Lage aus der Formsuche src/data/urzelle-zoom.json „platzIn10“)
+// 3. Steht der Platz: Lupe bei gedrückter Maustaste + Fadenkreuz (Bildwerkzeug) auf einer ruhenden Kopie des Platzes.
+// Bewegt wird nur die „Welt“ (transform), dazu opacity (Regeln in scripts/szene.ts). Übergang umschaltbar:
+//   ?zoom=rahmen (Standard) = der Rahmen von 10 wächst beim Scrollen bis zum Vollbild (clip-path: inset() einer Vollbild-Ebene,
+//                             keine width/height-Änderung), gleichzeitig zoomt der Plan auf den Platz. Danach erscheint der Platz
+//                             (09) im Rahmen in seiner bisherigen Größe davor, 10 bleibt als Vollbild dahinter, abgeblendet auf
+//                             HINTERGRUND (Skript). Rückwärts läuft alles umgekehrt. ?ruhig=1: direkt dieser Endzustand.
+//   ?zoom=weich = 10 wird beim Hineinzoomen unscharf (vorab gerechnete Fassung, kein filter), der Platz kommt scharf
+//   ?zoom=bit   = Bit-Übergang auf einer Leinwand (10 zerfällt in Blöcke, der Platz setzt sich zusammen)
+// Ohne Szene (mobil, ruhig, ohne JS): 10 und Platz nebeneinander bzw. untereinander, mit Lupe und Lightbox.
+import { Picture, getImage } from 'astro:assets';
+import lage from '../data/urzelle-lage-7b.json';
+
+interface Ebene { bild: ImageMetadata; alt: string; titel: string }
+interface Props { id?: string; plan10: Ebene; platz: Ebene }
+const { id, plan10, platz } = Astro.props;
+// Weltkoordinaten = Pixel des 1000ers (Runde 7b; vorher Pixel des alten Bilds 10, urzelle-zoom.json)
+const W = plan10.bild.width, H = plan10.bild.height;
+const ar = W / H;
+const rp = lage.p500in1000.rechteck;
+// srcset: Bühne höchstens Fensterhöhe minus Rand und Bildzeile (quadratisch) → bei 2560 × 1440 und Pixeldichte 2 rund 2600 px
+const w1000 = [640, 960, 1280, 1600, 2000, 2400, 2800]; // 3600 px nur für Lupe/Lightbox (data-gross, AVIF)
+// 500er 3000 × 2904 = 125 : 121 → Breiten als Vielfache von 125 ergeben ganze Pixelhöhen (sonst Rundung, Lighthouse „image-aspect-ratio“)
+const w500 = [625, 1000, 1250, 1625, 2000, 2375, 2750, platz.bild.width];
+const sizesBuehne = '(min-width: 900px) min(100vw - 2rem, 100vh - 9rem), 92vw';
+const pz = (r: { x: number; y: number; b: number; h: number }) =>
+  `left:${((r.x / W) * 100).toFixed(4)}%;top:${((r.y / H) * 100).toFixed(4)}%;width:${((r.b / W) * 100).toFixed(4)}%;height:${((r.h / H) * 100).toFixed(4)}%`;
+// Endlage des Platzes auf der Bühne (Kamera „Platz passt mittig in die Bühne“) → ruhende Kopie für Lupe/Fadenkreuz
+const k2 = Math.min(W / rp.b, H / rp.h);
+const ende = { x: W / 2 - (rp.b / 2) * k2, y: H / 2 - (rp.h / 2) * k2, b: rp.b * k2, h: rp.h * k2 };
+const daten = { W, H, rp, namen: [plan10.titel, platz.titel] };
+const statisch = [plan10, platz];
+// Lupe/Lightbox: ganze Auflösung als AVIF (Runde 7b; vorher WebP)
+const grossListe = await Promise.all(statisch.map(async (e) => (await getImage({ src: e.bild, format: 'avif' })).src));
+---
+
+<section class="blatt kapitel lageplan" id={id} data-lageplan data-lade="2" data-zoom={JSON.stringify(daten)}>
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  <div class="lp-pin">
+    <div class="lp-buehne" style={`--ar:${ar.toFixed(4)}`}>
+      <div class="lp-welt" aria-hidden="true">
+        <div class="lp-ebene lp-10">
+          <Picture formats={['avif', 'webp']} fallbackFormat="webp" src={plan10.bild} alt="" widths={w1000} sizes={sizesBuehne} loading="lazy" />
+        </div>
+        <div class="lp-ebene lp-platz" style={pz(rp)}>
+          <Picture formats={['avif', 'webp']} fallbackFormat="webp" src={platz.bild} alt="" widths={w500} sizes={sizesBuehne} loading="lazy" />
+        </div>
+      </div>
+      <canvas class="lp-bit" aria-hidden="true"></canvas>
+      <!-- ruhende Kopie des Platzes in seiner Endlage: erst aktiv, wenn der Platz steht (Lupe + Fadenkreuz) -->
+      <div class="lp-ende" style={pz(ende)} data-messbild data-lightbox>
+        <Picture formats={['avif', 'webp']} fallbackFormat="webp" class="ist-aktiv" src={platz.bild} alt={platz.alt} widths={w500} sizes={sizesBuehne} loading="lazy" data-gross={grossListe[1]} />
+      </div>
+      <p class="bild-fuss mono"><span data-lp-name>{plan10.titel}</span><span data-lp-zoom></span></p>
+    </div>
+  </div>
+
+  <div class="lp-statisch">
+    {statisch.map((e, i) => (
+      <figure class="lp-figur">
+        <div class="lp-bild" style={`--ar:${(e.bild.width / e.bild.height).toFixed(4)}`} data-messbild data-lightbox>
+          <Picture formats={['avif', 'webp']} fallbackFormat="webp" class="ist-aktiv" src={e.bild} alt={e.alt} widths={i ? w500 : w1000} sizes="(min-width: 761px) 46vw, 92vw" loading="lazy" data-gross={grossListe[i]} />
+        </div>
+        <figcaption class="mono"><span>{e.titel}</span></figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style is:global>
+  /* ---- ohne Szene: untereinander, ab 761 px nebeneinander ---- */
+  .lageplan .lp-pin { display: none; }
+  .lp-statisch { display: grid; gap: calc(1.5 * var(--grid)) var(--grid); align-items: start; }
+  @media (min-width: 761px) { .lp-statisch { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .lp-figur { margin: 0; min-width: 0; }
+  .lp-bild { position: relative; aspect-ratio: var(--ar); background: var(--grund); isolation: isolate; }
+  .lp-bild img { display: block; width: 100%; height: 100%; mix-blend-mode: multiply; } /* weißer Streifen unter 10 → Blattfarbe */
+  .lageplan figcaption { display: flex; justify-content: space-between; gap: 12px; padding-top: 5px; color: var(--grau); }
+
+  /* ---- Szene (mit Bewegung, ab 900 px) ---- */
+  .lageplan.szene-an .lp-statisch { display: none; }
+  .lageplan.szene-an .lp-pin { display: flex; height: 100svh; align-items: center; justify-content: center; }
+  .lageplan.szene-an .lp-buehne {
+    position: relative; overflow: hidden; background: var(--grund);
+    width: min(100%, (100svh - 2 * var(--rand) - 3 * var(--grid)) * var(--ar)); aspect-ratio: var(--ar);
+    margin-bottom: var(--grid); /* Runde 7b: Platz für die Bildzeile unter der Bühne */
+  }
+  .lp-welt { position: absolute; inset: 0; transform-origin: 0 0; } /* will-change nur während der Szene (scripts/szene.ts) */
+  .lp-unscharf { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; visibility: hidden; pointer-events: none; }
+  .lp-10 .lp-unscharf { mix-blend-mode: multiply; }
+  .lp-ebene { position: absolute; background: var(--grund); }
+  .lp-10 { inset: 0; isolation: isolate; }
+  .lp-ebene img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* Runde 7b: Bilder als <picture> (AVIF/WebP) – der Rahmen muss die volle Fläche haben, damit height: 100 % greift */
+  .lp-ende picture, .lp-bild picture { display: block; width: 100%; height: 100%; }
+  .lp-10 img { mix-blend-mode: multiply; }
+  .lp-platz { opacity: 0; }
+  .lp-bit { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
+  .lp-bit.an { display: block; }
+  .lp-ende { position: absolute; z-index: 2; background: var(--grund); visibility: hidden; }
+  .lp-ende img { display: block; width: 100%; height: 100%; }
+  .lp-ende.an { visibility: visible; }
+  /* ?zoom=rahmen: Vollbild-Ebene (Lage per Skript, nur beim Vermessen) – wächst über clip-path vom Bühnenrahmen zum Vollbild.
+     Liegt unter dem Platz-Rahmen (.lp-ende, z 2), Bildfuß (z 3) und [Überspringen] (z 6). */
+  .lageplan.lp-rahmen .lp-buehne { overflow: visible; }
+  .lp-voll { position: absolute; z-index: 1; overflow: hidden; background: var(--grund); }
+  .lp-rahmen .lp-ende { outline: 1px solid var(--linie); }
+  /* Runde 7b: Bildzeile unter der Bühne (vorher unten links auf dem Plan) – beide Pläne bleiben ganz sichtbar */
+  .lageplan .bild-fuss { position: absolute; left: 0; top: 100%; z-index: 3; display: flex; gap: 18px; margin: 0; padding: 4px 8px 4px 0; background: var(--grund); color: var(--grau); } /* eigener Grund: beim Zoom liegt der 1:1000 als Vollbild dahinter */
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { bit, bewegt, szeneErlaubt, ueberspringen } from '../scripts/effekte';
+  import { szene, deck, istBereit, bereitMachen, unscharfeFassung, nurSichtbar } from '../scripts/szene';
+
+  type R = { x: number; y: number; b: number; h: number };
+  type Kamera = { k: number; x: number; y: number }; // Bildschirm = k · Welt + (x, y), in Einheiten von 10
+
+  // ?zoom=rahmen: Deckkraft von 10 (Vollbild) hinter dem Platz-Rahmen im Endzustand (0 … 1)
+  const HINTERGRUND = 0.25;
+
+  const such = location.search;
+  const art: 'rahmen' | 'weich' | 'bit' = /[?&]zoom=bit/.test(such) ? 'bit' : /[?&]zoom=weich/.test(such) ? 'weich' : 'rahmen';
+  // ?ruhig=1 / Bewegung reduziert (ab 900 px): bei „rahmen“ direkt der Endzustand, ohne Anheften und ohne Animation
+  const ruhigEnde = art === 'rahmen' && !bewegt() && window.matchMedia('(min-width: 900px)').matches;
+  const sek = document.querySelector<HTMLElement>('[data-lageplan]');
+  if (sek && (szeneErlaubt() || ruhigEnde)) {
+    sek.classList.add('szene-an');
+    if (art === 'rahmen') sek.classList.add('lp-rahmen');
+    const d: { W: number; H: number; rp: R; namen: string[] } = JSON.parse(sek.dataset.zoom!);
+    const pin = sek.querySelector<HTMLElement>('.lp-pin')!;
+    const buehne = sek.querySelector<HTMLElement>('.lp-buehne')!;
+    const welt = sek.querySelector<HTMLElement>('.lp-welt')!;
+    const e10 = sek.querySelector<HTMLElement>('.lp-10')!;
+    const eP = sek.querySelector<HTMLElement>('.lp-platz')!;
+    const endeFeld = sek.querySelector<HTMLElement>('.lp-ende')!;
+    const leinwand = sek.querySelector<HTMLCanvasElement>('.lp-bit')!;
+    const name = sek.querySelector<HTMLElement>('[data-lp-name]')!;
+    const zoomText = sek.querySelector<HTMLElement>('[data-lp-zoom]')!;
+    const bilder = { e10: e10.querySelector('img')!, eP: eP.querySelector('img')!, ende: endeFeld.querySelector('img')! };
+    const kl = (x: number) => Math.max(0, Math.min(1, x));
+    const ease = gsap.parseEase('power2.inOut');
+
+    const blick = (r: R): Kamera => {
+      const k = Math.min(d.W / r.b, d.H / r.h);
+      return { k, x: d.W / 2 - (r.x + r.b / 2) * k, y: d.H / 2 - (r.y + r.h / 2) * k };
+    };
+    const K0: Kamera = { k: 1, x: 0, y: 0 }, K2 = blick(d.rp);
+    // gerader Zoom: Skalierung um den festen Punkt der Abbildung B∘A⁻¹
+    const zwischen = (A: Kamera, B: Kamera, t: number): Kamera => {
+      const r = B.k / A.k, rt = Math.pow(r, t);
+      if (Math.abs(1 - r) < 1e-6) return { k: A.k, x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t };
+      const fx = (B.x - r * A.x) / (1 - r), fy = (B.y - r * A.y) / (1 - r);
+      return { k: A.k * rt, x: fx + rt * (A.x - fx), y: fy + rt * (A.y - fy) };
+    };
+
+    let breite = buehne.offsetWidth;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const stift = leinwand.getContext('2d')!;
+    const klein = document.createElement('canvas'), kStift = klein.getContext('2d')!;
+    let zellen = new Float32Array(0), spalten = 0;
+    // ?zoom=rahmen: Vollbild-Ebene in der Bühne; die Welt liegt darin genau auf dem Bühnenrahmen (gleiche Kamera wie bisher)
+    let voll: HTMLElement | null = null, clipR = [0, 0, 0, 0], clipAlt = '';
+    if (art === 'rahmen') {
+      voll = document.createElement('div');
+      voll.className = 'lp-voll';
+      voll.setAttribute('aria-hidden', 'true');
+      buehne.prepend(voll);
+      voll.append(welt);
+    }
+    const messen = () => {
+      breite = buehne.offsetWidth;
+      if (voll) {
+        // Vollbild = Fensterbreite × Pin-Höhe (angeheftet = Fenster); Lage relativ zur Bühne, nur hier gelesen
+        const p = pin.getBoundingClientRect(), b = buehne.getBoundingClientRect();
+        const vw = document.documentElement.clientWidth, vh = pin.offsetHeight;
+        const bx = b.left, by = b.top - p.top, bh = buehne.offsetHeight;
+        Object.assign(voll.style, { left: `${-bx}px`, top: `${-by}px`, width: `${vw}px`, height: `${vh}px` });
+        Object.assign(welt.style, { inset: 'auto', left: `${bx}px`, top: `${by}px`, width: `${breite}px`, height: `${bh}px` });
+        clipR = [by, vw - bx - breite, vh - by - bh, bx];
+        clipAlt = '';
+      }
+      leinwand.width = Math.round(breite * dpr); leinwand.height = Math.round(buehne.offsetHeight * dpr);
+      const G = 22 * dpr; spalten = Math.ceil(leinwand.width / G);
+      zellen = Float32Array.from({ length: spalten * Math.ceil(leinwand.height / G) }, () => Math.random());
+    };
+    // Bit-Übergang: 10 zerfällt, der Platz setzt sich zusammen (q = 0 … 1)
+    const lage = (img: HTMLImageElement, r: R | null, K: Kamera, f: number, s: CanvasRenderingContext2D) => {
+      const x = r ? r.x : 0, y = r ? r.y : 0, b = r ? r.b : d.W, h = r ? r.h : d.H, e = (breite * dpr) / d.W / f;
+      s.drawImage(img, (K.x + K.k * x) * e, (K.y + K.k * y) * e, K.k * b * e, K.k * h * e);
+    };
+    const verpixelt = (img: HTMLImageElement, r: R | null, K: Kamera, p: number) => {
+      const w = Math.max(1, Math.round(leinwand.width / p)), h = Math.max(1, Math.round(leinwand.height / p));
+      if (klein.width !== w || klein.height !== h) { klein.width = w; klein.height = h; }
+      kStift.fillStyle = '#EEEDE8'; kStift.fillRect(0, 0, w, h);
+      lage(img, r, K, p, kStift);
+      stift.imageSmoothingEnabled = false;
+      stift.drawImage(klein, 0, 0, leinwand.width, leinwand.height);
+    };
+    const bitBild = (K: Kamera, q: number) => {
+      const G = 22 * dpr;
+      verpixelt(bilder.e10, null, K, 1 + 13 * dpr * q);
+      stift.save();
+      stift.beginPath();
+      for (let i = 0; i < zellen.length; i++) if (zellen[i] < q) stift.rect((i % spalten) * G, Math.floor(i / spalten) * G, G, G);
+      stift.clip();
+      verpixelt(bilder.eP, d.rp, K, 1 + 13 * dpr * (1 - q));
+      stift.restore();
+    };
+
+    // Zeitachse: 10 steht 0–0,4 · Zoom 0,4–1,65 · Platz steht (Lupe) bis 2,2
+    // rahmen: Rahmen wächst + Zoom 0,4–1,65 · Platz-Rahmen blendet ein / 10 ab 1,75–2,15 · steht bis 2,5
+    const T = art === 'rahmen' ? { z: 0.4, dauer: 1.25, f: 1.75, fDauer: 0.4, ende: 2.5 } : { z: 0.4, dauer: 1.25, f: 0, fDauer: 1, ende: 2.2 };
+    let stufe = 0, zoomAlt = '', lupeAn = false;
+    let u10: HTMLCanvasElement | null = null, angelegt = false, tJetzt = 0;
+    const unscharfAnlegen = async () => {
+      if (art !== 'weich' || angelegt || !istBereit(bilder.e10)) return;
+      angelegt = true;
+      const b10 = Math.min(1600, bilder.e10.naturalWidth);
+      const u = await unscharfeFassung(bilder.e10, { breite: b10, radius: (3.2 * b10) / (breite * K2.k), fuellung: '#fff' });
+      u.className = 'lp-unscharf';
+      bilder.e10.after(u);
+      u10 = u;
+      zeige(tJetzt);
+    };
+    if (art === 'weich') {
+      const aus = nurSichtbar(pin, (s) => {
+        if (!s) return;
+        aus();
+        bereitMachen([bilder.e10]).then(() => (window.requestIdleCallback ?? setTimeout)(unscharfAnlegen));
+      }, '150% 0px 150% 0px');
+    }
+
+    const zeige = (t: number) => {
+      tJetzt = t;
+      const z = ease(kl((t - T.z) / T.dauer));
+      const K = zwischen(K0, K2, z);
+      const e = breite / d.W;
+      welt.style.transform = `translate(${(K.x * e).toFixed(2)}px, ${(K.y * e).toFixed(2)}px) scale(${K.k.toFixed(5)})`;
+      if (voll) {
+        // Rahmen wächst mit dem Zoom vom Bühnenrahmen (z = 0) zum Vollbild (z = 1)
+        const g = 1 - z;
+        const c = `inset(${clipR.map((v) => (v * g).toFixed(1) + 'px').join(' ')})`;
+        if (c !== clipAlt) { clipAlt = c; voll.style.clipPath = c; }
+        // danach: Platz im Rahmen (bisherige Größe/Lage = ruhende Kopie .lp-ende) davor, 10 dahinter auf HINTERGRUND
+        const f0 = kl((t - T.f) / T.fDauer), f = f0 * f0 * (3 - 2 * f0);
+        deck(e10, 1 - (1 - HINTERGRUND) * f);
+        deck(eP, 0);
+        deck(endeFeld, f);
+        const an = f > 0;
+        if (an !== lupeAn) { lupeAn = an; endeFeld.classList.toggle('an', an); }
+        const zt = f >= 1 ? '' : K.k > 1.02 ? `Zoom ${K.k.toFixed(1).replace('.', ',')} ×` : '';
+        if (zt !== zoomAlt) { zoomAlt = zt; zoomText.textContent = zt; }
+        const neu = f >= 0.5 ? 1 : 0;
+        if (neu !== stufe) { stufe = neu; delete name.dataset.laeuft; name.dataset.bit = d.namen[neu]; bit(name, 380); }
+        return;
+      }
+      const q = kl((z - 0.45) / 0.5); // Übergang in der zweiten Hälfte des Zooms
+      let bitAn = false;
+      if (art === 'bit') {
+        deck(eP, q >= 1 ? 1 : 0);
+        if (q > 0 && q < 1 && istBereit(bilder.e10) && istBereit(bilder.eP)) { bitBild(K, q); bitAn = true; }
+        else if (q > 0 && q < 1) deck(eP, q); // Bilder noch nicht geladen → weich überblenden
+      } else {
+        deck(eP, q);
+        if (u10) deck(u10, z);
+      }
+      leinwand.classList.toggle('an', bitAn);
+      e10.style.visibility = q >= 1 ? 'hidden' : '';
+      // 3. Platz steht → ruhende Kopie mit Lupe/Fadenkreuz (gleiche Lage, gleiche Pixel)
+      const fertig = z >= 1;
+      if (fertig !== lupeAn) { lupeAn = fertig; endeFeld.classList.toggle('an', fertig); }
+      const zt = fertig ? '' : K.k > 1.02 ? `Zoom ${K.k.toFixed(1).replace('.', ',')} ×` : '';
+      if (zt !== zoomAlt) { zoomAlt = zt; zoomText.textContent = zt; }
+      const neu = q >= 0.5 ? 1 : 0;
+      if (neu !== stufe) { stufe = neu; delete name.dataset.laeuft; name.dataset.bit = d.namen[neu]; bit(name, 380); }
+    };
+
+    if (ruhigEnde) {
+      // ruhig: Endzustand sofort, ohne Anheften/Animation (Name direkt, ohne Bit-Effekt)
+      stufe = 1;
+      name.textContent = d.namen[1];
+      const stand = () => { messen(); zeige(T.ende); };
+      stand();
+      window.addEventListener('resize', stand);
+    } else {
+      const tl = szene({
+        trigger: pin, laenge: () => T.ende * 0.6 * window.innerHeight, ende: T.ende,
+        zeige, messen,
+        ebenen: art === 'rahmen' ? [welt, e10, endeFeld] : [welt, e10, eP], bilder: [bilder.e10, bilder.eP, bilder.ende],
+      });
+      ueberspringen(pin, () => tl.scrollTrigger!.end);
+    }
+  }
+</script>

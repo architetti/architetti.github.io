@@ -1,0 +1,130 @@
+---
+// W&W Hero-Laden (Runde 10e): Gestaltung wie components/Preloader.astro (Urzelle, Freitreppe): Rahmen, Ladebalken in der Projektfarbe
+// (--akzent = Grün W&W), große Prozentzahl, Fußbereich mit Namen/Schriftfeld/Terminal, „Überspringen“, Ausblenden der Oberfläche.
+// Dazu die Linienzeichnung (nur aus dem Hero-Bild gemessen, viewBox = Bildpixel, src/assets/wohnen-wachsen/hero-linien.svg) in einem
+// Container mit exakt der Lage und Größe des Hero-Bilds. Ablauf: Balken + Zahl + Linien zeichnen sich von unten nach oben (ca. 1,4 s)
+// → Oberfläche blendet aus, Bild wird von unten nach oben aufgedeckt (clip-path, 1,2 s, Ease-out), die Linien verschwinden an derselben
+// Kante → Titel gleitet ein (HeroTitel.astro). Ohne JS / reduzierte Bewegung: kein pre-an, Bild steht sofort.
+import linien from '../assets/wohnen-wachsen/hero-linien.svg?raw';
+import Vorname from './Vorname.astro';
+
+const zeilen = ['001 LADE PROJEKTE', '002 LADE PLÄNE', '003 ZEICHNE ANSICHT', '004 SETZE SCHRIFTFELD', '005 ÖFFNE PLANBLATT'];
+---
+
+<div class="ww-lader" id="preloader" role="status" aria-label="Seite wird geladen">
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  <div class="ww-balken ww-ui"></div>
+  <span class="ww-prozent ww-ui gruen">0%</span>
+  <div class="blatt-fuss ww-ui">
+    <p class="titel"><Vorname /> Chirchietti –<br />Architektur</p>
+    <div class="ww-daten">
+      <dl class="schriftfeld mono">
+        <div><dt>Name</dt><dd><Vorname /> Chirchietti</dd></div>
+        <div><dt>Studium</dt><dd>M.A. Architektur, TH Köln</dd></div>
+        <div><dt>Fokus</dt><dd>Strategien des Entwerfens und Konstruierens</dd></div>
+        <div><dt>Ort</dt><dd>Köln</dd></div>
+      </dl>
+      <ol class="ww-terminal mono">
+        {zeilen.map((z) => <li>{z}</li>)}
+      </ol>
+    </div>
+  </div>
+  <button class="ww-skip ww-ui mono" type="button">Überspringen</button>
+</div>
+<template id="ww-linien" set:html={`<div class="ww-linien" aria-hidden="true">${linien}</div>`} />
+
+<style is:global>
+  .ww-lader { display: none; }
+  .pre-an .ww-lader { display: block; position: fixed; inset: 0; z-index: 900; }
+  html.pre-an { overflow: hidden; }
+  .ww-balken { position: absolute; left: 0; right: 0; bottom: calc(var(--rand) + 6 * var(--grid)); height: 1px; background: var(--akzent); transform-origin: left center; transform: scaleX(0); }
+  .ww-prozent {
+    position: absolute;
+    left: calc(var(--rand) + var(--grid));
+    bottom: calc(var(--rand) + 6 * var(--grid));
+    font-family: var(--mono);
+    font-size: clamp(2rem, 4.2vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ww-daten { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: end; }
+  .ww-terminal { margin: 0; padding: 0; list-style: none; }
+  .anim .ww-terminal li { opacity: 0; }
+  .ww-skip { position: absolute; right: calc(var(--rand) + var(--grid)); top: calc(var(--rand) + var(--grid) / 2); padding: 6px 10px; border: 1px solid var(--linie); background: transparent; color: inherit; pointer-events: auto; }
+  .ww-skip:hover { background: var(--hell); }
+  .ww-ui { will-change: opacity; }
+  @media (max-width: 640px) { .ww-daten { grid-template-columns: 1fr; } .ww-terminal { display: none; } }
+  /* Bild bis zum Aufdecken ganz verdeckt (Lage und Größe bleiben unverändert) */
+  .pre-an .ww .hero-feld > .buehne--hero { clip-path: inset(100% 0 0 0); }
+  /* Linien: 0,3 px auf dem Bildschirm bei jeder Größe (Strichbreite in Bildeinheiten = 0,3 × viewBox-Breite / Anzeigebreite, per Skript);
+     vector-effect: non-scaling-stroke würde in Chromium die Strichelung per pathLength (Zeichnen) aushebeln */
+  .ww-linien { position: absolute; z-index: 5; pointer-events: none; color: var(--text, #141411); }
+  .ww-linien svg { display: block; width: 100%; height: 100%; stroke-width: var(--sw, 1); }
+  .ww-linien path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ladeFolge } from '../scripts/vorladen';
+
+  const wurzel = document.documentElement;
+  const pre = document.getElementById('preloader');
+  if (pre && wurzel.classList.contains('pre-an')) {
+    const zahl = pre.querySelector<HTMLElement>('.ww-prozent')!, balken = pre.querySelector<HTMLElement>('.ww-balken')!;
+    const bild = document.querySelector<HTMLElement>('.ww .hero-feld > .buehne--hero')!;
+    const img = bild.querySelector('img');
+    const ln = (document.getElementById('ww-linien') as HTMLTemplateElement).content.firstElementChild as HTMLElement;
+    bild.parentElement!.append(ln);
+    // Container deckungsgleich zum Hero-Bild (gleiche Lage und Größe, bei jeder Fenstergröße); Strichbreite 0,3 px
+    const sync = () => {
+      ln.style.left = bild.offsetLeft + 'px'; ln.style.top = bild.offsetTop + 'px'; ln.style.width = bild.offsetWidth + 'px'; ln.style.height = bild.offsetHeight + 'px';
+      ln.style.setProperty('--sw', ((0.3 * 4799) / Math.max(1, bild.offsetWidth)).toFixed(3));
+    };
+    sync();
+    const ro = new ResizeObserver(sync); ro.observe(bild); ro.observe(bild.parentElement!);
+
+    const stand = { p: 0 };
+    let gezeigt = -1, tempo = 1;
+    const tweens: gsap.core.Animation[] = [];
+    const prozent = () => { const z = Math.round(stand.p); if (z !== gezeigt) { gezeigt = z; zahl.textContent = z + '%'; } balken.style.transform = `scaleX(${(stand.p / 100).toFixed(4)})`; };
+    gsap.ticker.add(prozent);
+    ladeFolge(); // übrige Seite lädt wie bisher im Hintergrund vor
+    const reg = <T extends gsap.core.Animation>(t: T) => { t.timeScale(tempo); tweens.push(t); return t; };
+    const lauf = reg(gsap.to(stand, { p: 90, duration: 3, ease: 'power2.out' }));
+    reg(gsap.to(pre.querySelectorAll('.ww-terminal li'), { opacity: 1, duration: 0.01, stagger: 0.25 }));
+
+    // 1. Linien zeichnen sich von unten nach oben (Bodenlinie zuerst, Dach zuletzt), gesamt ca. 1,4 s
+    const pfade = Array.from(ln.querySelectorAll<SVGPathElement>('path'));
+    const zeichnen = new Promise<void>((ok) => {
+      reg(gsap.to(pfade, { strokeDashoffset: 0, duration: 0.45, ease: 'power1.inOut', delay: (_i: number, el: Element) => Math.max(0, Math.min(1, (666 - Number(el.getAttribute('data-y'))) / 428)) * 0.95, onComplete: ok }));
+    });
+
+    const fertig = () => {
+      gsap.ticker.remove(prozent); ro.disconnect(); ln.remove();
+      bild.style.clipPath = '';
+      wurzel.classList.remove('pre-an');
+      pre.remove();
+      try { (wurzel.dataset.preDauerhaft ? localStorage : sessionStorage).setItem(wurzel.dataset.preSchluessel || 'jc-preloader', '1'); } catch (e) {}
+      window.dispatchEvent(new Event('preloader-fertig'));
+    };
+    // 2. Oberfläche blendet aus, Bild wird von unten nach oben aufgedeckt; die Linien verschwinden an derselben Kante (beide Clips folgen t)
+    const aufdecken = () => {
+      lauf.kill();
+      const k = { t: 100 };
+      const setze = () => { bild.style.clipPath = `inset(${k.t}% 0 0 0)`; ln.style.clipPath = `inset(0 0 ${100 - k.t}% 0)`; };
+      setze();
+      reg(gsap.timeline({ onComplete: fertig })
+        .to(stand, { p: 100, duration: 0.3, ease: 'power1.out' })
+        .to(pre.querySelectorAll('.ww-ui'), { opacity: 0, duration: 0.3, ease: 'sine.out' }, '<')
+        .to(k, { t: 0, duration: 1.2, ease: 'power2.out', onUpdate: setze }, 0.15));
+    };
+    const da = !img ? Promise.resolve() : (img.complete && img.naturalWidth > 0 ? Promise.resolve() : new Promise<void>((ok) => { img.addEventListener('load', () => ok(), { once: true }); img.addEventListener('error', () => ok(), { once: true }); }));
+    Promise.all([da.then(() => img?.decode?.().catch(() => {})), zeichnen]).then(aufdecken);
+
+    // Überspringen (Knopf, Esc, Enter): alles schneller laufen lassen
+    const ueberspringen = () => { tempo = 8; tweens.forEach((t) => t.timeScale(8)); };
+    pre.querySelector('.ww-skip')!.addEventListener('click', ueberspringen);
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter') ueberspringen(); }, { once: true });
+  }
+</script>

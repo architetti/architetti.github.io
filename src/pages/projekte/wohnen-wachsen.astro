@@ -1,0 +1,373 @@
+---
+// Projektseite WOHNEN & WACHSEN (Auftrag docs/AUFTRAG-PROJEKTSEITE-WW.md + docs/FEEDBACK-TEIL-A.md bis -3.md).
+// Texte 1:1 aus inhalte/projekte/wohnen-wachsen/text.md, Beschriftungen aus bildunterschriften.md.
+// Schlagwörter (Liste `sw` je Kapitel) werden nur hervorgehoben (fett + grün), der Text bleibt unverändert.
+import { Image, Picture, getImage } from 'astro:assets';
+import heroWest from '../../assets/wohnen-wachsen/hero-west.jpg';
+import Blatt from '../../layouts/Blatt.astro';
+import Vogel from '../../components/Vogel.astro';
+import HeroTitel from '../../components/HeroTitel.astro';
+import WwLader from '../../components/WwLader.astro';
+import Blaettern from '../../components/Blaettern.astro';
+import Axo from '../../components/Axo.astro';
+import Grundriss from '../../components/Grundriss.astro';
+import Staedtebau from '../../components/Staedtebau.astro';
+import Marker from '../../components/Marker.astro';
+import MarkerOverlay from '../../components/MarkerOverlay.astro';
+import Abspann from '../../components/story/Abspann.astro';
+import { story } from '../../data/projektstory';
+import Textblock from '../../components/Textblock.astro';
+import Weiter from '../../components/story/Weiter.astro';
+import { original } from '../../data/wohnenWachsen';
+import markerDaten from '../../data/marker-wohnen-wachsen.json';
+import textRoh from '../../../inhalte/projekte/wohnen-wachsen/text.md?raw';
+
+// Projektdaten aus dem Frontmatter von text.md
+const kopfdaten = Object.fromEntries(
+  Array.from((textRoh.split('---')[1] ?? '').matchAll(/^(\w+):\s*"?(.*?)"?\s*$/gm)).map((m) => [m[1], m[2]]),
+);
+
+// Runde 6d: Hero aus der Original-PDF „Ansicht WEST 100_22“ (scripts/ww-hero-pdf.mjs; gleicher Ausschnitt wie Bild 04)
+const ansicht = heroWest;
+const ansichtGross = (await getImage({ src: ansicht })).src;
+
+// Bild 23 (EG | ZG | 1. OG | 3. OG) steht nicht mehr als eigenes Bild auf der Seite – die vier Ausschnitte öffnen sich
+// nur über die Marker in Ansicht 04 (Hero). Ansicht Süd (03) ist Schritt 0 der Konzept-Sequenz (siehe unten).
+const signet = original['01'];
+
+/** Hebt Schlagwörter hervor (jeweils das erste Vorkommen im Kapitel), ohne den Text zu ändern. */
+const hervorheben = (absaetze: string[], woerter: string[] = []) => {
+  const offen = [...woerter];
+  return absaetze.map((a) => {
+    let html = a;
+    for (const w of [...offen]) {
+      const i = html.indexOf(w);
+      if (i < 0) continue;
+      html = `${html.slice(0, i)}<strong class="sw">${w}</strong>${html.slice(i + w.length)}`;
+      offen.splice(offen.indexOf(w), 1);
+    }
+    return html;
+  });
+};
+
+/** Wie hervorheben, aber für Text, der in Spalten (je mehrere Absätze) gruppiert ist. */
+const spalten = (gruppen: string[][], woerter: string[] = []) => {
+  const flach = hervorheben(gruppen.flat(), woerter);
+  let i = 0;
+  return gruppen.map((g) => g.map(() => flach[i++]));
+};
+
+/** Anriss im geschlossenen Block: reiner Text ohne die Hervorhebungs-Tags */
+const ohneTags = (s: string) => s.replace(/<[^>]+>/g, '');
+
+const kapitel = {
+  staedtebau: {
+    nr: '01', titel: 'Städtebaulicher Entwurf',
+    text: hervorheben([
+      'Im urbanen Kontext von Köln Ehrenfeld entsteht im neuen Wohn- und Arbeitsquartier „Max Beck Areal“ ein innovatives Gebäude, das unter dem Thema „Vom Schrottplatz zum lebenswerten Veedel“ steht. Leitmotiv dieses Projektes ist die Schaffung einer „integrierenden Stadt“, die verschiedene Lebens- und Arbeitsformen miteinander verbindet.',
+      'Anhand eines ausgewählten Grundstücks im Max Beck Areal wurde ein detaillierter städtebaulicher Entwurf erarbeitet. In Zusammenarbeit mit vier weiteren Kommilitonen entstanden fünf Projekte, die um einen zentralen urbanen Platz organisiert sind. Diese Projekte umfassen eine vielfältige Mischung aus Wohnen, Arbeiten, einer Bibliothek, einem Theater und einer Mikromarkthalle, die ein lebendiges und multifunktionales Quartiersgelände schaffen. So wird ein kommunikatives Viertel geschaffen, das zu jeder Tageszeit belebt ist.',
+      'Das im Folgenden beschriebene Projekt umfasst die Gestaltung der Markthalle, die in Verbindung mit Wohneinheiten den räumlichen Abschluss der Längsseite zum Platz bildet. Diese Markthalle soll nicht nur als Ort des Handels dienen, sondern auch als sozialer Treffpunkt für Anwohner und Besucher des Quartiers fungieren und somit eine zentrale Rolle im städtebaulichen Konzept des neuen Veedels einnehmen.',
+    ], ['integrierenden Stadt', 'urbanen Platz']),
+  },
+  // drei Textblöcke – nur an Absatz-/Satzgrenzen geteilt, Wortlaut unverändert
+  schwelle: {
+    nr: '02', titel: 'Markthalle als Schwelle',
+    bloecke: spalten([
+      ['Die Markthalle im Erdgeschoss bildet eine vermittelnde Schwelle zwischen der lebhaften Hauptstraße und dem ruhigen, geschützten Platz. Ihre offene Gestaltung ermöglicht einen fließenden Übergang vom urbanen Straßenraum hin zu einer entspannenden Atmosphäre, die durch gastronomische Angebote zum Verweilen einlädt und die Besucher in das Herz des Quartiers zieht.'],
+      ['Entlang des Platzes beleben Cafés und Restaurants die Umgebung und schaffen eine einladende, kommunikative Atmosphäre. Zur Hauptstraße hin sind Dienstleistungen untergebracht, die den dynamischen Charakter der stark frequentierten Verkehrsachse aufgreifen und die Passanten auf den Platz leiten.'],
+      ['In der ruhigeren Nebenstraße finden sich kleinere Gewerbeflächen sowie die Eingänge zu den darüberliegenden Wohnungen, was eine harmonische Schnittstelle zwischen öffentlichem Raum, Handel und Wohnen schafft.'],
+    ], ['Markthalle', 'Schwelle', 'kommunikative Atmosphäre']),
+  },
+  // aufklappbarer Block in der Axo-Szene: drei ungefähr gleich lange Spalten (an Absatz-/Satzgrenzen geteilt)
+  geschosse: {
+    nr: '03', titel: 'Mischnutzung der Mikromarkthalle',
+    bloecke: spalten([
+      [
+        'Im überdachten Innenhof des Blockes entfaltet sich das Herzstück des Projekts: die Mikromarkthalle. Sie wird von einer Vielfalt an Nutzungen umschlossen – Dienstleistungen, Gewerbeflächen und Gastronomie – die dem Innenhof eine lebendige Atmosphäre verleihen.',
+        'Im ersten Obergeschoss, das noch integraler Bestandteil der Markthalle ist, befinden sich zusätzliche Restaurants sowie Büro- und Co-Working-Spaces, die den kreativen und wirtschaftlichen Austausch fördern.',
+      ],
+      [
+        'Eine Mischung aus kulinarischen und produktiven Räumen lädt dazu ein, den Ort als multifunktionalen Raum für Arbeit, Kommunikation und Genuss zu nutzen und ist über öffentliche Treppen innerhalb der Markthalle erreichbar.',
+        'Vier markante, an den Ecken platzierte Türme dienen als klare Orientierungspunkte und ermöglichen den Zugang zu den darüberliegenden Wohnbereichen.',
+      ],
+      [
+        'Im zweiten Obergeschoss beginnen die ersten Wohneinheiten, die mit halböffentlichen Außenflächen ausgestattet sind. Diese Übergangszonen bieten den Bewohnern private Rückzugsmöglichkeiten und laden gleichzeitig zur sozialen Interaktion mit der Nachbarschaft ein. So wird der Gedanke der „integrierenden Stadt“ auch auf die oberen Geschosse übertragen.',
+      ],
+    ], ['Büro- und Co-Working-Spaces', 'Türme', 'Wohneinheiten']),
+  },
+};
+
+const klappen = [
+  {
+    id: 'wohnen', nr: '04', titel: 'Gemeinschaftsleben im Wohnkomplex', sw: ['Laubengängen', 'Utopie des Gebäudes', 'Vielzahl an Wohntypen'],
+    text: [
+      'Das Zusammenleben in diesem großen Wohnkomplex wird durch Gemeinschaftsplätze geprägt, die sich in Treppenhäusern, Laubengängen und Dachterrassen manifestieren. Diese Räume fördern den Austausch und die Interaktion zwischen den Bewohnern und schaffen eine lebendige Nachbarschaft.',
+      'Das Treppenhaus wird zur Utopie des Gebäudes und beherbergt ein Gewächshaus, das zum Verweilen einlädt und aktiv bewirtschaftet werden kann. Hier gedeihen Salate, Pflanzen, Gemüse, Kräuter und Blumen, die später in der Markthalle verkauft werden. Diese Initiative fördert nicht nur die Selbstversorgung, sondern schafft auch inklusive Arbeitsplätze in der Bewirtung und Ernte.',
+      'Der Wohnkomplex bietet eine Vielzahl an Wohntypen, die den unterschiedlichen Lebensmodellen Rechnung tragen: von Single-Wohnungen über Studentenapartments und Wohngemeinschaften bis hin zu Familienwohnungen. Diese Diversität unterstützt ein harmonisches Zusammenleben und fördert das Gefühl der Zugehörigkeit für alle Bewohner. Zudem erhalten alle Bewohner die Möglichkeit, eigene Hochbeete anzulegen und eine Sitzmöglichkeit vor ihrer Wohnung zu nutzen, was zur individuellen Gestaltung des Wohnumfeldes beiträgt.',
+    ],
+  },
+  {
+    id: 'konstruktion', nr: '05', titel: 'Konstruktion und Cradle-to-Cradle-Prinzip', sw: ['teilrecyceltem Beton', 'Holzrahmenbausystem', 'Pflanztröge'],
+    text: [
+      'Die Erdgeschosszone wird in teilrecyceltem Beton ausgeführt, um die Sockelzone architektonisch zu betonen und sie unanfällig für Witterungseinflüsse zu machen. Die Gewächshäuser beinhalten einen Betonkern mit Aufzug und Treppenhaus, das zur statischen Aussteifung dient und Fluchtwege vorsieht.',
+      'In den Obergeschossen kommt ein Holzrahmenbausystem zum Einsatz, das mit Holzdecken aus Dickholzplatten aus Leimbinderholz 100 gefertigt ist, welches ohne Qualitätsverlust recycelt werden kann. Die Fassaden sind aus Lärchenholz, während die begrünten Fassaden Pflanztröge aus recyceltem Kunststoff auf einer Aluminiumunterkonstruktion haben. Horizontale Elemente bestehen aus Kupferblechen, hinter denen Brandschotts und Attika verborgen sind. Die Fassade des Treppenhauses ist aus Glasbausteinen, die sich von der japanischen Tradition inspirieren lassen.',
+    ],
+  },
+  {
+    id: 'wandel', nr: '06', titel: 'Vergänglichkeit und Entwicklung der Architektur', sw: [],
+    text: [
+      'Nicht nur die Bewohner verändern sich und wachsen in dem Gebäude auf, sie teilen Geschichten und Ereignisse aus dem Quartier. Das Leben ist ein Kreislauf: Menschen kommen und gehen, Dinge entwickeln und verändern sich.',
+      'Auch Materialien unterliegen diesem Wandel. Pflanzen sind dabei am dynamischsten; sie verändern sich im Monats- und Jahresrhythmus, wachsen und werden geerntet oder erneuern ihre Blätter und Blüten für den Sommer. Holz wird im Laufe der Jahre grau und verliert an Strahlkraft, kann aber durch geschickte Inszenierung an Wert gewinnen. Kupfer verändert sich von Dunkelbraun zu einem eleganten Grün über eine Dekade hinweg. Was ist schöner? Diese Frage bleibt offen.',
+      'Für mich ist es die ständige Veränderung und das Zusammenleben zwischen Mensch und Natur. Pflanzen sind die Grundbausteine für das menschliche Leben. Auf einer Pyramide bilden sie das Fundament; gefolgt von Ernährung und Wohlbefinden. Wohnen, Arbeit und Bildung sind Grundbedürfnisse des Menschen.',
+      'So fasst das Gebäude alle essenziellen Bausteine des Lebens zusammen. Die Pflanze wird zur perfekten Metapher für unser Leben.',
+    ],
+  },
+].map((k) => ({ ...k, anriss: k.text[0], html: hervorheben(k.text, k.sw) }));
+const gelernt = [
+  {
+    id: 'gelernt', nr: '07', titel: 'Was ich gelernt habe', sw: [],
+    text: [
+      'Während meiner Arbeit an diesem Projekt habe ich mich intensiv mit dem Cradle-to-Cradle-Prinzip auseinandergesetzt und kreative Lösungen gesucht, um nachhaltige Architektur neu zu denken. Ich habe gelernt, wie man verschiedene Nutzungen flexibel integriert und wie man Begrünungen als integralen Bestandteil der Architektur nutzt, um einen Mikro-Kosmos einer grüneren Stadt zu schaffen. Diese Erfahrungen haben meinen Blick dafür geschärft, wie Architektur nicht nur nachhaltig, sondern auch dynamisch und vernetzt mit ihrer Umgebung wachsen kann.',
+    ],
+  },
+].map((k) => ({ ...k, anriss: k.text[0], html: hervorheben(k.text, k.sw) }))[0];
+// Runde 6c: Texte wieder wie vor-runde-6 – sechs aufklappbare Blöcke in einer Reihe (gleich groß, immer nur einer offen),
+// „Was ich gelernt habe“ (07) als gleicher Block im Abspann. Die Textbänder der Runde 6b (Wort für Wort) entfallen.
+const staedtebauBlock = { id: 'entwurf', nr: kapitel.staedtebau.nr, titel: kapitel.staedtebau.titel, anriss: ohneTags(kapitel.staedtebau.text[0]), html: kapitel.staedtebau.text };
+const schwelleBlock = { id: 'schwelle-text', nr: kapitel.schwelle.nr, titel: kapitel.schwelle.titel, anriss: ohneTags(kapitel.schwelle.bloecke[0][0]), html: kapitel.schwelle.bloecke.flat() };
+const mischnutzung = { id: 'mischnutzung', nr: kapitel.geschosse.nr, titel: kapitel.geschosse.titel, anriss: ohneTags(kapitel.geschosse.bloecke[0][0]), html: kapitel.geschosse.bloecke.flat() };
+const these = 'Ecosystem statt E-Commerce: Eine Mikromarkthalle für gemeinschaftliches Leben im nachhaltigen Kreislaufsystem';
+const lead = 'Im Max-Beck-Areal in Köln-Ehrenfeld entsteht ein Stadtbaustein, der Wohnen, Arbeiten und öffentliche Nutzungen verbindet. Eine Mikromarkthalle bildet als sozialer Treffpunkt die Schnittstelle zwischen Straße und Quartiersplatz. Darüber entwickeln sich vielfältige Wohnformen in nachhaltiger Holz- und Recyclingbetonkonstruktion nach dem Cradle-to-Cradle-Prinzip.';
+// Kenndaten klein im Plankopf des Einstiegs (nur vorhandene Angaben)
+const kd = story('wohnen-wachsen').kenndaten;
+// Runde 6e: Maßstab ganz unten (M 1:2000 – 1:50)
+const kopfKenndaten = ([['Ort', kd.ort], ['Jahr', kd.jahr], ['Typologie', kopfdaten.typologie], ['Maßstab', kd.massstab]] as [string, string | null][]).filter(([, w]) => w);
+---
+
+<Blatt
+  titel="WOHNEN & WACHSEN – Stadtbaustein Köln Ehrenfeld – Jo Chirchietti"
+  beschreibung="Im Max-Beck-Areal in Köln-Ehrenfeld entsteht ein Stadtbaustein, der Wohnen, Arbeiten und öffentliche Nutzungen verbindet – mit einer Mikromarkthalle als sozialem Treffpunkt."
+>
+  <WwLader />
+
+  <!-- Runde 6b: Orientierung nur als feine Fortschrittslinie in Projektfarbe (keine Kapitelwörter) -->
+  <div class="fortschritt" aria-hidden="true"><i></i></div>
+
+  <!-- Runde 6b: festes Signet unten rechts entfällt – es lag in jeder Szene über Infokasten und Plänen
+       (Seitenanfang: Name/Startseite in der Kopfzeile, „Zum Anfang“ im Abschluss) -->
+
+  <!-- Runde 9c: Brief- und Haus-Symbol entfallen (neue Kopfzeile mit Logo und „Kontakt →“: components/Navleiste.astro im Layout Blatt) -->
+
+  <main class="ww">
+    <!-- 1. Hero (Runde 6e: wieder ab Seitenoberkante, Kopfzeile milchig darüber; 6d:) Ansicht West füllt die Fläche (wie object-fit: cover, mittig;
+         oben/unten angeschnitten, das Gebäude bleibt in der Breite vollständig); Grundriss-Buttons im Bild -->
+    <section class="blatt blatt--voll hero">
+      <div class="hero-feld">
+      <figure class="buehne buehne--hero" style={`--ar:${(ansicht.width / ansicht.height).toFixed(4)}`} data-messbild data-lightbox data-markerfeld="startbild" data-lade="1">
+        <Picture
+          src={ansicht}
+          formats={['avif', 'webp']}
+          alt="Ansicht West zum Platz: zwei fünfgeschossige Wohntürme mit begrünten Balkonen, dazwischen der Mittelbau mit Holz- und Grünfassade über der offenen Markthalle im Erdgeschoss."
+          widths={[800, 1200, 1600, 2000, 2400]}
+          sizes="(min-width: 900px) max(100vw, 227svh), 100vw"
+          loading="eager"
+          fetchpriority="high"
+          data-gross={ansichtGross}
+        />
+        <Marker feld={markerDaten.startbild} zurueck="Zurück zur Ansicht" />
+        <figcaption class="mono"><span>Ansicht West (Platz) · Marker öffnen die Grundrisse</span></figcaption>
+      </figure>
+      </div>
+      <!-- N2: Projekttitel rechts unten im Hero, erscheint nach dem Preloader (ruhig: sofort) -->
+      <HeroTitel titel="Wohnen & Wachsen" />
+    </section>
+
+    <!-- 2. Auftakt wie vor-runde-6: These, Lead, Kenndaten (vorher als Plankopf im Hero – dort läge er jetzt über dem Vollbild) -->
+    <section class="blatt kapitel" id="projekt">
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <div class="auftakt">
+        <p class="these">{these}</p>
+        <p class="lead">{lead}</p>
+        <dl class="ww-kd mono">{kopfKenndaten.map(([dt, dd]) => <div><dt>{dt}</dt><dd>{dd}</dd></div>)}</dl>
+      </div>
+    </section>
+
+    <Staedtebau />
+
+    <Grundriss />
+
+    <!-- 01–06: sechs aufklappbare Textblöcke in einer Reihe (wie vor-runde-6; immer nur einer offen, klappt nach unten auf) -->
+    <section class="blatt kapitel" id="kapitel">
+      <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+      <div class="klapp-zeile">
+        {[staedtebauBlock, schwelleBlock, mischnutzung, ...klappen].map((k) => (
+          <Textblock id={k.id} nr={k.nr} titel={k.titel} aufklappbar anriss={ohneTags(k.anriss)} gruppe="kapitel">
+            <div class="fliess">{k.html.map((a) => <p set:html={a} />)}</div>
+          </Textblock>
+        ))}
+      </div>
+    </section>
+
+    <Axo id="geschosse" />
+
+    <Blaettern
+      name="Konzept"
+      id="konzept"
+      nummern={['09', '10', '11', '12']}
+      auftakt={{ nr: '03', alt: 'Ansicht Süd zur Seitenstraße: Fassade des Stadtbausteins WOHNEN & WACHSEN über alle Geschosse.', schluss: true, deckend: true }}
+    />
+
+    <Abspann id="wohnen-wachsen" extra={[['Typologie', kopfdaten.typologie], ['Kontext', kopfdaten.kontext]]}>
+      <Textblock id={gelernt.id} nr={gelernt.nr} titel={gelernt.titel} aufklappbar anriss={ohneTags(gelernt.anriss)}>
+        <div class="fliess">{gelernt.html.map((a) => <p set:html={a} />)}</div>
+      </Textblock>
+    </Abspann>
+    <Weiter id="wohnen-wachsen" />
+  </main>
+  <MarkerOverlay />
+  <Vogel />
+</Blatt>
+
+<style is:global>
+  /* kein scroll-behavior: smooth – verträgt sich nicht mit den angehefteten Scroll-Szenen (Ruckeln/Flackern) */
+
+  /* ---- Schrift: klein und ruhig; groß nur Titel und Statements ---- */
+  .fliess { max-width: 23rem; font-size: 0.875rem; line-height: 1.5; }
+  .fliess p { margin: 0 0 0.85em; }
+  .fliess p:last-child { margin-bottom: 0; }
+  .fliess--spalten { max-width: none; columns: 3 17rem; column-gap: var(--grid); }
+  .fliess--spalten p { break-inside: avoid-column; }
+  .lead { margin: 0 0 1em; max-width: 30rem; font-size: 1.0625rem; line-height: 1.45; }
+  .these { margin: 0; max-width: 16em; font-size: clamp(1.3rem, 2.3vw, 1.9rem); font-weight: 400; line-height: 1.18; letter-spacing: -0.01em; color: var(--akzent-text); }
+  .sw { font-weight: 700; color: var(--akzent-text); }
+  .statement { max-width: 16em; margin: 0 0 var(--grid); font-size: clamp(1.5rem, 3.4vw, 3rem); }
+
+  /* ---- Hero (Runde 6c): Ansicht 04 als echtes Vollbild – deckt die ganze Bildschirmfläche, mittig, Ränder beschnitten.
+     Die Bühne wird als Ganzes (nicht per object-fit) vergrößert, damit die Marker auf ihren Bildpunkten bleiben. ---- */
+  /* Runde 6e: Bild beginnt wieder ganz oben, die Kopfzeile liegt darüber (milchig). Unten bleibt ein schmaler weißer Streifen
+     (--titelraum): der Titel steht so unter der Bodenlinie (Bodenlinie bei 91 % der Bildhöhe) und deckt nur Platz und
+     Passanten, nichts vom Gebäude; das Bild endet mit seinem eigenen weißen Grund. */
+  .hero { --titel-gr: clamp(1.9rem, 4.4vw, 4rem); --titelraum: calc(0.6 * (var(--rand) + var(--grid) / 2 + 1.05 * var(--titel-gr) + 22px)); }
+  .hero-feld { position: absolute; left: 0; right: 0; top: 0; bottom: var(--titelraum); overflow: hidden; container-type: size; }
+  .hero-feld > .buehne--hero {
+    --seite: max(100cqw, 100cqh * var(--ar));
+    left: calc((100cqw - var(--seite)) / 2);
+    top: calc((100cqh - var(--seite) / var(--ar)) / 2);
+    transform-origin: 50% 50%;
+  }
+  .hero-feld > .buehne--hero > figcaption { display: none; }
+  .hero-feld > .buehne--hero picture { position: absolute; inset: 0; }
+  .hero-feld > .buehne--hero img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Titel liegt im Bild: mit eigenem Grund (wie FREITREPPE), damit er auf der Zeichnung lesbar bleibt */
+  /* Runde 6e: Kopfzeile und Titelfeld milchig – halbtransparentes Weiß mit leichter Unschärfe, gleicher Radius (10 px) */
+  .hero { --milch: color-mix(in srgb, #fff 80%, transparent); }
+  .hero .hero-text.hero-titel {
+    bottom: calc(var(--rand) + var(--grid) / 2); padding: 6px 14px 8px; border-radius: 10px;
+    background: var(--milch); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .hero .hero-titel h1 { line-height: 1.05; }
+  /* Runde 6e: kein „[Überspringen]“ auf dieser Seite */
+  main.ww .skip { display: none; }
+  .hero .schriftfeld { background: var(--grund); }
+  .hero .blatt-fuss { align-items: end; }
+  .hero h1 { font-size: var(--titel-gr); }
+  @media (max-width: 760px) { .hero figcaption .mess-hinweis { display: none; } }
+
+  /* ---- Auftakt: These · Lead · Kenndaten (Runde 6c, wie vor-runde-6) ---- */
+  .ww-kd { display: grid; gap: 4px; margin: 0; font-size: 0.75rem; line-height: 1.35; }
+  .ww-kd div { display: grid; grid-template-columns: 6.5em 1fr; gap: 8px; border-bottom: 1px solid var(--linie); padding: 3px 0; }
+  .ww-kd dt { color: var(--grau); }
+  .ww-kd dd { margin: 0; }
+
+  /* ---- Runde 6b: feine Fortschrittslinie in Projektfarbe (oberer Bildschirmrand) ---- */
+  .fortschritt { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 60; pointer-events: none; }
+  .fortschritt i { position: absolute; inset: 0; background: var(--akzent); transform-origin: 0 50%; transform: scaleX(var(--weg, 0)); }
+  .pre-an .fortschritt { visibility: hidden; }
+  /* Runde 7, Punkt 3: Titel im Einleitungsblock (wie URZELLE) */
+  .ww-titel { margin: 0.25em 0 0.35em; font-size: clamp(2.4rem, 5vw, 4.4rem); }
+
+  /* ---- Kapitel: kompakt, Überschrift links, Text in kurzen Spalten daneben ---- */
+  .kapitel { padding: calc(var(--rand) + var(--grid)) calc(var(--rand) + var(--grid)); }
+  .kap, .auftakt { display: grid; gap: var(--grid); align-items: start; }
+  .kap header .mono { margin: 0 0 4px; color: var(--grau); }
+  .auftakt .mono.gruen { margin: 0 0 8px; }
+  .blick .zwischen { margin-bottom: 6px; }
+  .blick .schriftfeld { background: var(--grund); }
+  @media (min-width: 1024px) {
+    .kap { grid-template-columns: calc(6 * var(--grid)) minmax(0, 1fr); }
+    .auftakt { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 0.9fr); }
+    .kap header { position: sticky; top: var(--grid); }
+  }
+
+  /* Bilder unverändert, mit Lupe/Koordinaten/Lightbox */
+  .bild { position: relative; margin: 0 0 var(--grid); background: var(--grund); }
+  .bild img { width: 100%; height: auto; }
+  .bild figcaption { position: absolute; left: 0; right: 0; top: 100%; padding-top: 5px; color: var(--grau); }
+
+  /* ---- Drei Textblöcke nebeneinander (mobil untereinander) ---- */
+  .kap-kopf { margin-bottom: var(--grid); }
+  .kap-kopf .mono { margin: 0 0 4px; color: var(--grau); }
+  .spalten3 { display: grid; gap: var(--grid); align-items: start; }
+  .spalten3 .fliess { max-width: none; }
+  @media (min-width: 900px) { .spalten3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* Konzept (Ansicht Süd + Diagramme): exakt mittig und so groß wie möglich – ohne Abrunden auf das Raster, ohne Verzerrung */
+  #konzept .stapel {
+    --frei: 5; /* Runde 6b: unten Platz für den Infokasten – er lag sonst über Ansicht Süd und den Diagrammen */
+    --seite: min(100cqw - 2 * (var(--rand) + var(--grid)), var(--platz) * var(--ar));
+    left: calc((100cqw - var(--seite)) / 2);
+  }
+  .stadt.szene-an > .infokasten .infokasten-hinweis { display: none; }
+  .stadt.szene-an > .infokasten .infokasten-text { padding-bottom: 8px; }
+  .kapitel > .textblock { margin: 0; }
+
+  /* ---- Textblöcke 01–06 (Runde 6c: wie vor-runde-6): sechs aufklappbare Blöcke in einer Reihe, gleich hoch und gleich
+     breit; der geöffnete nimmt die ganze Reihe ein (Textblock.astro setzt dort per Container-Abfrage die 3 Spalten) ---- */
+  .klapp-zeile { display: grid; gap: var(--grid); align-items: stretch; width: min(100%, 36 * var(--grid)); margin-inline: auto; }
+  .klapp-zeile:has(.textblock.offen) { align-items: start; }
+  @media (min-width: 900px) {
+    .klapp-zeile { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .klapp-zeile .textblock.offen { grid-column: 1 / -1; order: -1; }
+  }
+  .klapp-zeile .textblock--klapp.offen, .ab-text .textblock--klapp.offen { background: color-mix(in oklch, var(--gruen-hell) 55%, white); }
+  .klapp-zeile .textblock--klapp:not(.offen) .klapp-titel { min-height: 2.4em; }
+  /* lange Einzelwörter („Gemeinschaftsleben“) liefen in das +/−: Silbentrennung nur in der Anzeige, Wortlaut unverändert */
+  .klapp-zeile .klapp-titel { hyphens: auto; overflow-wrap: break-word; }
+  .ab-text .textblock { margin: 0; }
+
+  /* ---- Runde 6c, Punkt 9: Hintergrund weiß, ohne hellgraue Rasterlinien (nur diese Seite) ---- */
+  html:has(main.ww) { --grund: #fff; --raster: transparent; }
+  main.ww .blatt { background-image: none; }
+  /* Runde 6d, Punkt 3: Planblatt-Rahmen (feine Linien mit Kreuzmarken) auf dieser Seite entfernt */
+  main.ww .rahmen { display: none; }
+
+  /* ---- Runde 6c, Punkt 8: Teaser auf das nächste Projekt klein, auf schwarzem Grund (nur diese Seite) ---- */
+  main.ww .weiter { --grund: #000; --text: #fff; --grau: #b8b8b8; --linie: #555; background: #000; color: #fff; padding: calc(1.25 * var(--grid)) calc(var(--rand) + var(--grid)) var(--grid); }
+  main.ww .weiter .w-karte { width: min(100%, 15 * var(--grid)); margin-inline: auto; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); background: #000; }
+  main.ww .weiter .w-bild { aspect-ratio: 16 / 10; }
+  main.ww .weiter .w-text { gap: 6px; padding: 12px 14px; }
+  main.ww .weiter .w-titel { font-size: clamp(1.3rem, 2vw, 1.9rem); }
+  main.ww .weiter .w-ort, main.ww .weiter .w-satz { font-size: 0.8125rem; }
+  main.ww .weiter .w-knopf { min-height: 40px; padding: 0 12px; font-size: 0.875rem; }
+  main.ww .weiter .w-kontakt { width: min(100%, 15 * var(--grid)); margin: 8px auto 0; }
+  main.ww .weiter .w-karte:focus-visible { outline-color: #fff; }
+  /* ---- Fuß ---- */
+  .fuss-raster { display: grid; gap: calc(2 * var(--grid)); align-items: end; }
+  @media (min-width: 900px) {
+    .fuss-raster { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  }
+  .fuss .schriftfeld { background: var(--grund); }
+  .fuss-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 var(--grid); }
+  .fuss-links .feld { background: var(--grund); }
+  .fuss-links .feld:hover { background: var(--hell); }
+  .platzhalter { margin: 0; color: var(--grau); }
+
+</style>
+
+<script>
+  // Sitzung C (ANIMATIONEN NEU): gemeinsames Seitenskript statt eigener Kopie – Kapitelleiste ohne Layout-Lesen im Scroll,
+  // ein einziges ScrollTrigger.refresh() nach dem Laden. Runde 7, Punkt 1: Marker fliegen im Hero von links herein.
+  import { projektseite } from '../../scripts/projektseite';
+  projektseite({ markerEinflug: true });
+  import '../../scripts/story';
+</script>

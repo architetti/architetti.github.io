@@ -1,0 +1,183 @@
+---
+// Preloader (nur hier gibt es den Übergang Linie → Bild, an Ansicht 04):
+// 1. Linien zeichnen sich, Prozentzahl + grüne Linie laufen 0 → 100 % mit
+// 2. Scan-Effekt zwischen zwei grünen Linien legt das Pixelbild frei
+// 3. Linien blenden zum Schluss weich aus, Preloader gibt die Seite frei
+// Währenddessen lädt die Seite in fester Reihenfolge vor (src/scripts/vorladen.ts): 1. Ansicht 04, 2. Ebenen der
+// Schwarzplan-Szene. Die Prozentzahl zählt das mit: Mindestdauer wie bisher, höchstens ca. 4,5 s – danach geht es
+// trotzdem weiter und der Rest lädt im Hintergrund.
+// Dauer = Prop mindest (Standard 3 s), überspringbar (Klick / Esc / Enter), 1× pro Sitzung oder nur beim ersten Besuch (Blatt.astro). Ohne JS / bei reduzierter Bewegung nicht sichtbar.
+import { Image } from 'astro:assets';
+import Vorname from './Vorname.astro';
+
+interface Props {
+  linien: string; // SVG-Quelltext der Linienzeichnung
+  bild: ImageMetadata; // dasselbe Motiv als Pixelbild (deckungsgleich)
+  mindest?: number; // Mindestdauer in Sekunden (Standard 3 s; FREITREPPE 4 s, damit die Strichzeichnung zu sehen ist)
+  widths?: number[]; // Runde 8c (FREITREPPE: Bühne bildschirmfüllend wie das Hero-Bild) – ohne Angabe wie bisher
+  sizes?: string;
+}
+const { linien, bild, mindest = 3, widths = [640, 1024, 1600, 2048], sizes = '(min-width: 900px) 1100px, 90vw' } = Astro.props;
+const ar = (bild.width / bild.height).toFixed(4);
+const zeilen = ['001 LADE PROJEKTE', '002 LADE PLÄNE', '003 ZEICHNE ANSICHT', '004 SETZE SCHRIFTFELD', '005 ÖFFNE PLANBLATT'];
+---
+
+<div class="preloader blatt blatt--voll" id="preloader" role="status" aria-label="Seite wird geladen" data-mindest={mindest}>
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+
+  <div class="buehne buehne--fest" style={`--ar:${ar}`} data-scan data-lade="1">
+    <div class="pre-maske"><div class="pre-innen"><Image src={bild} alt="" widths={widths} sizes={sizes} loading="eager" fetchpriority="high" /></div></div>
+    <div class="linien" set:html={linien} />
+    <i class="scan-schleier"></i><i class="scan-linie a"></i><i class="scan-linie b"></i>
+  </div>
+
+  <div class="pre-linie pre-ui"></div>
+  <span class="pre-prozent pre-ui gruen">0%</span>
+
+  <div class="blatt-fuss pre-ui">
+    <p class="titel"><Vorname /> Chirchietti –<br />Architektur</p>
+    <div class="pre-daten">
+      <dl class="schriftfeld mono">
+        <div><dt>Name</dt><dd><Vorname /> Chirchietti</dd></div>
+        <div><dt>Studium</dt><dd>M.A. Architektur, TH Köln</dd></div>
+        <div><dt>Fokus</dt><dd>Strategien des Entwerfens und Konstruierens</dd></div>
+        <div><dt>Ort</dt><dd>Köln</dd></div>
+      </dl>
+      <ol class="terminal mono">
+        {zeilen.map((z) => <li>{z}</li>)}
+      </ol>
+    </div>
+  </div>
+
+  <button class="pre-skip pre-ui mono" type="button">Überspringen</button>
+</div>
+
+<style is:global>
+  .preloader { display: none; }
+  .pre-an .preloader {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background-color: var(--grund);
+  }
+  html.pre-an { overflow: hidden; }
+  /* grüne Linie unter der Zeichnung, wächst von links (nur transform) */
+  .pre-linie {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--rand) + 6 * var(--grid));
+    height: 1px;
+    background: var(--akzent);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+  /* Prozentzahl: groß und gut sichtbar, steht auf der grünen Linie */
+  .pre-prozent {
+    position: absolute;
+    left: calc(var(--rand) + var(--grid));
+    bottom: calc(var(--rand) + 6 * var(--grid));
+    font-family: var(--mono);
+    font-size: clamp(2rem, 4.2vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pre-daten { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: end; }
+  .terminal { margin: 0; padding: 0; list-style: none; }
+  .anim .terminal li { opacity: 0; }
+  .pre-skip {
+    position: absolute;
+    right: calc(var(--rand) + var(--grid));
+    top: calc(var(--rand) + var(--grid) / 2);
+    padding: 6px 10px;
+    border: 1px solid var(--linie);
+    background: transparent;
+    color: inherit;
+  }
+  .pre-skip:hover { background: var(--hell); }
+  .preloader .buehne, .preloader .pre-ui { will-change: opacity; }
+  /* Sitzung C: Scan ohne clip-path – Maske wird verschoben, das Bild gegenläufig (nur transform); Start: ganz verdeckt */
+  .pre-maske, .pre-innen { position: absolute; inset: 0; }
+  .pre-maske { overflow: hidden; transform: translateY(-100%); will-change: transform; }
+  .pre-innen { transform: translateY(100%); will-change: transform; }
+  .pre-innen img { display: block; width: 100%; height: 100%; }
+  .preloader .scan-schleier { clip-path: none; bottom: auto; height: 100%; transform-origin: 0 0; transform: translateY(var(--ya, 0px)) scaleY(var(--sk, 0)); }
+  @media (max-width: 640px) {
+    .pre-daten { grid-template-columns: 1fr; }
+    .terminal { display: none; }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { scan, scanWerte } from '../scripts/effekte';
+  import { ladeFolge } from '../scripts/vorladen';
+
+  const wurzel = document.documentElement;
+  const pre = document.getElementById('preloader');
+
+  if (pre && wurzel.classList.contains('pre-an')) {
+    const zahl = pre.querySelector('.pre-prozent')!;
+    const buehne = pre.querySelector<HTMLElement>('[data-scan]')!;
+    const maske = pre.querySelector<HTMLElement>('.pre-maske')!, innen = pre.querySelector<HTMLElement>('.pre-innen')!;
+    // Scan: Bild sichtbar von 0 bis zur unteren Linie (sb) – Maske und Inneres gegenläufig verschoben
+    const scanBild = (p: number) => {
+      const [sa, sb] = scanWerte(p);
+      maske.style.transform = `translateY(${(sb - 100).toFixed(3)}%)`;
+      innen.style.transform = `translateY(${(100 - sb).toFixed(3)}%)`;
+      buehne.style.setProperty('--sk', ((sb - sa) / 100).toFixed(4));
+      scan(buehne, p);
+    };
+    const stand = { p: 0, s: 0 };
+    const lade = ladeFolge();
+    // Zeichnen dauert D Sekunden, danach Scan und Ausblenden (1,5 s) → Gesamtdauer = Mindestdauer
+    const D = Math.max(1.5, Number(pre.dataset.mindest || 3) - 1.5);
+    const HOECHSTENS = Math.max(4500, (D + 1.5) * 1000); // ms – danach geht es auch ohne fertig geladene Szene weiter
+    let frei = false; // true = Laden fertig oder Obergrenze erreicht
+    let gezeigt = -1;
+    // Prozentzahl = der kleinere Wert aus Zeit und tatsächlichem Ladefortschritt
+    const prozent = () => {
+      const z = Math.round(frei ? stand.p : Math.min(stand.p, lade.anteil() * 100));
+      if (z !== gezeigt) { gezeigt = z; zahl.textContent = z + '%'; }
+    };
+
+    const fertig = () => {
+      gsap.ticker.remove(prozent);
+      wurzel.classList.remove('pre-an');
+      pre.remove();
+      try { (wurzel.dataset.preDauerhaft ? localStorage : sessionStorage).setItem(wurzel.dataset.preSchluessel || 'jc-preloader', '1'); } catch (e) {}
+      window.dispatchEvent(new Event('preloader-fertig'));
+    };
+
+    const tl = gsap.timeline({ onComplete: fertig });
+    tl
+      // 1. Linien zeichnen sich: Gelände und Umriss, dann Geschosse, Erdgeschoss, Fenster (ca. 1,5 s)
+      .to(pre.querySelectorAll('.linien .l'), { strokeDashoffset: 0, duration: 0.4 * D, ease: 'power1.inOut', stagger: { amount: 0.6 * D } }, 0)
+      // Prozentzahl läuft 0 → 100 % mit, die grüne Linie wächst (transform)
+      .to(stand, { p: 100, duration: D, ease: 'power1.inOut' }, 0)
+      // Mindestdauer erreicht: weiter nur, wenn Schritt 1 + 2 geladen sind (sonst warten bis zur Obergrenze)
+      .call(() => { if (!frei) tl.pause(); }, [], D)
+      .to(pre.querySelector('.pre-linie'), { scaleX: 1, duration: D, ease: 'power1.inOut' }, 0)
+      // Terminal-Zeilen erscheinen nacheinander
+      .to(pre.querySelectorAll('.terminal li'), { opacity: 1, duration: 0.01, stagger: 0.17 * D }, 0.1 * D)
+      // 2. Scan: zwei grüne Linien wandern nach unten und legen das Pixelbild frei (Maske per transform)
+      .to(stand, { s: 1, duration: 0.75, ease: 'power1.inOut', onUpdate: () => scanBild(stand.s) }, D + 0.05)
+      // 3. Linien blenden weich aus, dann gibt der Preloader die Seite frei (Bild liegt dort an derselben Stelle)
+      .to(pre.querySelector('.linien'), { opacity: 0, duration: 0.4, ease: 'sine.inOut' }, D + 0.7)
+      .to(pre.querySelectorAll('.pre-ui'), { opacity: 0, duration: 0.3, ease: 'sine.out' }, D + 0.95)
+      .to(pre, { opacity: 0, duration: 0.35, ease: 'sine.out' }, D + 1.15);
+
+    gsap.ticker.add(prozent);
+    const weiter = () => { if (frei) return; frei = true; tl.resume(); };
+    lade.fertig.then(weiter);
+    setTimeout(weiter, HOECHSTENS);
+
+    const ueberspringen = () => { tl.timeScale(8); weiter(); };
+    pre.addEventListener('click', ueberspringen);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') ueberspringen();
+    }, { once: true });
+  }
+</script>

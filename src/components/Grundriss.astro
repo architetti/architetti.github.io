@@ -1,0 +1,158 @@
+---
+// Runde 6c – Szene „Lageplan → Grundriss 2. OG“ (eine angeheftete Strecke):
+//  1. Lageplan 02 (M 1:1000) steht allein im quadratischen Rahmen – kein Fassadenschnitt daneben, kein Vorhang darüber.
+//  2. Zoom: Lageplan zoomt auf das Gebäude und blendet deckungsgleich in Grundriss 05 (M 1:200) über; danach sind die
+//     Marker (Ansichten, Schnitte → Overlay zum Nachschlagen) aktiv.
+//  Runde 6d: Dahinter liegt derselbe Lageplan transparent (Technik wie URZELLE Lageplan 1:500): eine scharfe Kopie im
+//  Rahmenmaß, die den Zoom mitmacht und so nach dem Zoom raumfüllend hinter dem Grundriss liegt – Runde 6e: Deckkraft 0,25 wie URZELLE.
+//  Fassadenschnitt 30 und die Klappe Schnitt A–A entfallen hier (Schnitt A–A wieder über seinen Marker im Grundriss).
+//  Mobil / ohne Bewegung / ohne JS: 02 und 05 untereinander. Nur transform/opacity (scripts/szene.ts).
+import { Image, getImage } from 'astro:assets';
+import Marker from './Marker.astro';
+import { original, titel, passung, lageplanBild } from '../data/wohnenWachsen';
+import { breiten } from '../scripts/bildbreiten';
+import daten from '../data/marker-wohnen-wachsen.json';
+// Runde 6i: Ansichten hinter den Markern scharf aus den PDFs (Nord, Ost, Süd) bzw. der Hero aus Runde 6d (West)
+import { ansichten } from '../data/ww-schnitte';
+
+const lageplan = lageplanBild;
+const plan = original[daten.bild];
+const gross = async (b: ImageMetadata) => (await getImage({ src: b })).src;
+const p = passung.lageplan;
+---
+
+<section class="blatt zoomszene" id="grundriss" data-zoom data-lade="3" data-passung={JSON.stringify(p)}>
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  <div class="zs-hg" aria-hidden="true"><Image src={lageplan} alt="" widths={breiten(lageplan)} sizes="(min-width: 900px) min(100svh, 60vw), 92vw" loading="lazy" /></div>
+  <div class="zs-buehne">
+    <div class="zs-welt">
+      <figure class="zs-von" data-messbild data-lightbox>
+        <Image class="ist-aktiv" src={lageplan} alt="Lageplan des Quartiers mit dem Stadtbaustein WOHNEN & WACHSEN am Quartiersplatz" widths={breiten(lageplan)} sizes="(min-width: 900px) min(100svh, 60vw), 92vw" data-gross={await gross(lageplan)} />
+        <figcaption class="mono">{titel['02']} · M 1:1000</figcaption>
+      </figure>
+      <figure
+        class="zs-nach"
+        data-messbild
+        data-markerfeld="marker"
+        style={`--pass: translate(${(p.tx * 100).toFixed(2)}%, ${(p.ty * 100).toFixed(2)}%) rotate(${p.grad}deg) scale(${p.s})`}
+      >
+        <Image src={plan} alt="Grundriss des 2. Wohngeschosses: Wohnungen an drei Seiten um den überdachten Innenhof der Markthalle, vier Treppentürme an den Ecken." widths={breiten(plan)} sizes="(min-width: 900px) min(100svh, 60vw), 92vw" data-gross={await gross(plan)} />
+        <Marker feld={daten} zurueck="Zurück zum Grundriss" bilder={{ ...original, ...ansichten }} scharf />
+        <figcaption class="mono">{titel[daten.bild]} · M 1:200</figcaption>
+      </figure>
+    </div>
+    <i class="zs-blende"></i>
+    <p class="bild-fuss mono">
+      <span><span data-zs-titel>{titel['02']}</span> · <span data-zs-massstab>M 1:1000</span><i class="zs-leiste"></i></span>
+      <span class="zs-hinweis">Marker öffnen Ansichten und Schnitte</span>
+    </p>
+  </div>
+</section>
+
+<style is:global>
+  /* ---- Grundzustand (mobil / ohne Bewegung): 02 → 05 untereinander ---- */
+  .zoomszene { padding: calc(var(--rand) + var(--grid)) calc(var(--rand) + var(--grid)); display: grid; gap: calc(2 * var(--grid)); justify-items: start; }
+  .zs-buehne, .zs-welt { display: contents; }
+  .zs-von, .zs-nach { position: relative; margin: 0; background: var(--grund); width: 100%; max-width: calc(20 * var(--grid)); }
+  .zoomszene img { display: block; width: 100%; height: auto; }
+  .zs-nach { container-type: inline-size; } /* Maß für die langen Schnittlinien (Runde 6e) */
+  .zs-von figcaption, .zs-nach figcaption { position: absolute; left: 0; top: 100%; padding-top: 5px; color: var(--grau); }
+  .zs-buehne > .bild-fuss, .zs-blende, .zs-hg { display: none; }
+
+  /* ---- Szene (angeheftet, ab 900 px mit Bewegung) ---- */
+  .zoomszene.szene-an {
+    /* Kante des Plans: Bildschirm zwischen Rand und Beschriftung, mittig */
+    --zb: min(100svh - 2 * var(--rand) - 3 * var(--grid), 100cqw - 2 * (var(--rand) + var(--grid)));
+    display: block; height: 100svh; min-height: 520px; overflow: hidden; padding: 0;
+  }
+  /* Hintergrund: Lageplan transparent im Rahmenmaß, zoomt mit (Skript), multipliziert */
+  .szene-an .zs-hg {
+    display: block; position: absolute; left: calc((100cqw - var(--zb)) / 2); top: calc(var(--rand) + var(--grid));
+    width: var(--zb); height: var(--zb); transform-origin: 0 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.25;
+  }
+  .szene-an .zs-hg img { height: 100%; }
+  .szene-an .zs-buehne {
+    display: block; position: absolute; left: calc((100cqw - var(--zb)) / 2); top: calc(var(--rand) + var(--grid));
+    width: var(--zb); height: var(--zb);
+  }
+  .szene-an .zs-welt { display: block; position: absolute; inset: 0; overflow: hidden; background: var(--grund); outline: 1px solid var(--linie); }
+  .szene-an .zs-von, .szene-an .zs-nach { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; transform-origin: 0 0; }
+  .szene-an .zs-von img, .szene-an .zs-nach img { height: 100%; }
+  .szene-an .zs-von figcaption, .szene-an .zs-nach figcaption { display: none; }
+  .szene-an .zs-nach { opacity: 0; pointer-events: none; }
+  .szene-an .zs-nach .gr-marker { opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+  .szene-an.zs-fertig .zs-nach { pointer-events: auto; }
+  .szene-an.zs-fertig .zs-welt { overflow: visible; } /* Marker-Labels dürfen über den Planrand ragen */
+  .szene-an.zs-fertig .zs-von { pointer-events: none; }
+  .szene-an.zs-fertig .zs-nach .gr-marker { opacity: 1; pointer-events: auto; }
+  /* Beschriftung unter dem Plan mit eigenem Grund (liegt sonst auf dem unscharfen Hintergrund) */
+  .szene-an .zs-buehne > .bild-fuss { display: flex; width: max-content; max-width: 100%; padding: 0 8px; background: var(--grund); color: var(--text); }
+  .zs-hinweis { opacity: 0; transition: opacity 0.25s ease; }
+  .zs-fertig .zs-hinweis { opacity: 1; }
+  .zs-leiste { display: inline-block; width: calc(var(--grid) * var(--ml, 1)); height: 5px; margin-left: 12px; border: 1px solid var(--text); border-top: 0; vertical-align: middle; }
+  /* Zwischenanimation des Zooms: feines Raster in Projektfarbe (nur opacity) */
+  .szene-an .zs-blende {
+    display: block; position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 2;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--akzent) 50%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--akzent) 50%, transparent) 1px, transparent 1px);
+    background-size: var(--grid) var(--grid);
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { bit, szeneErlaubt, zoomMatrix, type Passung } from '../scripts/effekte';
+  import { szene, deck } from '../scripts/szene';
+
+  const sek = document.querySelector<HTMLElement>('[data-zoom]');
+  if (sek && szeneErlaubt()) {
+    sek.classList.add('szene-an');
+    const p: Passung = JSON.parse(sek.dataset.passung || '{}');
+    const buehne = sek.querySelector<HTMLElement>('.zs-buehne')!;
+    const von = sek.querySelector<HTMLElement>('.zs-von')!;
+    const nach = sek.querySelector<HTMLElement>('.zs-nach')!;
+    const blende = sek.querySelector<HTMLElement>('.zs-blende')!;
+    const hg = sek.querySelector<HTMLElement>('.zs-hg')!;
+    const titel = sek.querySelector<HTMLElement>('[data-zs-titel]')!;
+    const massstab = sek.querySelector<HTMLElement>('[data-zs-massstab]')!;
+    const leiste = sek.querySelector<HTMLElement>('.zs-leiste')!;
+    const namen = [titel.textContent ?? '', sek.querySelector('.zs-nach figcaption')!.textContent!.split(' · ')[0]];
+    const pass = nach.style.getPropertyValue('--pass');
+    const weich = gsap.parseEase('power2.inOut');
+    const kl = (x: number) => Math.max(0, Math.min(1, x));
+    // Zeitachse 0 … 2,0: Lageplan steht im Rahmen bis 0,4 · Zoom 0,4 … 1,5 · Grundriss mit Markern bis 2,0
+    const T = { zoom: 0.4, zoomDauer: 1.1, ende: 2.0 };
+    let stufe = -1, fertigAlt = false, leisteAlt = '';
+    let breite = 0;
+    const messen = () => { breite = buehne.offsetWidth; };
+
+    const zeige = (t: number) => {
+      const z = kl((t - T.zoom) / T.zoomDauer);
+      const k = weich(z);
+      const m = zoomMatrix(k, p, breite);
+      if (von.style.transform !== m) { von.style.transform = m; hg.style.transform = m; nach.style.transform = `${m} ${pass}`; }
+      deck(nach, kl((k - 0.45) / 0.4));
+      deck(von, 1 - kl((k - 0.88) / 0.12));
+      deck(blende, Math.sin(Math.PI * z) * 0.55);
+      const ml = (1 + 1.5 * k).toFixed(3);
+      if (ml !== leisteAlt) { leisteAlt = ml; leiste.style.setProperty('--ml', ml); }
+      const neu = z < 0.5 ? 0 : 1;
+      if (neu !== stufe) {
+        stufe = neu;
+        von.querySelector('img')!.classList.toggle('ist-aktiv', neu === 0);
+        titel.dataset.bit = namen[neu];
+        massstab.dataset.bit = neu ? 'M 1:200' : 'M 1:1000';
+        [titel, massstab].forEach((e) => { delete e.dataset.laeuft; bit(e, 360); });
+      }
+      const fertig = z > 0.995;
+      if (fertig !== fertigAlt) { fertigAlt = fertig; sek.classList.toggle('zs-fertig', fertig); }
+    };
+
+    szene({
+      trigger: sek, laenge: () => 1.4 * window.innerHeight, ende: T.ende, zeige, messen,
+      ebenen: [von, nach, hg],
+      bilder: Array.from(sek.querySelectorAll<HTMLImageElement>('img')),
+    });
+  }
+</script>

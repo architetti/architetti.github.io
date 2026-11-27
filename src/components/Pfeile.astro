@@ -1,0 +1,141 @@
+---
+// Pfeile über einem Diagramm (deckungsgleich, viewBox = Bildgröße).
+// Die Pfeilformen stammen exakt aus dem Originalbild (src/data/pfeile.json).
+//
+// Dynamik-Redesign Schritt 1 – „einmal einzeichnen, an den Scroll gekoppelt, danach Stillstand“:
+// Gemessen (Audit Schritt 0): Die Endlos-Animationen (Lücken-Band „fluss“, wandernde Strichel) zeichneten die Pfeile
+// voll statt gedruckt, schnitten die Spitzen ab und kosteten im Stillstand in jedem Bild Stil + Layout + Paint.
+// Jetzt liegt über jedem gedruckten Pfeil ein „Flicken“ (src/assets/pfeil-flicken/NN.webp, scripts/pfeil-flicken.mjs):
+// das Bild an dieser Stelle ohne Pfeil. Er wird beim Scrollen einmal weggezogen, danach steht das Original unverändert.
+// (Eine einfarbige Abdeckung war über Linien und Flächen als helle Schliere sichtbar; sie bleibt nur als Rückfall.)
+//  fluss: Flicken wird in Pfeilrichtung weggewischt (Maske, nur transform) → Pfeil erscheint vom Ende zur Spitze
+//  puls:  Flicken blendet aus (opacity)
+//  glut:  Sonnenstrahl (12, Schritt 1b) wie fluss, von der Sonne zum Hof (winkel 28°), mit breiter weicher Kante –
+//         der Flicken ist das Bild mit herausgerechnetem Gelb (scripts/pfeil-flicken.mjs, ENTFAERBEN)
+//  striche: Schwarzplan 06/08 – die Differenz-Ebenen (assets/schwarzplan/ebene-0X.png) enthalten keine Strichel und
+//           Spitzen (dort Alpha 0, geprüft); sie stehen nur hier als Linien bzw. Flächen „fest“. Die Strichel erscheinen
+//           nacheinander in Pfeilrichtung (opacity), die Spitze zuletzt
+//  zug:     unverändert (FREITREPPE 14/16, Bildreihe: gezeichneter Bogenpfeil, Schleife über .pfeile-an)
+// Steuerung: scripts/pfeile.ts (pfeilStand). Ohne Steuerung (mobil ohne Szene, reduzierte Bewegung, ohne JS) ist die
+// SVG ausgeblendet → sichtbar ist das gedruckte Original. Im Stillstand gibt es keine laufende Animation.
+import { pfeile, type PfeilGruppe } from '../data/wohnenWachsen';
+
+type Daten = Record<string, { w: number; h: number; gruppen: (PfeilGruppe & { breite?: number; spitze?: string })[]; striche?: typeof pfeile[string]['striche'] }>;
+interface Props { nr: string; daten?: Daten }
+const { nr, daten } = Astro.props;
+const p = (daten ?? (pfeile as Daten))[nr];
+const nurZug = !!p && p.gruppen.length > 0 && p.gruppen.every((g) => g.art === 'zug') && !p.striche;
+const flickenAlle = import.meta.glob<ImageMetadata>('../assets/pfeil-flicken/*.webp', { eager: true, import: 'default' });
+const flicken = Object.entries(flickenAlle).find(([d]) => d.endsWith(`/${nr}.webp`))?.[1]?.src;
+// Begrenzungsrechteck einer Pfeilform (+ Rand) – der Flicken eines Pfeils wirkt nur dort
+const kasten = (d: string) => {
+  const z = (d.match(/-?\d*\.?\d+(?:e-?\d+)?/gi) ?? []).map(Number);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i + 1 < z.length; i += 2) { x0 = Math.min(x0, z[i]); x1 = Math.max(x1, z[i]); y0 = Math.min(y0, z[i + 1]); y1 = Math.max(y1, z[i + 1]); }
+  return { x: x0 - 10, y: y0 - 10, w: x1 - x0 + 20, h: y1 - y0 + 20 };
+};
+
+// Ausdehnung eines Pfeils in seiner Richtung (Projektion aller Pfadpunkte auf die Richtung „winkel“ um die Bildmitte)
+const ausdehnung = (d: string, winkel: number, cx: number, cy: number) => {
+  const z = (d.match(/-?\d*\.?\d+(?:e-?\d+)?/gi) ?? []).map(Number);
+  const a = (winkel * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+  let u0 = Infinity, u1 = -Infinity;
+  for (let i = 0; i + 1 < z.length; i += 2) { const u = (z[i] - cx) * c + (z[i + 1] - cy) * s; if (u < u0) u0 = u; if (u > u1) u1 = u; }
+  return { u0, u1 };
+};
+const RAND = 12; // Bildpixel Zugabe vor und hinter dem Pfeil (Flicken ist um 5 px vergrößert)
+const KANTE = 18; // weiche Kante der Wischmaske in Bildpixeln (Pfeile)
+const KANTE_GLUT = 140; // Sonnenstrahl: Licht fällt weich ein
+const wischt = (art: string) => art === 'fluss' || art === 'glut';
+const gruppen = p && !nurZug ? p.gruppen.filter((g) => g.art !== 'zug').map((g, i) => {
+  if (!wischt(g.art)) return { ...g, i, k: kasten(g.d) };
+  const cx = p.w / 2, cy = p.h / 2;
+  const kante = g.art === 'glut' ? KANTE_GLUT : KANTE;
+  const { u0, u1 } = ausdehnung(g.d, g.winkel ?? 0, cx, cy);
+  const D = p.w + p.h;
+  // Rechteck im gedrehten System: deckt den Pfeil ganz; verschoben um laenge ist der Pfeil ganz frei
+  return { ...g, i, k: kasten(g.d), kante, rx: cx + u0 - RAND - kante, ry: cy - D, rw: u1 - u0 + 2 * RAND + kante + D, rh: 2 * D, laenge: u1 - u0 + 2 * RAND + kante };
+}) : [];
+// Strichel: Reihenfolge je Kette (beginnt bei blatt, endet bei ende), Anteil 0 … 1 entlang der Kette
+const striche = p?.striche ? (() => {
+  let kette = -1, pos = 0;
+  const roh = p.striche!.map((s) => { if (s.blatt || kette < 0) { kette++; pos = 0; } return { ...s, kette, pos: pos++ }; });
+  const laenge = new Map<number, number>();
+  roh.forEach((s) => laenge.set(s.kette, Math.max(laenge.get(s.kette) ?? 0, s.pos + 1)));
+  return roh.map((s) => ({ ...s, anteil: laenge.get(s.kette)! > 1 ? s.pos / (laenge.get(s.kette)! - 1) : 0, ketten: laenge.size }));
+})() : [];
+---
+
+{p && nurZug && (
+  <svg class="pfeile" viewBox={`0 0 ${p.w} ${p.h}`} aria-hidden="true">
+    {p.gruppen.map((g) => (
+      <g class="pf pf-zug" fill="none" stroke={g.farbe} stroke-width={g.breite} stroke-linecap="round" stroke-linejoin="round">
+        <path class="pf-zug-linie" d={g.d} pathLength="1" />
+        <path class="pf-zug-spitze" d={g.spitze} />
+      </g>
+    ))}
+  </svg>
+)}
+{p && !nurZug && (
+  <svg class="pfeile pfeile--einzeichnen" viewBox={`0 0 ${p.w} ${p.h}`} aria-hidden="true">
+    <defs>
+      {gruppen.map((g) => wischt(g.art) && (
+        <>
+          <linearGradient id={`pf${nr}-k${g.i}`} gradientUnits="userSpaceOnUse" x1={g.rx} y1="0" x2={g.rx! + g.kante!} y2="0">
+            <stop offset="0" stop-color="#000" /><stop offset="1" stop-color="#fff" />
+          </linearGradient>
+          <mask id={`pf${nr}-m${g.i}`} maskUnits="userSpaceOnUse" x="0" y="0" width={p.w} height={p.h}>
+            <g transform={`rotate(${g.winkel ?? 0} ${p.w / 2} ${p.h / 2})`}>
+              <rect class="pf-wisch" x={g.rx} y={g.ry} width={g.rw} height={g.rh} fill={`url(#pf${nr}-k${g.i})`} />
+            </g>
+          </mask>
+        </>
+      ))}
+    </defs>
+    {flicken && gruppen.length > 1 && gruppen.map((g) => g.art !== 'fest' && (
+      <clipPath id={`pf${nr}-c${g.i}`}><rect x={g.k.x.toFixed(1)} y={g.k.y.toFixed(1)} width={g.k.w.toFixed(1)} height={g.k.h.toFixed(1)} /></clipPath>
+    ))}
+    {gruppen.map((g) => g.art === 'fest' ? (
+      <path class="pf-teil pf-spitze" d={g.d} fill={g.farbe} data-art="spitze" />
+    ) : flicken ? (
+      <g class="pf-teil" clip-path={gruppen.length > 1 ? `url(#pf${nr}-c${g.i})` : undefined} mask={wischt(g.art) ? `url(#pf${nr}-m${g.i})` : undefined} data-art={wischt(g.art) ? 'wisch' : 'blende'} data-laenge={g.laenge?.toFixed(1)}>
+        <image class="pf-flicken" data-href={flicken} x="0" y="0" width={p.w} height={p.h} preserveAspectRatio="none" />
+      </g>
+    ) : wischt(g.art) ? (
+      <path class="pf-teil pf-deck" d={g.d} mask={`url(#pf${nr}-m${g.i})`} data-art="wisch" data-laenge={g.laenge!.toFixed(1)} />
+    ) : (
+      <path class="pf-teil pf-deck" d={g.d} data-art="blende" />
+    ))}
+    {striche.length > 0 && (
+      <g class="pf-striche">
+        {striche.map((s) => (
+          <line class="pf-teil pf-strich" x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={s.farbe} stroke-width={s.b} data-art="strich" data-kette={s.kette} data-ketten={s.ketten} data-anteil={s.anteil.toFixed(3)} />
+        ))}
+      </g>
+    )}
+  </svg>
+)}
+
+<style is:global>
+  .pfeile { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* Einzeichnen: nur sichtbar, solange ein Skript den Stand setzt (scripts/pfeile.ts); sonst gedrucktes Original */
+  .pfeile--einzeichnen { display: none; }
+  .anim .pfeile--einzeichnen.pf-gesteuert { display: block; }
+  /* Abdeckung in Blattfarbe, minimal größer als der gedruckte Pfeil (Kantenglättung des Originals) */
+  .pf-deck { fill: var(--grund); stroke: var(--grund); stroke-width: 3; }
+  .pf-strich { stroke-linecap: butt; }
+  @media (prefers-reduced-motion: reduce) { .pfeile--einzeichnen { display: none !important; } }
+
+  /* gezeichnete Bogenpfeile (FREITREPPE, unverändert: nur stroke-dashoffset/opacity) */
+  .pf-zug-linie { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: pf-zeichnen 3.2s ease-in-out infinite paused; }
+  .pf-zug-spitze { opacity: 0; animation: pf-spitze 3.2s ease-in-out infinite paused; }
+  .pfeile-an .pf-zug-linie, .pfeile-an .pf-zug-spitze { animation-play-state: running; }
+  html:not(.anim) .pf-zug-linie { stroke-dashoffset: 0; animation: none; }
+  html:not(.anim) .pf-zug-spitze { opacity: 1; animation: none; }
+  @keyframes pf-zeichnen { 0% { stroke-dashoffset: 1; opacity: 1; } 45% { stroke-dashoffset: 0; } 82% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes pf-spitze { 0%, 40% { opacity: 0; } 48%, 82% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .pf-zug-linie { stroke-dashoffset: 0; }
+    .pf-zug-spitze { opacity: 1; }
+  }
+</style>

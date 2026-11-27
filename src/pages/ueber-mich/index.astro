@@ -1,0 +1,298 @@
+---
+// Über mich (Gesamt Teil E, Runde 9a). Seitenfarbe Hellblau #4D8DFF (--akzent): nur für Linien, Flächen, Rahmen, Hover, Marker.
+// Profil auf Grau #444 (Hellblau dort auch als Schrift-Akzent), Lebenslauf auf Weiß (Schrift dunkel), Fuß = gemeinsamer schwarzer Block (Weiter, art=kaffee).
+// Profiltexte 1:1 aus inhalte/ueber-mich/profil.md; Lebenslauf, Kurzprofil und Höhepunkte 1:1 aus src/data/lebenslauf.ts (docx).
+// Profilbild: Bild 01 aus inhalte/alte-seite-uebersichten/startseite/ (Schalter FOTO unten).
+// Lebenslauf: Abschnitte aufklappbar (wie W&W), nur Berufserfahrung beim Laden offen (Schalter OFFEN).
+// Print-Portfolio: Download, sobald inhalte/portfolio-pdf/portfolio.pdf vorliegt, sonst sichtbarer Platzhalter.
+import fs from 'node:fs';
+import path from 'node:path';
+import { Image } from 'astro:assets';
+import Blatt from '../../layouts/Blatt.astro';
+import Textblock from '../../components/Textblock.astro';
+import Weiter from '../../components/story/Weiter.astro';
+import ZeigerKreis from '../../components/ZeigerKreis.astro';
+import Vorname from '../../components/Vorname.astro';
+import { PDF_NAME } from '../portfolio/[datei]';
+import { kopf, abschnitte } from '../../data/lebenslauf';
+import fotoNeu from '../../../inhalte/alte-seite-uebersichten/startseite/01.jpg';
+import fotoAlt from '../../../inhalte/ueber-mich/bilder/01.jpg';
+
+const FOTO: 'neu' | 'alt' = 'neu'; // neu = Bild 01 der alten Startseite (Auftrag), alt = bisheriges Porträt
+const OFFEN = ['berufserfahrung']; // beim Laden geöffnete Lebenslauf-Abschnitte
+const foto = FOTO === 'neu' ? fotoNeu : fotoAlt;
+
+// M3 (Lauf 1): Texte sprachlich überarbeitet – keine Wiederholungen, klar, Ich-Form, keine neuen Inhalte.
+// TEXT = 'alt' zeigt die frühere Fassung (profil.md) unverändert.
+const TEXT: 'neu' | 'alt' = 'neu';
+const FASSUNG = {
+  alt: {
+    tagline: 'Architektur erzählt Geschichten. Meine beginnen mit der Frage: Was braucht dieser Ort und die Menschen, die ihn beleben?',
+    bloecke: [
+      'Ich bin Jo Chirchietti, Masterstudent der Architektur an der TH Köln. Für mich bedeutet Architektur mehr als Bauen. Sie ist Verantwortung gegenüber Gesellschaft, Umwelt und den Menschen, für die sie entsteht.',
+      'Mein Studium prägt eine klare Haltung. Ich gestalte Räume, die ökologisch sinnvoll, ökonomisch tragfähig und gesellschaftlich relevant sind. Ob Neubau oder Bestand, entscheidend ist, welche Funktionen ein Ort erfüllt und welche Bedürfnisse seine Menschen haben. In meiner Masterarbeit konzipiere ich ein städtebauliches Konzept für Köln Zollstock, das Wohnen und Arbeiten in einem innerstädtischen Industriegebiet neu zusammendenkt.',
+      'Durch praktische Erfahrung in Entwurf, Ausführungsplanung sowie Ausschreibung und Vergabe habe ich Architektur aus verschiedenen Perspektiven kennengelernt. Mein Ziel ist es, Räume zu schaffen, die nachhaltig, nutzerorientiert und gesellschaftlich bedeutsam sind.',
+    ],
+  },
+  neu: {
+    tagline: 'Architektur erzählt Geschichten. Meine beginnen mit der Frage: Was braucht dieser Ort und die Menschen, die ihn beleben?',
+    bloecke: [
+      'Ich studiere im Master Architektur an der TH Köln. Für mich ist Architektur mehr als Bauen: Sie bedeutet Verantwortung gegenüber Gesellschaft, Umwelt und den Menschen, für die sie entsteht.',
+      'Mein Studium hat mir eine klare Haltung gegeben. Ich gestalte Räume, die ökologisch sinnvoll, ökonomisch tragfähig und gesellschaftlich relevant sind. Ob Neubau oder Bestand: Entscheidend ist, welche Funktionen ein Ort erfüllt und welche Bedürfnisse die Menschen dort haben. In meiner Masterarbeit entwickle ich ein städtebauliches Konzept für Köln-Zollstock, das Wohnen und Arbeiten in einem innerstädtischen Industriegebiet neu zusammendenkt.',
+      'In Entwurf, Ausführungsplanung sowie Ausschreibung und Vergabe habe ich Architektur aus verschiedenen Perspektiven kennengelernt. Mein Ziel sind Räume, die nachhaltig und nutzerorientiert sind.',
+    ],
+  },
+};
+const T = FASSUNG[TEXT];
+// Kurzprofil + Höhepunkte stehen jetzt im Profil (oben), der Lebenslauf zeigt die übrigen Abschnitte
+const lebenslauf = abschnitte.filter((a) => a.id !== 'kurzprofil' && a.id !== 'hoehepunkte');
+
+// Spalten Zeitraum | Station | Ort: bei Berufserfahrung und Ausbildung steht der Ort nach dem letzten Komma der Überschrift
+const dreispaltig = ['berufserfahrung', 'ausbildung'];
+const teilen = (id: string, titel?: string): [string | undefined, string | undefined] => {
+  if (!titel || !dreispaltig.includes(id)) return [titel, undefined];
+  const k = titel.lastIndexOf(', ');
+  return k > 0 ? [titel.slice(0, k), titel.slice(k + 2)] : [titel, undefined];
+};
+// Runde 9b: unsichtbare Links im Lebenslauf – ganze Zeile klickbar (neuer Tab), optisch unverändert. Zuordnung über den Anfang der Station.
+const LINKS: [string, string][] = [
+  ['Römer Kögeler und Partner Architekten', 'https://www.roemerpartner.com/'],
+  ['Pischke Architekten', 'https://www.pischke-architekten.de/'],
+  ['Architekt Markus Würker', 'https://architekt-m-wuerker.de/'],
+  ['Mronz und Schaefer Architekten', 'https://mronz-schaefer.de/'],
+  ['polis Award 2024', 'https://www.polis-award.com/teilnehmer/ebertplatz-freitreppe-6f2a253a/'],
+  ['DesignBuildXchange Award 2024', 'https://www.dbxchange.eu/project/ebertplatz-stair'],
+  ['Ausstellung „Piazze di Torino“', 'https://forum.stiftung-findeisen.de/piazze-di-torino/'],
+  ['Iserlohner Haken Award 2021', 'https://iserlohner-haken.de/pages/1-iserlohner-haken-award-2021'],
+  ['Raum für Trauer – Ideen für den Friedhof der Zukunft', 'https://www.sepulkralmuseum.de/aus-dem-verein/studierendenwettbewerb-2019-2020/'],
+];
+const LINK_BEREICHE = ['berufserfahrung', 'wettbewerbe'];
+const linkVon = (id: string, station?: string) => (station && LINK_BEREICHE.includes(id) ? LINKS.find(([n]) => station.startsWith(n))?.[1] : undefined);
+const pdfDa = fs.existsSync(path.join(process.cwd(), 'inhalte', PDF_NAME));
+---
+
+<Blatt titel="Über mich – Jo Chirchietti – Architektur, Köln" beschreibung="Jo Chirchietti, Masterstudent der Architektur an der TH Köln: Profil, Lebenslauf und Print-Portfolio." projekt="gelb" zeiger="kein" kopfFest>
+  <main class="um-seite">
+    <!-- 1 Profil: Foto bleibt · Name + Rolle · Kurzprofil · Buttons Print-Portfolio (PDF) + Kontakt -->
+    <!-- Runde 9a: Profilteil auf Schwarz über die volle Breite, ohne Rahmen und Raster -->
+    <section class="blatt um">
+      <div class="um-einstieg">
+        <figure class="um-foto">
+          <Image src={foto} alt="Porträt von Jo Chirchietti" widths={[400, foto.width]} sizes="(min-width: 900px) 38vw, 92vw" loading="eager" />
+        </figure>
+        <div class="um-profil">
+          <!-- Kopf rechts neben dem Foto: Spalte 3 + 4 des gemeinsamen Vierspaltenrasters (ab 900 px) -->
+          <div class="um-kopf">
+            <p class="mono um-label">Über mich</p>
+            <h1 class="titel"><Vorname /> {kopf.name.replace(/^\S+\s+/, '')}</h1>
+            <p class="mono um-abschluss">{kopf.rolle}</p>
+            <p class="mono um-abschluss">{kopf.abschluss}</p>
+            <p class="um-tagline">{T.tagline}</p>
+          </div>
+          <!-- N12: Haltungstext (ohne Überschrift „Haltung“) anstelle des Kurzprofils, vier gleich lange Spalten im Raster (ab 900 px) -->
+          <div class="um-haltung" id="haltung">
+            <div class="um-bloecke">{T.bloecke.map((b) => <p>{b}</p>)}</div>
+          </div>
+          <p class="um-buttons">
+            {pdfDa
+              ? <a class="feld mono" href={`/portfolio/${PDF_NAME}`} target="_blank" rel="noopener" data-magnet><i class="marker"></i>Print-Portfolio (PDF)</a>
+              : <span class="mono platzhalter um-platzhalter">Print-Portfolio folgt</span>}
+            <a class="feld mono" href="/ueber-mich/kontakt" data-magnet><i class="marker"></i>Kontakt</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Lebenslauf: Berufserfahrung offen, übrige Abschnitte klappbar -->
+    <section class="blatt kapitel um-cv" id="lebenslauf" aria-labelledby="lebenslauf-titel">
+      <h2 class="zwischen um-h um-cv-titel" id="lebenslauf-titel">Lebenslauf</h2>
+      <div class="um-cv-liste">
+        {lebenslauf.map((a) => (
+          <Textblock id={a.id} titel={a.titel} aufklappbar gruppe="lebenslauf" offen={OFFEN.includes(a.id)}>
+            <dl class={`cv-liste${dreispaltig.includes(a.id) ? ' cv-liste--3' : ' cv-liste--2'}`}>
+              {a.eintraege?.map((e) => {
+                const [station, ort] = teilen(a.id, e.titel);
+                const ziel = linkVon(a.id, station);
+                return (
+                  <div data-zeile={ziel ? '' : undefined}>
+                    <dt class="mono">{e.zeit}</dt>
+                    <dd class="cv-station">
+                      {station && (ziel
+                        ? <a class="cv-ziel" href={ziel} target="_blank" rel="noopener noreferrer"><strong>{station}</strong><span class="sr-only"> (öffnet neues Fenster)</span></a>
+                        : <strong>{station}</strong>)}
+                      {e.zeilen?.map((z) => <span class="cv-zeile">{z}</span>)}
+                      {e.punkte && <ul class="cv-punkte">{e.punkte.map((p) => <li>{p}</li>)}</ul>}
+                    </dd>
+                    {dreispaltig.includes(a.id) && <dd class="cv-ort">{ort}</dd>}
+                  </div>
+                );
+              })}
+            </dl>
+          </Textblock>
+        ))}
+        <p class="mono cv-link">LinkedIn: <a href={`https://${kopf.linkedin}`} rel="noopener" target="_blank">{kopf.linkedin}</a></p>
+      </div>
+    </section>
+
+    <!-- 5 Runde 9a: gemeinsamer schwarzer Fußbereich der Projektseiten, statt des Teasers der Kaffee-CTA -->
+    <Weiter id="ueber-mich" art="kaffee" />
+  </main>
+  <ZeigerKreis />
+</Blatt>
+
+<style is:global>
+  /* ---- Runde 9a: Farben wie die Projektseiten – Grund Weiß, kein Raster, kein Rahmen, kein Off-White.
+     Hellblau (#4D8DFF, --akzent) nur für Linien, Balken, Rahmen, Flächen, Hover; auf Weiß nie als Schrift (--akzent-text = dunkel),
+     auf Schwarz auch als Schrift-Akzent (ca. 6,6 : 1). ---- */
+  html:has(main.um-seite) { --grund: #fff; --raster: transparent; --akzent: #4D8DFF; --akzent-text: #3a3a3a; --hell: color-mix(in srgb, #4D8DFF 22%, #fff); }
+  main.um-seite .rahmen { display: none; }
+  /* Runde 9c: Kopfzeile = gemeinsame Leiste (components/Navleiste.astro, im Layout Blatt) */
+
+  /* ---- 2 Profil auf Schwarz über die volle Breite ---- */
+  .um { --grund: #444; --text: #fff; --grau: #f2f2f2; /* Weiß auf #444 ca. 9,7 : 1 */ --linie: rgb(255 255 255 / 0.5); --akzent-text: var(--akzent); --hell: var(--akzent);
+        background: #444; color: #fff; }
+  .um { padding: calc(var(--rand) + var(--kopf) + 2 * var(--grid)) calc(var(--rand) + var(--grid)) calc(var(--rand) + 2 * var(--grid)); }
+  /* der Lebenslauf hat dieselben Seitenränder wie das Profil → gleiche Spalten */
+  .um-cv { padding: calc(var(--rand) + 2 * var(--grid)) calc(var(--rand) + var(--grid)) calc(var(--rand) + 2 * var(--grid)); }
+  .um-einstieg { display: grid; gap: calc(1.5 * var(--grid)); align-items: start; }
+  .um-foto { position: relative; margin: 0; padding: var(--rand); max-width: 40rem; } /* N11: größer */
+  .um-foto img { display: block; width: 100%; height: auto; border-radius: 16px; } /* Runde 9b: Porträt 16 px */
+  .um-label { margin: 0 0 6px; color: var(--grau); }
+  .um-einstieg h1 { margin: 0 0 var(--grid); font-size: clamp(2.2rem, 6vw, 5.5rem); }
+  .um-tagline { margin: 0 0 var(--grid); max-width: 26em; font-size: clamp(1.15rem, 1.9vw, 1.6rem); line-height: 1.3; }
+  .um-abschluss { margin: 0; color: var(--grau); }
+  .um-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin: calc(1.5 * var(--grid)) 0 0; }
+  /* Knöpfe: hellblauer Rahmen und Marker, Schrift weiß; Hover hellblaue Fläche mit schwarzer Schrift (etwa 11 : 1) */
+  .um-buttons .feld { border-color: var(--akzent); color: #fff; border-radius: 999px; transition: background-color 0.2s ease, color 0.2s ease; } /* Runde 9b: Pillenform */
+  .um-buttons .feld:hover, .um-buttons .feld:focus-visible { background: var(--akzent); color: #000; }
+  .um-buttons .feld:hover .marker, .um-buttons .feld:focus-visible .marker { background: #000; }
+  .um :focus-visible { outline-color: var(--akzent); }
+  @media (min-width: 900px) {
+    .um-einstieg { grid-template-columns: minmax(0, 1.8fr) minmax(0, 3fr); }
+    .um-einstieg > div { padding-top: 0; }
+    /* N15: Lebenslauf-Überschrift bei 1440 × 900 beim ersten Aufruf sichtbar */
+    .um { padding: calc(var(--rand) + var(--kopf) + var(--grid)) calc(var(--rand) + var(--grid)) calc(var(--rand) + var(--grid)); }
+    .um-einstieg h1 { margin-bottom: calc(var(--grid) / 2); font-size: clamp(2.2rem, 4.6vw, 4.25rem); }
+    .um-haltung { margin-top: var(--grid); }
+    .um-buttons { margin-top: var(--grid); }
+    .um-tagline { font-size: clamp(1.05rem, 1.5vw, 1.35rem); }
+    .um-cv { padding-top: calc(var(--rand) + 1.5 * var(--grid)); }
+  }
+  /* N12: Haltungstext im Profil – Fließtext in Spalten gleicher Breite und (durch Spaltensatz) gleicher Länge */
+  .um-haltung { margin-top: calc(1.5 * var(--grid)); }
+  .um-bloecke { margin: 0; font-size: 0.875rem; line-height: 1.5; }
+  .um-bloecke p { margin: 0 0 0.85em; break-inside: avoid-column; }
+  @media (min-width: 900px) { .um-bloecke { columns: 4; column-gap: var(--grid); column-fill: balance; } .um-bloecke p { break-inside: auto; } }
+
+  /* Über mich vier Spalten: gemeinsames Raster aus 4 gleich breiten Spalten (gleicher Abstand wie die Spaltenlücke des Textes).
+     Zeile 1: Foto (Spalte 1–2) | Kopf mit Leitsatz (Spalte 3–4), Knöpfe unten bündig mit dem Foto.
+     Zeile 2: Haltungstext in 4 Spalten. Lebenslauf: Überschrift in Spalte 1, Blöcke ab Spalte 2. */
+  @media (min-width: 900px) {
+    .um-einstieg { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--grid); row-gap: var(--grid); }
+    .um-profil { display: contents; }
+    /* Foto: Figur ragt um --rand über die Zelle hinaus, damit das Bild genau auf den Spaltenkanten liegt */
+    .um-foto { grid-column: 1 / 3; grid-row: 1; margin: calc(-1 * var(--rand)); max-width: none; }
+    .um-foto img { aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
+    .um-kopf { grid-column: 3 / 5; grid-row: 1; }
+    .um-kopf .um-tagline { margin: 14px 0 0; }
+    .um-haltung { grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
+    .um-buttons { grid-column: 3 / 5; grid-row: 1; align-self: end; margin: 0; }
+    .um-bloecke p { margin: 0; orphans: 1; widows: 1; }
+    .um-bloecke p + p { margin-top: 0.85em; }
+  }
+  /* hellblauer Balken unter dem Namen */
+  .um-einstieg h1::after { content: ''; display: block; width: 4.5rem; height: 8px; margin-top: 12px; background: var(--akzent); border-radius: 999px; }
+
+  /* ---- 3 Lebenslauf auf Weiß: Typografie der Startseite (Grotesk fett, enge Laufweite) statt Pixelschrift,
+     Schrift dunkel, Hellblau nur als Balken, Linien, Listenpunkte und Hover-Fläche ---- */
+  .um-cv .zwischen, .um-cv .pixel { font-family: var(--sans); font-weight: 800; text-transform: none; letter-spacing: -0.02em; color: var(--text); }
+  .um-h { margin: 0 0 14px; font-size: clamp(1.625rem, 2.6vw, 2.5rem); line-height: 1.05; letter-spacing: -0.025em; }
+  .um-h::after { content: ''; display: block; width: 2.4rem; height: 5px; margin-top: 10px; background: var(--akzent); border-radius: 999px; }
+  .um-cv .textblock-kopf .pixel { font-size: clamp(1.125rem, 1.4vw, 1.35rem); line-height: 1.15; }
+  /* Runde 9b: Bereiche als Pillen – ohne Trennlinien und ohne hellblauen Balken; Ruhe: weiße Pille mit feinem hellem Rand,
+     weichem Schatten und einem Hauch Glanz oben; Hover: Hellblau mit 5 % Deckkraft, Titel und +/− in #4D8DFF (geringer Kontrast gewollt) */
+  .um-cv .textblock--klapp { border: 0; padding: 0; background: none; }
+  .um-cv .textblock--klapp { margin: 0; } .um-cv .textblock--klapp + .textblock--klapp { margin-top: 0; }
+  .um-cv .textblock--klapp .textblock-kopf button {
+    position: relative; align-items: center; padding: 13px 22px 13px 24px; border: 1px solid rgb(0 0 0 / 0.07); border-radius: 999px;
+    background: linear-gradient(180deg, #fff 0%, #fff 55%, #fafafa 100%);
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(0 0 0 / 0.05), 0 6px 18px -8px rgb(0 0 0 / 0.16);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .um-cv .textblock--klapp .textblock-kopf button::before {
+    content: ''; position: absolute; left: 14%; right: 14%; top: 1px; height: 45%; border-radius: 999px; pointer-events: none;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0));
+  }
+  .um-cv .textblock--klapp .textblock-kopf button > * { position: relative; }
+  .um-cv .klapp-zeichen { color: var(--text); margin-top: 0; transition: color 0.25s ease; }
+  .um-cv .klapp-titel { transition: color 0.25s ease; }
+  .um-cv .textblock--klapp .textblock-kopf button:hover { background: linear-gradient(rgb(77 141 255 / 0.05), rgb(77 141 255 / 0.05)), #fff; }
+  .um-cv .textblock--klapp .textblock-kopf button:hover .klapp-titel, .um-cv .textblock--klapp .textblock-kopf button:hover .klapp-zeichen { color: #4D8DFF; }
+
+  /* ---- Lebenslauf: rechts auf dem Raster (gleiche Spalten wie Foto | Name oben) ---- */
+  .um-cv { display: grid; gap: var(--grid) calc(1.5 * var(--grid)); align-content: start; }
+  .um-cv > * + * { margin-top: 0; }
+  .um-cv-liste { display: grid; gap: 14px; max-width: 64rem; }
+  @media (min-width: 900px) {
+    .um-cv { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--grid); }
+    .um-cv-titel { grid-column: 1; position: sticky; top: calc(var(--rand) + var(--grid)); align-self: start; }
+    .um-cv-liste { grid-column: 2 / 5; max-width: none; }
+  }
+  /* Klappblöcke des Lebenslaufs: innen kein Spaltensatz */
+  .um-cv .textblock-text { columns: auto; }
+  .um-cv .klapp-innen { padding: 12px 0 0; }
+
+  /* Tabelle: Zeitraum | Station | Ort, ruhige 1-px-Linien */
+  .cv-liste { margin: 0; border-top: 1px solid var(--linie); transition: border-color 0.2s ease; }
+  .cv-liste > div { position: relative; isolation: isolate; display: grid; gap: 4px 20px; padding: 12px 6px; border-bottom: 1px solid var(--linie); transition: border-color 0.2s ease; }
+  /* Runde 9c A7: beim Hover (und Tastaturfokus) verschwinden die Linien direkt über und unter der Zeile – nur Farbe, Höhe bleibt */
+  .cv-liste > div:is(:hover, :has(.cv-ziel:focus-visible)),
+  .cv-liste > div:has(+ div:is(:hover, :has(.cv-ziel:focus-visible))) { border-bottom-color: transparent; }
+  .cv-liste:has(> div:first-child:is(:hover, :has(.cv-ziel:focus-visible))) { border-top-color: transparent; }
+  .cv-liste > div, .cv-ziel { outline: none; }
+  /* Runde 9b: Hover-Fläche mit 10 px Radius als eigene Ebene (die Linien bleiben gerade) */
+  .cv-liste > div::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 10px; transition: background-color 0.2s ease; pointer-events: none; }
+  .cv-liste > div:hover::before, .cv-liste > div:has(.cv-ziel:focus-visible)::before { background: color-mix(in srgb, var(--akzent) 18%, #fff); }
+  /* unsichtbare Links: ganze Zeile klickbar, optisch unverändert; Tastaturfokus (nur :focus-visible) als Rahmen um die Zeile */
+  .cv-ziel { color: inherit; text-decoration: none; }
+  .cv-ziel:focus-visible { outline: none; }
+  .cv-liste > div:has(.cv-ziel:focus-visible)::before { box-shadow: 0 0 0 2px var(--text); }
+  @media (min-width: 700px) {
+    .cv-liste--2 > div { grid-template-columns: 10rem minmax(0, 1fr); }
+    .cv-liste--3 > div { grid-template-columns: 10rem minmax(0, 1fr) 9rem; }
+  }
+  .cv-liste dt { color: var(--grau); padding-top: 3px; white-space: nowrap; }
+  .cv-liste dd { margin: 0; max-width: 46em; display: grid; gap: 2px; align-content: start; }
+  .cv-liste dd.cv-ort { color: var(--grau); padding-top: 2px; }
+  .cv-liste dd.cv-ort:empty { display: none; }
+  .cv-liste strong { font-weight: 600; }
+  .cv-zeile { color: var(--grau); }
+  .cv-punkte { margin: 6px 0 0; padding-left: 1.1em; display: grid; gap: 4px; }
+  .cv-punkte li::marker { color: var(--akzent); }
+  .cv-link { margin: var(--grid) 0 0; color: var(--grau); }
+  .cv-link a { color: var(--text); text-decoration-color: var(--akzent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .um-platzhalter { display: inline-block; margin: 0; padding: 9px 14px; border: 1px dashed var(--linie); border-radius: 10px; color: var(--grau); }
+
+  /* ---- 4 Fußbereich: gemeinsamer schwarzer Block wie auf den Projektseiten (Werte aus W&W/Urzelle/Freitreppe), mit Kaffee-CTA ---- */
+  main.um-seite .weiter { --grund: #000; --text: #fff; --grau: #b8b8b8; --linie: #555; background: #000; color: #fff; padding: calc(1.25 * var(--grid)) calc(var(--rand) + var(--grid)) var(--grid); }
+  main.um-seite .weiter .w-cta { width: min(100%, 15 * var(--grid)); margin-inline: auto; }
+  main.um-seite .w-cta-knopf { border-radius: 999px; } /* Runde 9b: Pillenform */
+  main.um-seite .weiter .w-kontakt { width: min(100%, 15 * var(--grid)); margin: 8px auto 0; }
+  main.um-seite .weiter--kaffee .w-kontakt { margin-top: var(--grid); }
+  main.um-seite .weiter a:focus-visible { outline-color: var(--akzent); }
+  main.um-seite .w-links a:hover { text-decoration-color: var(--akzent); }
+</style>
+
+<script>
+  // Runde 9b: Zeilen mit Link – Klick irgendwo in der Zeile öffnet den Link (neuer Tab), außer beim Markieren von Text
+  document.querySelectorAll<HTMLElement>('[data-zeile]').forEach((z) => {
+    const a = z.querySelector<HTMLAnchorElement>('a.cv-ziel');
+    if (!a) return;
+    z.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) return;
+      const auswahl = window.getSelection();
+      if (auswahl && !auswahl.isCollapsed && z.contains(auswahl.anchorNode)) return;
+      a.click();
+    });
+  });
+</script>

@@ -1,0 +1,62 @@
+/* Runde 6 / 6b: gemeinsame Stile der Bausteine in components/story/ (Kapiteltext, Textband, Regler) und „Wort für Wort“.
+   Bewegung nur über transform/opacity, Kurve und Dauer wie auf der Startseite (cubic-bezier(0.23, 1, 0.32, 1), 400 ms).
+   Runde 6b: Vorspanne, Zwischentitel und Kapitelmarken mit Kapitelwörtern entfallen. */
+:root { --film-kurve: cubic-bezier(0.23, 1, 0.32, 1); }
+
+/* ---- Wort für Wort (wie Startseite: Versatz je Wort 30 ms, gedeckelt bei 200 ms → gesamt ≤ 600 ms) ---- */
+.wb .w-bau .w { display: inline-block; transform: translateY(0.55em); opacity: 0; transition: transform 0.4s var(--film-kurve) min(calc(var(--i) * 30ms), 200ms), opacity 0.4s var(--film-kurve) min(calc(var(--i) * 30ms), 200ms); }
+.wb .w-bau.da .w { transform: none; opacity: 1; }
+
+/* ---- Textband: zwei Texte nebeneinander zwischen den Szenen (kompakt, eine Zeile) ---- */
+.textband { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--grid); align-items: start; width: min(100% - 2 * (var(--rand) + var(--grid)), 34 * var(--grid)); margin: 0 auto; padding: calc(1.25 * var(--grid)) 0; }
+.textband .kt { width: auto; }
+
+/* ---- Kapiteltext: 1–2 Sätze sichtbar, der vollständige Originaltext ausklappbar ---- */
+.kt { width: min(26rem, 100%); padding: 16px 20px 6px; background: var(--grund); border: 1.5px solid var(--text); color: var(--text); }
+.kt-kurz { margin: 0 0 6px; font-size: 1.0625rem; line-height: 1.45; text-wrap: pretty; }
+.kt-mehr {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--akzent-text);
+  font: inherit; font-family: var(--mono); font-size: 0.8125rem; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.kt-mehr i { position: relative; width: 11px; height: 11px; }
+.kt-mehr i::before, .kt-mehr i::after { content: ''; position: absolute; left: 0; right: 0; top: 5px; height: 1.5px; background: currentColor; transition: transform 0.4s var(--film-kurve); }
+.kt-mehr i::after { transform: rotate(90deg); }
+.kt.offen .kt-mehr i::after { transform: rotate(180deg); }
+.kt-mehr:hover span, .kt-mehr:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
+.kt-mehr:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.kt-voll { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s var(--film-kurve); }
+.kt-voll > div { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s linear 0.4s; }
+.kt.offen .kt-voll { grid-template-rows: 1fr; }
+.kt.offen .kt-voll > div { visibility: visible; transition: visibility 0s; }
+.kt-teil { padding: 10px 0 12px; border-top: 1px solid var(--linie); }
+.kt-teil h2 { margin: 0 0 8px; font-family: var(--pixel); font-size: 1.25rem; font-weight: 400; line-height: 1.1; color: var(--akzent-text); }
+.kt-teil h2 span { margin-right: 8px; font-family: var(--mono); font-size: 0.75rem; color: var(--grau); }
+.kt-teil p { margin: 0 0 0.85em; font-size: 0.875rem; line-height: 1.5; }
+.kt-teil p:last-child { margin-bottom: 0; }
+.kt .sw { font-weight: 700; color: var(--akzent-text); }
+html:not(.js) .kt-voll { grid-template-rows: 1fr; }
+html:not(.js) .kt-voll > div { visibility: visible; }
+html:not(.js) .kt-mehr { display: none; }
+
+/* ---- Vorher/Nachher-Regler ---- */
+.regler-band { padding: calc(2 * var(--grid)) calc(var(--rand) + var(--grid)); }
+.regler { margin: 0 auto; width: min(100%, 36 * var(--grid)); }
+.rg-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin: 0 0 10px; font-size: 0.8125rem; }
+.rg-kopf b { font-weight: 600; color: var(--akzent-text); }
+.rg-feld { --x: 50; position: relative; aspect-ratio: var(--ar); background: var(--grund); outline: 1px solid var(--linie); overflow: hidden; touch-action: pan-y; }
+.rg-feld img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.rg-nach { position: absolute; inset: 0; clip-path: inset(0 0 0 calc(var(--x) * 1%)); background: var(--grund); }
+.rg-griff { position: absolute; top: 0; bottom: 0; left: calc(var(--x) * 1%); width: 0; pointer-events: none; }
+.rg-griff::before { content: ''; position: absolute; top: 0; bottom: 0; left: -0.75px; width: 1.5px; background: var(--text); }
+.rg-griff span { position: absolute; top: 50%; left: 0; display: grid; place-items: center; width: 44px; height: 44px; translate: -50% -50%; background: var(--grund); border: 1.5px solid var(--text); transition: background-color 0.4s var(--film-kurve), color 0.4s var(--film-kurve), border-color 0.4s var(--film-kurve); }
+.rg-griff span::before { content: '◂ ▸'; font-family: var(--mono); font-size: 0.75rem; letter-spacing: -0.05em; }
+.rg-feld:hover .rg-griff span, .rg-feld:focus-within .rg-griff span, .rg-feld.zieht .rg-griff span { background: var(--akzent-flaeche); color: var(--akzent-auf); border-color: var(--akzent-flaeche); }
+.rg-feld input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; background: none; }
+.rg-feld input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 100vh; }
+.rg-feld input::-moz-range-thumb { width: 44px; height: 100vh; border: 0; }
+.rg-feld:has(input:focus-visible) { outline: 3px solid var(--text); outline-offset: 3px; }
+.rg-fuss { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; font-size: 0.75rem; color: var(--grau); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-voll, .kt-voll > div, .kt-mehr i::before, .kt-mehr i::after, .rg-griff span, .w-bau .w { transition: none !important; }
+}

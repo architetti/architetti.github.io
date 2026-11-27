@@ -1,0 +1,186 @@
+---
+// Kontakt (Runde 5, Punkt 14): Kontaktblock 1:1 von der alten Startseite (Adresse, E-Mail als mailto:),
+// Schlusssatz der alten Startseite. Kein Formular.
+// Runde 9a: ganze Seite Schwarz, Schrift Weiß, Seite Weiß, Akzente Blau (#0D3DCF; im schwarzen Fuß Hellblau #4D8DFF).
+// Kein Rahmen, kein Raster. Kopfzeile milchig wie auf Über mich. Am Ende der gemeinsame Fußbereich ohne Teaser und ohne Kaffee-CTA.
+import Blatt from '../../layouts/Blatt.astro';
+import { KONTAKT } from '../../data/kontakt';
+import Weiter from '../../components/story/Weiter.astro';
+import ZeigerKreis from '../../components/ZeigerKreis.astro';
+
+// Runde 12d: Inhalt des Kreises als SVG (viewBox 480, Außenradius 240, ein einfarbiger Kreis #4D8DFF). Bogenpfade sind VOLLKREISE (Länge 2πr), damit nichts abgeschnitten wird;
+// der Text steht mit startOffset 50 % und text-anchor middle mittig (oben: Bahn im Uhrzeigersinn, Mitte 12 Uhr; unten: gegenläufig, Mitte 6 Uhr, aufrecht lesbar).
+// Alle Größen und Radien setzt das Skript unten aus gemessenen Längen; die Werte hier sind nur der Ausgangsstand (ohne JavaScript).
+const C = 240, RT = 190, RS2 = 233, RS1 = 196, RA = 126, RB = 136;
+const bahn = (r: number, oben: boolean) => oben
+  ? `M${C} ${C + r}A${r} ${r} 0 1 1 ${C} ${C - r}A${r} ${r} 0 1 1 ${C} ${C + r}`
+  : `M${C} ${C - r}A${r} ${r} 0 1 0 ${C} ${C + r}A${r} ${r} 0 1 0 ${C} ${C - r}`;
+const wort = KONTAKT.schluss.split(' '), umbruch = wort.indexOf('Projekte') + 1;
+const satz1 = wort.slice(0, umbruch).join(' '), satz2 = wort.slice(umbruch).join(' ');
+---
+
+<Blatt titel="Kontakt – Jo Chirchietti – Architektur, Köln" beschreibung="Kontakt zu Jo Chirchietti – Architektur, Köln: Adresse und E-Mail." projekt="gelb" zeiger="kein">
+  <main class="kontakt-seite">
+    <section class="blatt um kontaktseite">
+      <!-- Runde 12a: alles in einem hellblauen Kreis, der von links hereinrollt (Skript unten), am rechten Rand abprallt und in der Mitte ausrollt -->
+      <div class="kreis">
+        <!-- für Screenreader: echtes HTML (visuell versteckt); die sichtbaren Bogentexte sind aria-hidden, die E-Mail ist der eine echte Link -->
+        <h1 class="sr-only">Kontakt</h1>
+        <address class="sr-only">{KONTAKT.adresse}</address>
+        <p class="sr-only">{KONTAKT.schluss}</p>
+        <svg class="kreis-svg" viewBox="0 0 480 480" role="group" aria-label="Kontakt">
+          <defs>
+            <path id="kb-oben" d={bahn(RT, true)} />
+            <path id="kb-u1" d={bahn(RS1, false)} />
+            <path id="kb-u2" d={bahn(RS2, false)} />
+            <path id="kb-ma" d={bahn(RA, true)} />
+            <path id="kb-mm" d={bahn(RB, false)} />
+          </defs>
+          <text class="k-titel" aria-hidden="true"><textPath href="#kb-oben" startOffset="50%" text-anchor="middle">KONTAKT</textPath></text>
+          <text class="k-satz" aria-hidden="true"><textPath href="#kb-u1" startOffset="50%" text-anchor="middle">{satz1}</textPath></text>
+          <text class="k-satz" aria-hidden="true"><textPath href="#kb-u2" startOffset="50%" text-anchor="middle">{satz2}</textPath></text>
+          <text class="k-adr" aria-hidden="true"><textPath href="#kb-ma" startOffset="50%" text-anchor="middle">{KONTAKT.adresse}</textPath></text>
+          <a href={`mailto:${KONTAKT.mail}`} aria-label={`E-Mail: ${KONTAKT.mail}`}><text class="k-mail" aria-hidden="true"><textPath href="#kb-mm" startOffset="50%" text-anchor="middle">{KONTAKT.mail}</textPath></text></a>
+        </svg>
+      </div>
+    </section>
+    <Weiter id="kontakt" art="ohne" />
+  </main>
+  <ZeigerKreis />
+</Blatt>
+
+<style is:global>
+  /* ganze Seite Weiß: Grund, Schrift, Nebenangaben (#444), Linien (#bbb); kein Raster; Akzent Blau #0D3DCF */
+  html:has(main.kontakt-seite) { --grund: #fff; --text: #000; --grau: #444; --linie: #bbb; --raster: transparent; --akzent: #0D3DCF; --akzent-text: #0D3DCF; --hell: #0D3DCF; }
+  main.kontakt-seite .um.kontaktseite { --grund: #fff; --text: #000; --grau: #444; --linie: #bbb; --akzent: #0D3DCF; --akzent-text: #0D3DCF; --hell: #0D3DCF; background: #fff; color: #000; }
+  main.kontakt-seite .rahmen { display: none; }
+  main.kontakt-seite :focus-visible { outline-color: var(--akzent); }
+  /* Runde 9c: Kopfzeile = gemeinsame Leiste (components/Navleiste.astro, im Layout Blatt) */
+
+  /* Runde 12a: weißer Bereich füllt die Höhe zwischen Seitenanfang und schwarzem Balken (Balken beim Laden sichtbar); der Kreis sitzt mit der Unterkante auf dem Balken.
+     Durchmesser: 25,26 % der Breite (480 px bei 1900 px), mindestens 340 px, höchstens die Höhe zwischen Kopfzeile (84 px) und Balken; Handy 92 % der Breite. */
+  main.kontakt-seite { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  main.kontakt-seite .kontaktseite { flex: 1 1 0; min-height: 420px; container-type: size; display: flex; justify-content: center; align-items: flex-end; padding: 84px 0 0; background: #fff; color: #000; }
+  .kreis { --d: min(max(25.26cqw, 340px), calc(100cqh - 84px)); flex: none; width: var(--d); height: var(--d); container-type: inline-size; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #4D8DFF; color: #000; text-align: center; will-change: transform; --grau: #000; --akzent: #000; --akzent-text: #000; }
+  @media (max-width: 700px) { .kreis { --d: min(92cqw, calc(100cqh - 84px)); } }
+  .kreis-svg { display: block; width: 100%; height: 100%; overflow: visible; font-family: var(--sans); }
+  .k-titel { font-size: 70px; font-weight: 800; fill: #000; }
+  .k-satz { font-size: 32px; font-weight: 600; fill: #fff; }
+  .k-adr { font-size: 24px; font-weight: 600; fill: #0D3DCF; }
+  .k-mail { font-size: 24px; font-weight: 800; letter-spacing: -.01em; fill: #0D3DCF; }
+  /* Schrift erst zeigen, wenn das Skript sie gemessen hat (Notfall nach 2 s) */
+  html.js .kreis-svg:not(.bereit) { visibility: hidden; animation: k-zeigen 0.01s 2s forwards; }
+  @keyframes k-zeigen { to { visibility: visible; } }
+  .kreis-svg a { cursor: pointer; }
+  .kreis-svg a:hover .k-mail, .kreis-svg a:focus-visible .k-mail { text-decoration: underline; text-underline-offset: 3px; }
+  .kreis-svg a:focus-visible { outline: 2px solid #0D3DCF; outline-offset: 4px; }
+  /* Bewegung: bis das Skript startet, steht der Kreis links außerhalb (nichts blitzt auf); Notfall: nach 7 s steht er in der Mitte. Ohne JS und bei reduzierter Bewegung (kein .anim) steht er sofort in der Mitte. */
+  html.anim:not(.k-fertig) .kreis { transform: translate3d(-150vw, 0, 0); pointer-events: none; animation: k-notfall 0.01s 7s forwards; }
+  @keyframes k-notfall { to { transform: none; pointer-events: auto; } }
+  /* gemeinsamer schwarzer Fußbereich (Werte wie auf den Projektseiten), hier nur E-Mail und Links, abgesetzt durch eine Linie */
+  main.kontakt-seite .weiter { --akzent: #4D8DFF; --grund: #000; --text: #fff; --grau: #b8b8b8; --linie: #555; background: #000; color: #fff; padding: calc(1.25 * var(--grid)) calc(var(--rand) + var(--grid)) var(--grid); }
+  /* Runde 12e: nur auf der Kontaktseite mittig – E-Mail und Linkzeile zentriert, Linie bleibt */
+  main.kontakt-seite .weiter .w-kontakt { width: min(100%, 15 * var(--grid)); margin: 0 auto; padding-top: calc(var(--grid) / 2); border-top: 1px solid var(--akzent); flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  main.kontakt-seite .weiter .w-links { justify-content: center; }
+  main.kontakt-seite .w-links a:hover { text-decoration-color: var(--akzent); }
+</style>
+
+<script>
+  // Runde 12a: rollender Kreis, nur transform. Rollen ohne Rutschen: Winkel = (x − x_Ende) / Radius, daher dreht der Text nach dem Abprall rückwärts und steht am Ende gerade.
+  // Rollreibung = konstante Verzögerung a. Weg: links außerhalb → rechter Rand (kurzer Bodenkontakt mit dezenter Stauchung, Tempo × 0,45) → zurück bis zur Mitte, dort Stillstand.
+  // a folgt aus der Gesamtdauer von 3,5 s (Bisektion), nichts wird am Ende zurechtgezogen.
+  const d = document.documentElement, k = document.querySelector<HTMLElement>('.kreis'), svg = document.querySelector<SVGSVGElement>('.kreis-svg');
+  // Runde 12d: Größen und Radien aus gemessenen Längen (SVG getComputedTextLength nach document.fonts.ready; Tinte und Buchstabenlücken per Canvas).
+  // KONTAKT behält die Größe der Runde 12c (alter Rechenweg unten nachgebildet), wird aber ohne Sperrung gesetzt: engste Tintenlücke ≈ 2 Einheiten.
+  // Satz, Adresse und E-Mail: jeweils größtmöglich, ohne Überlappung; zuletzt prüft eine Schleife die echten Textlängen gegen Bogenlänge und Winkel und verkleinert, bis alles vollständig passt.
+  const layout = () => {
+    if (!svg) return;
+    const ns = 'http://www.w3.org/2000/svg', q = <T extends Element>(s: string) => svg.querySelector(s) as T, qa = (s: string) => [...svg.querySelectorAll<SVGElement>(s)];
+    const mess = document.createElementNS(ns, 'text') as SVGTextElement; mess.setAttribute('visibility', 'hidden'); svg.appendChild(mess);
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true })!, fam = getComputedStyle(svg).fontFamily;
+    const laenge = (kl: string, text: string, size: number) => { mess.setAttribute('class', kl); mess.style.fontSize = size + 'px'; mess.textContent = text; return mess.getComputedTextLength(); };
+    const messen = (kl: string, gew: number, text: string) => {
+      cx.font = `${gew} 100px ${fam}`; const m = cx.measureText(text);
+      return { w: laenge(kl, text, 100) / 100, a: m.actualBoundingBoxAscent / 100, d: m.actualBoundingBoxDescent / 100 };
+    };
+    const tx = (id: string) => (q(`textPath[href="${id}"]`).textContent || '').trim();
+    const [sK, s1, s2, sA, sM] = ['#kb-oben', '#kb-u1', '#kb-u2', '#kb-ma', '#kb-mm'].map(tx);
+    const K = messen('k-titel', 800, sK), L1 = messen('k-satz', 600, s1), L2 = messen('k-satz', 600, s2), A = messen('k-adr', 600, sA), M = messen('k-mail', 800, sM);
+    // engste waagerechte Tintenlücke zwischen benachbarten Buchstaben von KONTAKT (in em, Buchstabenabstand 0, Kerning eingerechnet)
+    const engste = () => {
+      const SZ = 200, BW = 400, BH = 300, n = sK.length, pos: number[] = [], li: Float32Array[] = [], re: Float32Array[] = [];
+      cv.width = BW; cv.height = BH;
+      for (let i = 0; i < n; i++) {
+        pos[i] = laenge('k-titel', sK.slice(0, i + 1), SZ) - laenge('k-titel', sK[i], SZ);
+        cx.clearRect(0, 0, BW, BH); cx.font = `800 ${SZ}px ${fam}`; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#000'; cx.fillText(sK[i], 100, 230);
+        const dat = cx.getImageData(0, 0, BW, BH).data, l = new Float32Array(BH).fill(Infinity), rr = new Float32Array(BH).fill(-Infinity);
+        for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) if (dat[(y * BW + x) * 4 + 3] > 100) { if (x - 100 < l[y]) l[y] = x - 100; if (x + 1 - 100 > rr[y]) rr[y] = x + 1 - 100; }
+        li.push(l); re.push(rr);
+      }
+      let min = Infinity;
+      for (let i = 0; i < n - 1; i++) for (let y = 0; y < BH; y++) if (isFinite(re[i][y]) && isFinite(li[i + 1][y])) min = Math.min(min, pos[i + 1] + li[i + 1][y] - (pos[i] + re[i][y]));
+      return isFinite(min) ? min / SZ : .04;
+    };
+    const lueckeEm = engste();
+    const bisekt = (lo: number, hi: number, ok: (v: number) => boolean) => { for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; } return lo; };
+    const R = 240, Q = 2.2, W1 = 10 * Math.PI / 180, W2 = 22 * Math.PI / 180, PI = Math.PI, LH = L1.d + L2.a + .14;
+    // KONTAKT-Größe wie in Runde 12c (dort mit Sperrung .04 em)
+    const alt = (f: number) => { const S = Q * f, rT = R - 1.5 - K.a * S, r2 = R - 1.5 - L2.d * f, r1 = r2 - LH * f, w = K.w + .04 * sK.length; const tK = w * S / rT, t1 = L1.w * f / r1, t2 = L2.w * f / r2; return (tK + t1) / 2 + W1 <= PI && (tK + t2) / 2 + W1 <= PI && t1 <= 2 * PI - 2 * W1; };
+    const S = Q * bisekt(8, 80, alt), rT = R - 1 - K.a * S;
+    const ls = Math.max(-.12 * S, Math.min(.06 * S, 2 - lueckeEm * S));   // Buchstabenabstand in Einheiten: engste Lücke ≈ 2
+    const wK = K.w * S + (sK.length - 1) * ls;
+    const geo = (f: number) => { const r2 = R - 1 - L2.d * f, r1 = r2 - LH * f; return { r1, r2, rm: Math.min(r1 - L1.a * f, rT) - 8 }; };
+    let f = bisekt(8, S / 2, (f) => { const g = geo(f), tK = wK / rT, t1 = L1.w * f / g.r1, t2 = L2.w * f / g.r2; return (tK + t1) / 2 + W1 <= PI && (tK + t2) / 2 + W1 <= PI && t1 <= 2 * PI - 2 * W1; });
+    const rmGross = () => geo(f).rm;
+    let g = bisekt(6, 60, (g) => { const rm = rmGross(), ra = rm - 12 - A.a * g, rb = rm - 12 - M.d * g; return ra > 0 && rb > 0 && (A.w * g / ra + M.w * g / rb) / 2 + W2 <= PI; });
+    const bahn = (r: number, oben: boolean) => oben
+      ? `M240 ${240 + r}A${r} ${r} 0 1 1 240 ${240 - r}A${r} ${r} 0 1 1 240 ${240 + r}`
+      : `M240 ${240 - r}A${r} ${r} 0 1 0 240 ${240 + r}A${r} ${r} 0 1 0 240 ${240 - r}`;
+    const setze = (id: string, r: number, oben: boolean, extra = 0) => { q(id).setAttribute('d', bahn(r, oben)); q(`textPath[href="${id}"]`).setAttribute('startOffset', (PI * r + extra).toFixed(2)); };
+    const echt = (sel: string, i = 0) => (qa(sel)[i] as unknown as SVGTextElement).getComputedTextLength();
+    const anwenden = () => {
+      const o = geo(f), ra = o.rm - 12 - A.a * g, rb = o.rm - 12 - M.d * g;
+      setze('#kb-oben', rT, true, ls / 2); setze('#kb-u1', o.r1, false); setze('#kb-u2', o.r2, false); setze('#kb-ma', ra, true); setze('#kb-mm', rb, false);
+      q<SVGElement>('.k-titel').style.fontSize = S.toFixed(2) + 'px'; q<SVGElement>('.k-titel').style.letterSpacing = ls.toFixed(3) + 'px';
+      qa('.k-satz').forEach((e) => (e.style.fontSize = f.toFixed(2) + 'px'));
+      q<SVGElement>('.k-adr').style.fontSize = g.toFixed(2) + 'px'; q<SVGElement>('.k-mail').style.fontSize = g.toFixed(2) + 'px';
+      return { ...o, ra, rb };
+    };
+    // Prüfschleife mit den echten Textlängen: jeder Text muss ganz in seinen Vollkreis passen und darf Nachbarn nicht berühren
+    mess.remove();
+    for (let n = 0; n < 60; n++) {
+      const o = anwenden(), lK = echt('.k-titel') - ls, l1 = echt('.k-satz', 0), l2 = echt('.k-satz', 1), lA = echt('.k-adr'), lM = echt('.k-mail');
+      const voll = lK < 2 * PI * rT * .97 && l1 < 2 * PI * o.r1 * .97 && l2 < 2 * PI * o.r2 * .97 && lA < 2 * PI * o.ra * .97 && lM < 2 * PI * o.rb * .97;
+      const aussen = (lK / rT + l1 / o.r1) / 2 + W1 <= PI && (lK / rT + l2 / o.r2) / 2 + W1 <= PI;
+      const innen = (lA / o.ra + lM / o.rb) / 2 + W2 <= PI;
+      if (voll && aussen && innen) break;
+      if (!voll || !aussen) f *= .98;
+      if (!voll || !innen) g *= .98;
+    }
+  };
+  const schriftLaden = () => Promise.all(['800', '600'].map((w) => document.fonts?.load(`${w} 40px "Schibsted Grotesk Variable"`).catch(() => null)));
+  const bereit = Promise.race([schriftLaden().then(() => document.fonts?.ready), new Promise((r) => setTimeout(r, 1200))]).then(() => { try { layout(); } catch (e) { /* Ausgangswerte bleiben */ } svg?.classList.add('bereit'); });
+  if (k && d.classList.contains('anim')) {
+    const W = d.clientWidth, R = k.offsetWidth / 2, xE = W / 2, x0 = -R - 2, x1 = W - R, L1 = x1 - x0, L2 = Math.max(4, x1 - xE);
+    const E = .45, KONT = .07, GESAMT = 3.5;
+    const lauf = (a: number) => { const v1s = Math.sqrt(2 * a * L2), v1 = v1s / E, v0 = Math.sqrt(v1 * v1 + 2 * a * L1); return { v0, v1, v1s, t1: (v0 - v1) / a, t2: v1s / a }; };
+    let lo = 1, hi = 1e6; for (let i = 0; i < 60; i++) { const m = Math.sqrt(lo * hi), z = lauf(m); if (z.t1 + z.t2 > GESAMT - KONT) lo = m; else hi = m; }
+    const a = hi, { v0, v1, v1s, t1, t2 } = lauf(a), ende = t1 + KONT + t2;
+    const fertig = () => { k.style.transform = ''; k.style.pointerEvents = ''; d.classList.add('k-fertig'); };
+    let t0 = 0;
+    const bild = (jetzt: number) => {
+      if (!t0) t0 = jetzt;
+      const t = (jetzt - t0) / 1000;
+      if (t >= ende) return fertig();
+      let x: number, sx = 1, sy = 1;
+      if (t < t1) x = x0 + v0 * t - .5 * a * t * t;
+      else if (t < t1 + KONT) { const w = Math.sin(Math.PI * (t - t1) / KONT); sx = 1 - .05 * w; sy = 1 + .025 * w; x = x1 + R * (1 - sx); }
+      else { const u = t - t1 - KONT; x = x1 - (v1s * u - .5 * a * u * u); }
+      k.style.transform = `translate3d(${(x - xE).toFixed(2)}px,0,0) scale(${sx.toFixed(4)},${sy.toFixed(4)}) rotate(${((x - xE) / R).toFixed(5)}rad)`;
+      requestAnimationFrame(bild);
+    };
+    // Startposition sofort setzen, dann nach Schriften und Vermessung loslegen
+    k.style.transform = `translate3d(${(x0 - xE).toFixed(2)}px,0,0) rotate(${((x0 - xE) / R).toFixed(5)}rad)`;
+    bereit.then(() => requestAnimationFrame(bild));
+  }
+</script>

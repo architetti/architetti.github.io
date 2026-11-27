@@ -1,0 +1,33 @@
+---
+// Radfahrer Schnitte (URZELLE): Maria und José in Seitenansicht auf den Bodenlinien der Schnitte D und C (M 1:500). Liegt als eigene
+// Ebene im Abschnitt #schnitt, getrennt von den Schnitt-Containern (Endlos-Laufen, Ziehen, Lupe und Ausfahren bleiben unberührt).
+// Figuren, Bewegung, Größe: src/scripts/rad-schnitt.ts · Schalter und Größenwert: src/data/rad-schnitt.ts (RAD_SCHNITT, RAD_SCHNITT_GROESSE).
+// Bei RAD_SCHNITT = 'aus' rendert diese Komponente nichts → alles wie vorher.
+import { RAD_SCHNITT } from '../data/rad-schnitt';
+import '../styles/retro.css';
+---
+
+{RAD_SCHNITT === 'an' && (
+  <div class="rs-ebene" data-rs-ebene aria-hidden="true">
+    <div class="rs-figur" data-rs="maria"></div>
+    <div class="rs-figur" data-rs="jose"></div>
+    <p class="retro-blase rs-blase" data-rs-blase="maria">Wir haben so viel gelacht. Hoffentlich meldet er sich!</p>
+    <p class="retro-blase rs-blase" data-rs-blase="jose">Was für ein schöner Tag! Morgen ruf ich sie noch mal an.</p>
+  </div>
+)}
+
+<style is:global>
+  #schnitt { position: relative; }
+  .rs-ebene { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; display: none; }
+  .rs-ebene.an { display: block; }
+  .rs-figur { position: absolute; left: 0; top: 0; will-change: transform; display: none;
+    filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff); }
+  .rs-figur svg { display: block; shape-rendering: crispEdges; }
+  /* Sprechblase: zweizeilig umbrechen erlaubt (Stil und Zipfel: styles/retro.css) */
+  .rs-blase { left: 0; top: 0; white-space: normal; width: max-content; max-width: 250px; text-align: center; display: none; }
+  @media (prefers-reduced-motion: reduce) { .rs-ebene { display: none !important; } }
+</style>
+
+<script>
+  import '../scripts/rad-schnitt';
+</script>

@@ -1,0 +1,191 @@
+---
+// Mess-Werkzeug für Bilder/Pläne (nur Maus, pointer: fine). Gilt für jedes Element mit [data-messbild]:
+//  - X/Y-Anzeige läuft mit dem Cursor (Position in Bildpixeln), Fadenkreuz-Hilfslinien bis zum Bildrand
+//  - Klicken + Ziehen = Auswahlrechteck, darin der Ausschnitt vergrößert (Lupe). Loslassen blendet aus.
+//    Runde 6b: die Lupe nur noch an Feldern mit data-lupe (eine Stelle der Website: Urzelle, Schnitt M 1:500).
+//  - Ein einfacher Klick bleibt unberührt (für die spätere Lightbox).
+// Das Bild für die Lupe: <img class="ist-aktiv"> im Element, sonst das letzte <img>. Volle Auflösung über data-gross.
+---
+
+<style is:global>
+  [data-messbild] { touch-action: pan-y; }
+  [data-messbild] img { -webkit-user-drag: none; user-select: none; }
+  .mess-h, .mess-v, .mess-label, .mess-lupe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 4;
+  }
+  .mess-h { width: 100%; height: 1px; background: color-mix(in srgb, var(--akzent) 55%, transparent); }
+  .mess-v { width: 1px; height: 100%; background: color-mix(in srgb, var(--akzent) 55%, transparent); }
+  .mess-label {
+    padding: 2px 6px;
+    background: var(--text);
+    color: var(--grund);
+    white-space: nowrap;
+    font-size: 0.6875rem;
+  }
+  /* Lupe: sitzt am Mauszeiger, solange die Maustaste gedrückt ist */
+  .mess-lupe {
+    width: 200px;
+    height: 200px;
+    border: 2px solid var(--akzent);
+    background-color: var(--grund);
+    background-repeat: no-repeat;
+    box-shadow: 0 0 0 1px var(--grund);
+    transition: opacity 0.15s ease;
+    z-index: 6;
+  }
+  .mess-label { z-index: 7; }
+  .mess-an > .mess-h, .mess-an > .mess-v, .mess-an > .mess-label { opacity: 1; }
+  .mess-zieht > .mess-lupe { opacity: 1; }
+  /* in Ruhe ganz aus dem Layout: sonst ragt die 200-px-Lupe bei kleinen Bildern über den Seitenrand */
+  .mess-lupe { display: none; }
+  .mess-zieht > .mess-lupe { display: block; }
+  .mess-zieht { cursor: none; }
+  .mess-hinweis { display: none; }
+  @media (pointer: fine) and (min-width: 1100px) {
+    .js .mess-hinweis { display: inline; }
+  }
+</style>
+
+<script>
+  const ZOOM = 2.5;
+  const LUPE = 200; // Kantenlänge der Lupe in px
+
+  // Lightbox: einfacher Klick (oder Enter) auf ein Feld mit [data-lightbox] zeigt das Bild groß. Klick/Esc schließt.
+  const felder = document.querySelectorAll<HTMLElement>('[data-lightbox]');
+  if (felder.length) {
+    const kasten = document.createElement('dialog');
+    kasten.className = 'lichtkasten';
+    kasten.innerHTML = '<img alt="">';
+    document.body.append(kasten);
+    kasten.addEventListener('click', () => kasten.close());
+    felder.forEach((feld) => {
+      const auf = () => {
+        const img = feld.querySelector<HTMLImageElement>('img.ist-aktiv') ?? Array.from(feld.querySelectorAll('img')).pop();
+        if (!img) return;
+        const gross = kasten.querySelector('img')!;
+        gross.src = img.dataset.gross || img.currentSrc || img.src;
+        gross.alt = img.alt;
+        kasten.showModal();
+      };
+      // Runde 6b: Bedienelemente im Bild (Regler, Marker) öffnen keine Lightbox
+      const eigen = (e: Event) => !!(e.target as Element | null)?.closest?.('input, button, a');
+      feld.addEventListener('click', (e) => { if (!eigen(e)) auf(); });
+      feld.tabIndex = 0;
+      feld.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !eigen(e)) auf(); });
+    });
+  }
+
+  // Größe der Originaldatei: data-ob/data-oh am Bild (falls gesetzt), sonst width/height-Attribute, die astro:assets
+  // aus dem Original übernimmt (bei srcset-Bildern), sonst die tatsächlich geladene Größe (z. B. Overlay mit Originaldatei)
+  const original = (img: HTMLImageElement | undefined, r: DOMRect) => {
+    if (!img) return { ob: r.width, oh: r.height };
+    const zahl = (a: string | null | undefined) => Number(a) || 0;
+    const ob = zahl(img.dataset.ob) || (img.srcset ? zahl(img.getAttribute('width')) : 0) || img.naturalWidth || r.width;
+    const oh = zahl(img.dataset.oh) || (img.srcset ? zahl(img.getAttribute('height')) : 0) || img.naturalHeight || r.height;
+    return { ob, oh };
+  };
+
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-messbild]').forEach((feld) => {
+      const neu = (klasse: string) => {
+        const e = document.createElement('div');
+        e.className = klasse;
+        e.setAttribute('aria-hidden', 'true');
+        feld.append(e);
+        return e;
+      };
+      const h = neu('mess-h'), v = neu('mess-v');
+      let halten = 0;
+      const lupe = neu('mess-lupe');
+      const label = neu('mess-label mono');
+      const bild = () => feld.querySelector<HTMLImageElement>('img.ist-aktiv') ?? Array.from(feld.querySelectorAll('img')).pop();
+      let start: { x: number; y: number } | null = null;
+      let zieht = false;
+
+      const lage = (e: PointerEvent) => {
+        const r = feld.getBoundingClientRect();
+        return {
+          r,
+          x: Math.max(0, Math.min(r.width, e.clientX - r.left)),
+          y: Math.max(0, Math.min(r.height, e.clientY - r.top)),
+        };
+      };
+
+      feld.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const { r, x, y } = lage(e);
+        const img = bild();
+        // data-ausschnitt="x,y,b,h" (Anteile 0–1): das Feld zeigt nur einen Teil des Bildes (z. B. ein Viertel von Bild 23)
+        const [ax, ay, ab, ah] = (feld.dataset.ausschnitt || '0,0,1,1').split(',').map(Number);
+        // Runde 5: immer Pixel der Originaldatei, unabhängig von der geladenen srcset-Fassung
+        const { ob, oh } = original(img, r);
+        const nx = Math.round((ax + (x / r.width) * ab) * ob);
+        const ny = Math.round((ay + (y / r.height) * ah) * oh);
+        label.textContent = `X:${nx}PX / Y:${ny}PX`;
+        h.style.transform = `translateY(${y}px)`;
+        v.style.transform = `translateX(${x}px)`;
+        // Anzeige neben dem Cursor, an den Rändern nach innen klappen
+        const ab2 = zieht ? LUPE / 2 + 6 : 14; // bei aktiver Lupe steht die Anzeige an deren Ecke
+        const lx = x + ab2 + label.offsetWidth > r.width ? x - ab2 - label.offsetWidth : x + ab2;
+        const ly = y + ab2 + label.offsetHeight > r.height ? y - ab2 - label.offsetHeight : y + ab2;
+        label.style.transform = `translate(${lx}px, ${ly}px)`;
+        feld.classList.add('mess-an');
+
+        if (!start) return;
+        // Lupe erscheint nach kurzem Halten oder sobald die Maus bewegt wird – ein schneller Klick bleibt ein Klick
+        if (!zieht && Math.hypot(x - start.x, y - start.y) > 4) lupeAn();
+        if (zieht) lupeSetzen(r, x, y, ax, ay, ab, ah);
+      });
+
+      const lupeSetzen = (r: DOMRect, x: number, y: number, ax: number, ay: number, ab: number, ah: number) => {
+        // Lupe sitzt mittig am Mauszeiger; der Punkt unter dem Zeiger ist die Mitte der Vergrößerung
+        lupe.style.transform = `translate(${x - LUPE / 2}px, ${y - LUPE / 2}px)`;
+        lupe.style.backgroundSize = `${(r.width / ab) * ZOOM}px ${(r.height / ah) * ZOOM}px`;
+        const vx = (ax / ab) * r.width, vy = (ay / ah) * r.height; // Versatz des Ausschnitts im ganzen Bild
+        lupe.style.backgroundPosition = `${-((vx + x) * ZOOM - LUPE / 2)}px ${-((vy + y) * ZOOM - LUPE / 2)}px`;
+      };
+      const lupeAn = () => {
+        const img = bild();
+        if (!start || zieht || !img) return;
+        zieht = true;
+        lupe.style.backgroundImage = `url("${img.dataset.gross || img.currentSrc || img.src}")`;
+        const [ax, ay, ab, ah] = (feld.dataset.ausschnitt || '0,0,1,1').split(',').map(Number);
+        lupeSetzen(feld.getBoundingClientRect(), start.x, start.y, ax, ay, ab, ah);
+        feld.classList.add('mess-zieht');
+      };
+
+      feld.addEventListener('pointerdown', (e) => {
+        // Runde 6b: Lupe nur an EINEM ausgewählten Plan der Website (Feld mit data-lupe), sonst bleibt der Klick ein Klick
+        if (feld.dataset.lupe === undefined) return;
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        const { x, y } = lage(e);
+        start = { x, y };
+        try { feld.setPointerCapture(e.pointerId); } catch (f) {}
+        e.preventDefault(); // kein Bild-Ziehen, keine Textauswahl
+        clearTimeout(halten);
+        halten = window.setTimeout(lupeAn, 180);
+      });
+
+      const ende = () => {
+        clearTimeout(halten);
+        if (zieht) {
+          // nach der Lupe keinen Klick auslösen (sonst ginge die Lightbox auf)
+          const stumm = (k: Event) => { k.stopImmediatePropagation(); k.preventDefault(); };
+          feld.addEventListener('click', stumm, { capture: true, once: true });
+          setTimeout(() => feld.removeEventListener('click', stumm, { capture: true }), 80);
+        }
+        start = null;
+        zieht = false;
+        feld.classList.remove('mess-zieht');
+      };
+      feld.addEventListener('pointerup', ende);
+      feld.addEventListener('pointercancel', ende);
+      feld.addEventListener('pointerleave', () => { if (!start) feld.classList.remove('mess-an'); });
+    });
+  }
+</script>

@@ -1,0 +1,127 @@
+---
+// Runde 9d Fix (nur Über mich und Kontakt, Blatt zeiger="kein"): eigener Zeiger, selbst geschrieben.
+// · Gefüllter Kreis in #B27200 (Umkehrung von #4D8DFF) mit mix-blend-mode: difference – erscheint auf Weiß in #4D8DFF, invertiert alles darunter (Flächen, Schrift, Symbole, Linien, Bilder).
+// · Über Text, Knöpfen, Pillen, Links und Zeilen wächst der Kreis (20 → 38 px).
+// · [data-magnet]: Knopf zieht sich zur Maus und neigt sich bis 12° (Inhalt mit Parallax), federt zurück.
+// · Ebene: der Kreis ist selbst das letzte Kind von body (position: fixed, höchster z-index, keine Hülle mit opacity/transform/filter/isolation),
+//   damit difference gegen die ganze Seite wirkt.
+// Nur bei Maus (hover: hover, pointer: fine). Bewegung reduziert: kein Wachsen, kein Magnet, keine Neigung. Zeiger fängt keine Klicks ab.
+---
+
+<div class="zk" aria-hidden="true"></div>
+
+<style is:global>
+  .zk { display: none; }
+  html.zk-an .zk { display: block; position: fixed; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: #B27200; mix-blend-mode: difference; z-index: 2147483647; pointer-events: none; transition: width 0.25s ease, height 0.25s ease; }
+  html.zk-an .zk.weg { opacity: 0; }
+  /* nur Füllung: kein Rand, kein Saum */
+  html.zk-an .zk { border: 0; outline: 0; box-shadow: none; filter: none; backdrop-filter: none; }
+  /* Bewegung reduziert: Größe springt, ohne Übergang */
+  html.zk-an.ruhig-zk .zk { transition: none; }
+  .zk::before, .zk::after { content: none; display: none; }
+  html.zk-an, html.zk-an * { cursor: none !important; }
+  .zk-innen { display: inline-flex; align-items: center; gap: inherit; }
+</style>
+
+<script>
+  const fein = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]ruhig=1/.test(location.search);
+  const zeiger = document.querySelector<HTMLElement>('.zk');
+
+  if (fein && zeiger) {
+    document.body.appendChild(zeiger); // ganz oben, direkt in body
+    const KLEIN = 20, GROSS = 38;
+    if (ruhig) document.documentElement.classList.add('ruhig-zk');
+    const INTERAKTIV = 'a[href], button, [role="button"], summary, label[for], input, select, textarea, [data-zeile]';
+    const TEXT = 'h1, h2, h3, h4, p, li, dt, dd, address, blockquote, figcaption';
+    const NEIGUNG = 12, ZUG = 8;
+    const k = ruhig ? 1 : 0.4;
+
+    // ---- Magnet-Knöpfe: Inhalt als eigene Ebene (Parallax) ----
+    if (!ruhig) for (const m of document.querySelectorAll<HTMLElement>('[data-magnet]')) {
+      const innen = document.createElement('span'); innen.className = 'zk-innen';
+      while (m.firstChild) innen.appendChild(m.firstChild);
+      m.appendChild(innen); m.style.transformStyle = 'preserve-3d';
+    }
+
+    let mx = -100, my = -100, bewegt = false, aktiv = false, laeuft = false, nach = 0, gross = false;
+    const ist = { x: -100, y: -100, d: KLEIN };
+    type Feder = { el: HTMLElement; innen: HTMLElement | null; an: boolean; x: number; y: number; rx: number; ry: number; v: number[] };
+    let federn: Feder[] = [];
+
+    // ---- liegt der Punkt wirklich auf Schrift? (Zeichen unter dem Zeiger, 3 px Toleranz) ----
+    const aufSchrift = (x: number, y: number, block: Element) => {
+      let knoten: Node | null = null, off = 0;
+      const d = document as Document & { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null };
+      if (d.caretPositionFromPoint) { const p = d.caretPositionFromPoint(x, y); if (p) { knoten = p.offsetNode; off = p.offset; } }
+      else if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); if (r) { knoten = r.startContainer; off = r.startOffset; } }
+      if (!knoten || knoten.nodeType !== 3 || !block.contains(knoten)) return false;
+      const len = (knoten.textContent || '').length;
+      for (const o of [off, off - 1]) {
+        if (o < 0 || o >= len) continue;
+        const r = document.createRange(); r.setStart(knoten, o); r.setEnd(knoten, o + 1);
+        for (const q of r.getClientRects()) if (x >= q.left - 3 && x <= q.right + 3 && y >= q.top - 3 && y <= q.bottom + 3) return true;
+      }
+      return false;
+    };
+
+    // ---- Zustand bestimmen (nach Bewegung, Scrollen, Klick) ----
+    const bestimmen = () => {
+      const el = document.elementFromPoint(mx, my);
+      let klick = el?.closest(INTERAKTIV) || null;
+      // Hysterese: der geneigte Knopf bleibt aktiv, solange die Maus höchstens 10 px außerhalb liegt (kein Flackern am Rand)
+      const halt = federn.find((f) => f.an);
+      if (halt && klick !== halt.el) { const b = halt.el.getBoundingClientRect(); if (mx > b.left - 10 && mx < b.right + 10 && my > b.top - 10 && my < b.bottom + 10) klick = halt.el; }
+      const m = !ruhig && klick ? (klick.closest('[data-magnet]') as HTMLElement | null) : null;
+      for (const f of federn) f.an = f.el === m;
+      if (m && !federn.some((f) => f.el === m)) federn.push({ el: m, innen: m.querySelector<HTMLElement>(':scope > .zk-innen'), an: true, x: 0, y: 0, rx: 0, ry: 0, v: [0, 0, 0, 0] });
+      const block = el?.closest(TEXT);
+      gross = !ruhig && (!!klick || (!!block && aufSchrift(mx, my, block)));
+    };
+
+    const bild = () => {
+      if (bewegt || nach > 0) { bewegt = false; if (nach > 0) nach--; bestimmen(); }
+      // Magnet: Feder zur Maus (Zug bis 8 px, Neigung bis 12°), beim Verlassen weich zurück mit leichtem Überschwingen
+      for (const f of federn) {
+        let zx = 0, zy = 0, zrx = 0, zry = 0;
+        if (f.an) {
+          const b = f.el.getBoundingClientRect();
+          const cx = b.left + b.width / 2 - f.x, cy = b.top + b.height / 2 - f.y;
+          const nx = Math.max(-1, Math.min(1, (mx - cx) / (b.width / 2))), ny = Math.max(-1, Math.min(1, (my - cy) / (b.height / 2)));
+          zx = nx * ZUG; zy = ny * ZUG * 0.75; zry = nx * NEIGUNG; zrx = -ny * NEIGUNG;
+        }
+        const ziel = [zx, zy, zrx, zry], wert = [f.x, f.y, f.rx, f.ry];
+        for (let i = 0; i < 4; i++) { f.v[i] = (f.v[i] + (ziel[i] - wert[i]) * 0.16) * 0.72; wert[i] += f.v[i]; }
+        [f.x, f.y, f.rx, f.ry] = wert;
+        f.el.style.transform = `perspective(600px) translate3d(${f.x.toFixed(2)}px, ${f.y.toFixed(2)}px, 0) rotateX(${f.rx.toFixed(2)}deg) rotateY(${f.ry.toFixed(2)}deg)`;
+        if (f.innen) f.innen.style.transform = `translate3d(${(f.x * 0.45).toFixed(2)}px, ${(f.y * 0.45).toFixed(2)}px, 0)`;
+      }
+      federn = federn.filter((f) => {
+        const fertig = !f.an && Math.abs(f.x) + Math.abs(f.y) + Math.abs(f.rx) + Math.abs(f.ry) + f.v.reduce((s, v) => s + Math.abs(v), 0) < 0.05;
+        if (fertig) { f.el.style.transform = ''; if (f.innen) f.innen.style.transform = ''; }
+        return !fertig;
+      });
+      const fk = Math.min(1, k * 1.6);
+      ist.x += (mx - ist.x) * fk; ist.y += (my - ist.y) * fk;
+      const dSoll = gross ? GROSS : KLEIN; ist.d += (dSoll - ist.d) * k;
+      // Größe per width/height, Position per translate: Mittelpunkt bleibt an der Maus, ganze Pixel
+      const d = Math.round(ist.d);
+      if (zeiger.offsetWidth !== d) { zeiger.style.width = d + 'px'; zeiger.style.height = d + 'px'; }
+      zeiger.style.transform = `translate3d(${Math.round(ist.x - d / 2)}px, ${Math.round(ist.y - d / 2)}px, 0)`;
+      if (Math.abs(mx - ist.x) + Math.abs(my - ist.y) + Math.abs(dSoll - ist.d) > 0.1 || federn.length || bewegt || nach > 0) requestAnimationFrame(bild);
+      else laeuft = false;
+    };
+    const los = () => { if (!laeuft) { laeuft = true; requestAnimationFrame(bild); } };
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      mx = e.clientX; my = e.clientY; bewegt = true;
+      if (!aktiv) { aktiv = true; ist.x = mx; ist.y = my; document.documentElement.classList.add('zk-an'); }
+      zeiger.classList.remove('weg'); los();
+    }, { passive: true });
+    // Scrollen und Aufklappen: die Fläche unter dem stehenden Zeiger ändert sich → einige Bilder lang neu bestimmen
+    window.addEventListener('scroll', () => { if (aktiv) { bewegt = true; nach = 4; los(); } }, { passive: true });
+    window.addEventListener('click', () => { if (aktiv) setTimeout(() => { bewegt = true; nach = 6; los(); }, 60); }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { zeiger.classList.add('weg'); for (const f of federn) f.an = false; los(); });
+  }
+</script>

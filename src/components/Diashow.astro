@@ -1,0 +1,165 @@
+---
+// Diashow (Auftrag FREITREPPE Runde 1, Punkte 8 und 14): Bilder liegen übereinander und blenden ruhig ineinander.
+//  - läuft automatisch (Standard 3,5 s), nur solange sie im Bild ist; Pause bei Hover/Fokus und über den Pause-Knopf
+//  - Klick aufs Bild = weiter, Pfeile ‹ › = zurück/weiter, Pfeiltasten bei Fokus, Bildzähler in Geist Mono
+//  - Knopf „Groß“ öffnet das aktuelle Bild in der Lightbox (PhotoSwipe, dort weiterblättern)
+//  - Bewegung reduziert (?ruhig=1 / prefers-reduced-motion): keine Automatik, nur Klick, kein Überblenden
+//  - ohne JS: alle Bilder als Links nebeneinander (waagerecht wischen)
+import { Image, getImage } from 'astro:assets';
+
+interface Eintrag { nr: string; bild: ImageMetadata; alt: string }
+interface Props {
+  bilder: Eintrag[];
+  name: string; // Beschriftung (Mono), z. B. „Workshops“
+  id?: string;
+  takt?: number; // Sekunden je Bild
+  ar?: number; // Seitenverhältnis der Box (Breite / Höhe)
+  fuellen?: boolean; // true = Bild füllt die Box (beschnitten), false = ganz sichtbar
+  sizes?: string;
+  klein?: boolean; // kleine Box (Bedienelemente knapper)
+}
+const { bilder, name, id, takt = 3.5, ar = 4 / 3, fuellen = true, sizes = '(min-width: 900px) 22vw, 92vw', klein = false } = Astro.props;
+const eintraege = await Promise.all(bilder.map(async (b) => ({ ...b, gross: (await getImage({ src: b.bild, width: Math.min(2048, b.bild.width) })).src })));
+const gesamt = String(eintraege.length).padStart(2, '0');
+---
+
+<div
+  class:list={['dia', klein && 'dia--klein', !fuellen && 'dia--ganz']}
+  id={id}
+  data-dia
+  data-takt={takt}
+  role="region"
+  aria-roledescription="Diashow"
+  aria-label={name}
+  style={`--ar:${ar.toFixed(4)}`}
+>
+  <div class="dia-buehne" tabindex="0" aria-label={`${name}: Bild anklicken für das nächste Bild`}>
+    {eintraege.map((e, i) => (
+      <a
+        class:list={['dia-bild', i === 0 && 'ist-aktiv']}
+        href={e.gross}
+        data-pswp-width={e.bild.width}
+        data-pswp-height={e.bild.height}
+        aria-hidden={i === 0 ? undefined : 'true'}
+        tabindex="-1"
+      >
+        <Image src={e.bild} alt={e.alt} widths={[320, 640, 960].filter((w) => w < e.bild.width).concat(Math.min(1280, e.bild.width))} sizes={sizes} loading="lazy" />
+      </a>
+    ))}
+  </div>
+  <div class="dia-leiste mono">
+    <span class="dia-name">{name}</span>
+    <span class="dia-knoepfe">
+      <button type="button" data-dia-zurueck aria-label="Vorheriges Bild">‹</button>
+      <span class="dia-zahl" aria-live="polite"><span data-dia-zahl>01</span>/{gesamt}</span>
+      <button type="button" data-dia-weiter aria-label="Nächstes Bild">›</button>
+      <button type="button" data-dia-pause aria-pressed="false" aria-label="II Diashow anhalten">II</button>
+      <button type="button" data-dia-gross aria-label="Bild groß zeigen">Groß</button>
+    </span>
+  </div>
+</div>
+
+<style is:global>
+  .dia { min-width: 0; }
+  .dia-buehne { position: relative; aspect-ratio: var(--ar); overflow: hidden; background: var(--feld-grau); cursor: pointer; }
+  .dia-bild { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s ease; }
+  .dia-bild.ist-aktiv { opacity: 1; z-index: 1; }
+  .dia-bild img { width: 100%; height: 100%; object-fit: cover; }
+  .dia--ganz .dia-buehne { background: var(--grund); }
+  .dia--ganz .dia-bild img { object-fit: contain; }
+  html:not(.anim) .dia-bild { transition: none; }
+  .dia-leiste { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 26px; padding-top: 3px; color: var(--grau); }
+  .dia-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dia-knoepfe { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+  .dia-knoepfe button { min-width: 24px; height: 24px; padding: 0 5px; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+  .dia-knoepfe button:hover, .dia-knoepfe button:focus-visible { color: var(--akzent-text); }
+  .dia-zahl { font-variant-numeric: tabular-nums; color: var(--text); padding: 0 2px; }
+  html:not(.anim) [data-dia-pause] { display: none; }
+  .dia--klein .dia-name { display: none; }
+  .dia--klein .dia-leiste { justify-content: flex-end; }
+  /* ohne JS: Bilder nebeneinander zum Wischen */
+  html:not(.js) .dia-buehne { display: flex; gap: 6px; aspect-ratio: auto; overflow-x: auto; background: none; }
+  html:not(.js) .dia-bild { position: static; opacity: 1; flex: none; width: 70%; aspect-ratio: var(--ar); }
+  html:not(.js) .dia-knoepfe { display: none; }
+</style>
+
+<script>
+  import PhotoSwipeLightbox from 'photoswipe/lightbox';
+  import 'photoswipe/style.css';
+  import { bewegt } from '../scripts/effekte';
+
+  document.querySelectorAll<HTMLElement>('[data-dia]').forEach((dia) => {
+    const buehne = dia.querySelector<HTMLElement>('.dia-buehne')!;
+    const bilder = Array.from(dia.querySelectorAll<HTMLAnchorElement>('.dia-bild'));
+    const zahl = dia.querySelector('[data-dia-zahl]')!;
+    const pauseKnopf = dia.querySelector<HTMLButtonElement>('[data-dia-pause]')!;
+    const takt = Number(dia.dataset.takt || 3.5) * 1000;
+    const auto = bewegt();
+    let i = 0, timer = 0, sichtbar = false, gehalten = false, angehalten = false;
+
+    const zeige = (k: number) => {
+      i = (k + bilder.length) % bilder.length;
+      bilder.forEach((b, n) => {
+        b.classList.toggle('ist-aktiv', n === i);
+        if (n === i) b.removeAttribute('aria-hidden'); else b.setAttribute('aria-hidden', 'true');
+      });
+      // Nachbarbild vorladen, damit das Überblenden nicht auf ein leeres Feld trifft
+      bilder[(i + 1) % bilder.length].querySelector('img')?.setAttribute('loading', 'eager');
+      zahl.textContent = String(i + 1).padStart(2, '0');
+      dia.dispatchEvent(new CustomEvent('dia:gewechselt', { detail: i })); // z. B. Galerie markiert das kleine Bild
+    };
+    // von außen steuerbar (FREITREPPE Runde 6: Klick auf ein kleines Bild der Galerie)
+    dia.addEventListener('dia:zeige', (e) => {
+      const k = (e as CustomEvent<number>).detail;
+      bilder[k]?.querySelector('img')?.setAttribute('loading', 'eager');
+      zeige(k); planen();
+    });
+    const planen = () => {
+      window.clearTimeout(timer);
+      if (auto && sichtbar && !gehalten && !angehalten) timer = window.setTimeout(() => { zeige(i + 1); planen(); }, takt);
+    };
+
+    buehne.addEventListener('click', (e) => { e.preventDefault(); zeige(i + 1); planen(); });
+    buehne.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zeige(i + 1); planen(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); zeige(i - 1); planen(); }
+    });
+    dia.querySelector('[data-dia-weiter]')!.addEventListener('click', () => { zeige(i + 1); planen(); });
+    dia.querySelector('[data-dia-zurueck]')!.addEventListener('click', () => { zeige(i - 1); planen(); });
+    pauseKnopf.addEventListener('click', () => {
+      angehalten = !angehalten;
+      pauseKnopf.setAttribute('aria-pressed', String(angehalten));
+      pauseKnopf.setAttribute('aria-label', angehalten ? 'Diashow fortsetzen' : 'II Diashow anhalten');
+      pauseKnopf.textContent = angehalten ? '▶' : 'II';
+      planen();
+    });
+    // Pause bei Hover/Fokus
+    dia.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { gehalten = true; planen(); } });
+    dia.addEventListener('pointerleave', () => { gehalten = false; planen(); });
+    dia.addEventListener('focusin', () => { gehalten = true; planen(); });
+    dia.addEventListener('focusout', () => { gehalten = false; planen(); });
+    // Nur laufen, solange die Box zu sehen ist
+    new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; planen(); }, { threshold: 0.2 }).observe(dia);
+
+    // Lightbox: aktuelles Bild groß, dort durch alle Bilder der Box blättern
+    const quelle = bilder.map((b) => ({
+      src: b.href,
+      width: Number(b.dataset.pswpWidth),
+      height: Number(b.dataset.pswpHeight),
+      alt: b.querySelector('img')?.alt ?? '',
+    }));
+    const kasten = new PhotoSwipeLightbox({
+      dataSource: quelle,
+      pswpModule: () => import('photoswipe'),
+      bgOpacity: 0.97,
+      showHideAnimationType: auto ? 'fade' : 'none',
+      padding: { top: 28, bottom: 28, left: 14, right: 14 },
+      closeTitle: 'Schließen', zoomTitle: 'Vergrößern', arrowPrevTitle: 'Vorheriges Bild', arrowNextTitle: 'Nächstes Bild',
+      errorMsg: 'Das Bild kann nicht geladen werden.',
+    });
+    kasten.on('change', () => { if (kasten.pswp) zeige(kasten.pswp.currIndex); });
+    kasten.on('close', () => planen());
+    kasten.init();
+    dia.querySelector('[data-dia-gross]')!.addEventListener('click', () => { window.clearTimeout(timer); kasten.loadAndOpen(i); });
+  });
+</script>

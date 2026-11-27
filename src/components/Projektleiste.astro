@@ -1,0 +1,55 @@
+---
+// Projekt-Icons (Gesamt Teil E, Lauf 1 G2/S5): Haus · W&W · URZELLE · FREITREPPE + Glühbirne (Über mich), gleiche Masken wie die Kopfzeile
+// (projektfelder.ts). Grau, beim Hovern Icon in Projektfarbe + heller Hintergrund (30 % Deckkraft), Hut gelb.
+// Das aktuelle Projekt ist farbig markiert. `eingebettet` = nur die Icon-Reihe (im Abschlussblock), sonst als eigenes Blatt.
+interface Props { eingebettet?: boolean }
+import { projektfelder, hutMaske } from '../data/projektfelder';
+const { eingebettet = false } = Astro.props;
+// N5: Reihenfolge Haus (→ Startseite) · W&W · URZELLE · FREITREPPE · Glühbirne (Über mich)
+const hausSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24 L24 9 L40 24"/><path d="M12 21.5 V39 H36 V21.5"/><path d="M20.5 39 V28 H27.5 V39"/></svg>';
+const hausMaske = `data:image/svg+xml;base64,${Buffer.from(hausSvg).toString('base64')}`;
+const felder = [
+  { name: 'Startseite', href: '/', farbe: 'var(--akzent)', maske: hausMaske },
+  ...(await projektfelder()),
+  { name: 'Über mich', href: '/ueber-mich', farbe: 'var(--gelb)', maske: hutMaske },
+];
+const hier = Astro.url.pathname.replace(/\/$/, '');
+---
+
+{eingebettet ? (
+  <nav class="pl-felder projektleiste-eingebettet" aria-label="Zu den Projekten">
+    {felder.map((f) => (
+      <a class="pl-feld" href={f.href} aria-label={f.name} title={f.name} aria-current={hier === f.href ? 'page' : undefined} style={`--pf:${f.farbe};--maske:url(${f.maske})`}><i aria-hidden="true"></i></a>
+    ))}
+  </nav>
+) : (
+  <section class="blatt kapitel projektleiste" aria-label="Projekte">
+    <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+    <nav class="pl-felder" aria-label="Zu den Projekten">
+      {felder.map((f) => (
+        <a class="pl-feld" href={f.href} aria-label={f.name} title={f.name} aria-current={hier === f.href ? 'page' : undefined} style={`--pf:${f.farbe};--maske:url(${f.maske})`}><i aria-hidden="true"></i></a>
+      ))}
+    </nav>
+  </section>
+)}
+
+<style is:global>
+  .projektleiste { padding: calc(var(--rand) + var(--grid)) calc(var(--rand) + var(--grid)); }
+  .pl-felder { display: flex; justify-content: flex-end; gap: var(--grid); }
+  .pl-feld {
+    display: flex; flex: none; width: calc(3 * var(--grid)); height: calc(3 * var(--grid));
+    border: 1px solid var(--linie); text-decoration: none;
+    transition: background-color 0.18s ease;
+  }
+  .pl-feld i {
+    width: 100%; height: 100%;
+    background-color: var(--grau);
+    -webkit-mask: var(--maske) center / calc(100% - 20px) calc(100% - 20px) no-repeat;
+    mask: var(--maske) center / calc(100% - 20px) calc(100% - 20px) no-repeat;
+    transition: background-color 0.18s ease;
+  }
+  .pl-feld:focus-visible { outline-offset: -3px; }
+  .pl-feld:hover, .pl-feld:focus-visible { background-color: color-mix(in srgb, var(--pf) 30%, transparent); }
+  .pl-feld:hover i, .pl-feld:focus-visible i, .pl-feld[aria-current='page'] i { background-color: var(--pf); }
+  @media (max-width: 520px) { .pl-felder { gap: calc(var(--grid) / 2); justify-content: center; } .pl-feld { width: calc(2.5 * var(--grid)); height: calc(2.5 * var(--grid)); } }
+</style>

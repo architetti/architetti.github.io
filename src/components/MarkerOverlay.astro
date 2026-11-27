@@ -1,0 +1,245 @@
+---
+// Overlay für alle Marker der Seite (einmal pro Seite einbinden) + Positionier-Modus.
+//  - Klick auf einen Marker → Zielbild groß (Lupe + Koordinaten aktiv, Esc / Klick daneben schließt, Fokus zurück).
+//  - Ausschnitte aus Bild 23 werden nur per CSS beschnitten, das Bild selbst bleibt unverändert.
+//  - Positionier-Modus: Seite mit ?positionieren=1 öffnen → Marker ziehen, „Speichern“ schreibt alle Marker direkt in
+//    die Datei (nur im Entwicklungsserver, siehe astro.config.mjs), „Kopieren“ bleibt als Ausweg.
+// Marker-Datei: entweder { breite, hoehe, marker: [...] } mit weiteren Feldern daneben (W&W: startbild) oder nur
+// benannte Felder { <schluessel>: { breite, hoehe, marker: [...] } } – der Schlüssel steht in data-markerfeld.
+import datenWW from '../data/marker-wohnen-wachsen.json';
+
+interface Props {
+  daten?: Record<string, unknown>; // Inhalt der Marker-Datei (Standard: WOHNEN & WACHSEN)
+  datei?: string; // Dateiname in src/data, in den der Positionier-Modus speichert
+}
+const { daten = datenWW, datei = 'marker-wohnen-wachsen.json' } = Astro.props;
+---
+
+<dialog class="gr-overlay" aria-labelledby="gr-ov-titel">
+  <div class="gr-ov-innen">
+    <p class="gr-ov-kopf mono">
+      <span id="gr-ov-titel"></span>
+      <button class="feld mono" type="button" data-gr-zu><i class="marker"></i><span>Zurück</span></button>
+    </p>
+    <div class="gr-ov-bild" data-messbild><img alt="" /></div>
+    <p class="gr-ov-fuss mono"><span>Esc oder Klick daneben schließt</span></p>
+  </div>
+</dialog>
+<script type="application/json" data-gr-daten data-datei={datei} set:html={JSON.stringify(daten)} />
+
+<style is:global>
+  /* Marker: kleines grünes Quadrat im Planstil mit Mono-Label */
+  .gr-marker {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    translate: -50% -50%;
+    z-index: 5;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .gr-marker::before { content: ''; position: absolute; inset: -11px; } /* Trefferfläche 44 px (Touch) */
+  .gr-punkt { position: absolute; inset: 5px; background: var(--akzent); box-shadow: 0 0 0 2px var(--grund); transition: scale 0.15s ease; }
+  .gr-marker:hover .gr-punkt, .gr-marker:focus-visible .gr-punkt { scale: 1.35; }
+  .gr-marker > span {
+    position: absolute;
+    padding: 1px 5px;
+    background: var(--grund);
+    border: 1px solid var(--text);
+    font-size: 0.625rem;
+    white-space: nowrap;
+  }
+  .gr-marker:hover > span, .gr-marker:focus-visible > span { background: var(--akzent-flaeche); border-color: var(--akzent-flaeche); color: var(--akzent-auf); }
+  .gr-text--rechts > span { left: 100%; top: 50%; translate: 2px -50%; }
+  .gr-text--links > span { right: 100%; top: 50%; translate: -2px -50%; }
+  .gr-text--oben > span { left: 50%; bottom: 100%; translate: -50% -2px; }
+  .gr-text--unten > span { left: 50%; top: 100%; translate: -50% 2px; }
+  /* Schnittlinien-Marker: kurze Strichpunktlinie mit Pfeilen in Blickrichtung */
+  .gr-linie {
+    position: absolute; left: 50%; top: 50%; width: 72px; height: 28px; max-width: none; margin: -14px 0 0 -36px;
+    overflow: visible; fill: none; stroke: var(--akzent); stroke-width: 2;
+    filter: drop-shadow(0 0 1.5px var(--grund)) drop-shadow(0 0 1.5px var(--grund));
+  }
+  /* lange Schnittlinie (Runde 6e, Eintrag laenge): Länge als Anteil der Breite des Markerfelds (Feld = Größencontainer) */
+  .gr-linie--lang { width: calc(var(--gl) * 100cqw); margin: -14px 0 0 calc(var(--gl) * -50cqw); }
+  .gr-marker--schnitt.gr-text--links > span { translate: -6px -50%; }
+  .gr-marker--schnitt.gr-text--rechts > span { translate: 6px -50%; }
+  .gr-marker--schnitt.gr-text--oben > span { translate: -50% -6px; }
+  .gr-marker--schnitt.gr-text--unten > span { translate: -50% 6px; }
+  @media (max-width: 760px) {
+    .gr-marker > span { font-size: 0.5625rem; padding: 0 3px; }
+  }
+
+  /* Overlay mit dem Zielbild */
+  .gr-overlay { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: color-mix(in srgb, var(--grund) 97%, transparent); color: var(--text); cursor: default; }
+  .gr-overlay[open] { display: grid; place-items: center; }
+  .gr-overlay::backdrop { background: transparent; }
+  dialog.gr-overlay button { cursor: pointer; }
+  .gr-ov-kopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 10px; }
+  .gr-ov-kopf .feld { padding: 6px 10px; background: var(--grund); color: inherit; }
+  .gr-ov-bild {
+    --ar: 1;
+    position: relative;
+    width: min(94vw, (100dvh - 9rem) * var(--ar));
+    aspect-ratio: var(--ar);
+    overflow: hidden;
+    background: var(--grund);
+    outline: 1px solid var(--linie);
+    cursor: crosshair;
+  }
+  .gr-ov-bild img { position: absolute; max-width: none; }
+  .gr-ov-fuss { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; color: var(--grau); }
+
+  /* Positionier-Modus (?positionieren=1) */
+  .gr-pos .gr-marker { cursor: move; touch-action: none; opacity: 1 !important; pointer-events: auto !important; }
+  .gr-pos .gr-marker.zieht > span { background: var(--hell); }
+  .gr-pos-feld {
+    position: fixed; left: 12px; bottom: 12px; z-index: 800; max-width: min(34rem, 92vw); max-height: 60vh; overflow: auto;
+    padding: 10px; border: 1px dashed var(--akzent); background: var(--grund); text-transform: none;
+  }
+  .gr-pos-feld p { margin: 0 0 8px; }
+  .gr-pos-feld ul { margin: 0 0 10px; padding: 0; list-style: none; columns: 2 12em; }
+  .gr-pos-feld button { cursor: pointer; background: var(--grund); color: inherit; }
+</style>
+
+<script>
+  const kasten = document.querySelector<HTMLDialogElement>('.gr-overlay');
+  const marker = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gr-marker'));
+
+  if (kasten && marker.length) {
+    const positionieren = new URLSearchParams(location.search).get('positionieren') === '1';
+    const ovBild = kasten.querySelector<HTMLElement>('.gr-ov-bild')!;
+    const ovImg = ovBild.querySelector('img')!;
+    const ovTitel = kasten.querySelector('#gr-ov-titel')!;
+    const ovZu = kasten.querySelector<HTMLElement>('[data-gr-zu]')!;
+    let zuletzt: HTMLElement | null = null;
+
+    const oeffnen = (m: HTMLAnchorElement) => {
+      const [ax, ay, ab, ah] = (m.dataset.ausschnitt || '0,0,1,1').split(',').map(Number);
+      ovBild.dataset.ausschnitt = [ax, ay, ab, ah].join(',');
+      ovBild.style.setProperty('--ar', String((Number(m.dataset.b) * ab) / (Number(m.dataset.h) * ah)));
+      // Ausschnitt nur per CSS: das ganze Bild liegt vergrößert und verschoben im beschnittenen Feld
+      ovImg.style.width = 100 / ab + '%';
+      ovImg.style.height = 100 / ah + '%';
+      ovImg.style.left = (-ax / ab) * 100 + '%';
+      ovImg.style.top = (-ay / ah) * 100 + '%';
+      // Runde 6i: scharfe Ansichten als AVIF-srcset (Breite des Overlays ≈ 92 vw, beim Ausschnitt entsprechend größer)
+      if (m.dataset.srcset) { ovImg.sizes = `${Math.round(92 / ab)}vw`; ovImg.srcset = m.dataset.srcset; } else { ovImg.removeAttribute('srcset'); ovImg.removeAttribute('sizes'); }
+      ovImg.src = m.href;
+      ovImg.dataset.gross = m.href;
+      ovImg.alt = m.dataset.alt ?? '';
+      ovTitel.textContent = m.dataset.label ?? '';
+      ovZu.querySelector('span')!.textContent = m.dataset.zurueck ?? 'Zurück';
+      zuletzt = m;
+      kasten.showModal();
+    };
+    kasten.addEventListener('click', (e) => { if (e.target === kasten) kasten.close(); });
+    ovZu.addEventListener('click', () => kasten.close());
+    kasten.addEventListener('close', () => zuletzt?.focus());
+
+    marker.forEach((m) => {
+      // Marker starten weder die Lupe noch die Lightbox des Bildes darunter
+      m.addEventListener('pointerdown', (e) => e.stopPropagation());
+      m.addEventListener('keydown', (e) => e.stopPropagation());
+      m.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!positionieren) oeffnen(m);
+      });
+    });
+
+    // --- Positionier-Modus (nur Maus/Desktop): Marker ziehen, Koordinaten in Originalpixeln ablesen und kopieren ---
+    if (positionieren && window.matchMedia('(pointer: fine)').matches) {
+      const quelle = document.querySelector<HTMLElement>('[data-gr-daten]')!;
+      const daten = JSON.parse(quelle.textContent || '{}');
+      const datei = quelle.dataset.datei || 'marker-wohnen-wachsen.json';
+      document.documentElement.classList.add('gr-pos');
+      const kiste = document.createElement('div');
+      kiste.className = 'gr-pos-feld mono';
+      kiste.innerHTML = '<p>Positionier-Modus: Marker mit der Maus ziehen. Klick auf einen Schnitt dreht die Blickrichtung. Werte = Pixel im Originalbild.</p><ul></ul><button class="feld mono" type="button" data-pos-speichern><i class="marker"></i><span>Speichern</span></button> <button class="feld mono" type="button" data-pos-kopieren><i class="marker"></i><span>Kopieren</span></button>';
+      document.body.append(kiste);
+      const liste = kiste.querySelector('ul')!;
+      const speichern = kiste.querySelector<HTMLButtonElement>('[data-pos-speichern]')!;
+      const speichernText = speichern.querySelector('span')!;
+      const knopf = kiste.querySelector<HTMLButtonElement>('[data-pos-kopieren]')!;
+      const knopfText = knopf.querySelector('span')!;
+      type Eintrag = { id: string; art?: string; label: string; x: number; y: number; winkel?: number; umkehren?: boolean };
+      type Feld = { breite: number; hoehe: number; marker: Eintrag[] };
+      const istFeld = (f: unknown): f is Feld => !!f && typeof f === 'object' && Array.isArray((f as Feld).marker);
+      // alle Markerfelder der Datei: das Feld auf oberster Ebene (falls vorhanden) + alle benannten Felder
+      const alle: Eintrag[] = [...(istFeld(daten) ? daten.marker : []), ...Object.values(daten).filter(istFeld).flatMap((f) => f.marker)];
+
+      const zeigen = () => {
+        liste.innerHTML = '';
+        for (const m of alle) {
+          const li = document.createElement('li');
+          li.textContent = `${m.label}: x ${m.x}, y ${m.y}${m.umkehren ? ', Blick umgekehrt' : ''}`;
+          liste.append(li);
+        }
+      };
+      zeigen();
+
+      marker.forEach((m) => {
+        const feld = m.closest<HTMLElement>('[data-markerfeld]');
+        if (!feld) return;
+        const benannt = daten[feld.dataset.markerfeld || ''];
+        const mass: Feld = istFeld(benannt) ? benannt : daten;
+        const eintrag = alle.find((d) => d.id === m.dataset.id);
+        let zieht = false, bewegt = false;
+        m.addEventListener('pointerdown', (e) => {
+          zieht = true;
+          bewegt = false;
+          m.classList.add('zieht');
+          m.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        });
+        m.addEventListener('pointermove', (e) => {
+          if (!zieht || !eintrag) return;
+          if (!bewegt && Math.abs(e.movementX) + Math.abs(e.movementY) < 2) return; // Zittern beim Klicken zählt nicht als Ziehen
+          bewegt = true;
+          const r = feld.getBoundingClientRect();
+          eintrag.x = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * mass.breite);
+          eintrag.y = Math.round(Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * mass.hoehe);
+          m.style.left = (eintrag.x / mass.breite) * 100 + '%';
+          m.style.top = (eintrag.y / mass.hoehe) * 100 + '%';
+          zeigen();
+        });
+        const ende = () => { zieht = false; m.classList.remove('zieht'); };
+        // Klick ohne Ziehen auf einen Schnitt-Marker: Blickrichtung umdrehen (Pfeile um 180°, Lage bleibt)
+        m.addEventListener('pointerup', () => {
+          if (!zieht || bewegt || !eintrag || eintrag.art !== 'schnitt') return;
+          if (eintrag.umkehren) delete eintrag.umkehren; else eintrag.umkehren = true;
+          const linie = m.querySelector<SVGElement>('.gr-linie');
+          if (linie) linie.style.transform = `rotate(${Number(m.dataset.winkel || 0) + (eintrag.umkehren ? 180 : 0)}deg)`;
+          zeigen();
+        });
+        m.addEventListener('pointerup', ende);
+        m.addEventListener('pointercancel', ende);
+      });
+
+      // Speichern: schreibt immer die ganze Datei mit allen Markern (Entwicklungsserver, start.bat)
+      speichern.addEventListener('click', async () => {
+        try {
+          const antwort = await fetch(`/__marker?datei=${encodeURIComponent(datei)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(daten) });
+          if (!antwort.ok) throw new Error(String(antwort.status));
+          speichernText.textContent = `Gespeichert in src/data/${datei}`;
+        } catch (e) {
+          speichernText.textContent = 'Speichern geht nur mit start.bat – bitte „Kopieren“ nutzen';
+        }
+      });
+
+      knopf.addEventListener('click', async () => {
+        const text = JSON.stringify(daten, null, 2);
+        try {
+          await navigator.clipboard.writeText(text);
+          knopfText.textContent = `Kopiert – in src/data/${datei} einfügen`;
+        } catch (e) {
+          // Zwischenablage gesperrt: Text zum Markieren anzeigen
+          const pre = kiste.querySelector('pre') ?? kiste.appendChild(document.createElement('pre'));
+          pre.textContent = text;
+          knopfText.textContent = 'Text unten markieren und kopieren';
+        }
+      });
+    }
+  }
+</script>

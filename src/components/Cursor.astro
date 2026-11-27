@@ -1,0 +1,111 @@
+---
+// Eigener Cursor: Quadrat in der Projektfarbe (--akzent) mit leichter Trägheit + feine, nachgezogene Linie.
+// Nur bei Maus (pointer: fine) und wenn Bewegung erlaubt ist.
+---
+
+<canvas class="cursor-spur" aria-hidden="true"></canvas>
+<div class="cursor-quadrat" aria-hidden="true"></div>
+
+<style is:global>
+  .cursor-spur, .cursor-quadrat { display: none; position: fixed; pointer-events: none; z-index: 1000; }
+  .hat-cursor .cursor-spur { display: block; inset: 0; width: 100%; height: 100%; }
+  .hat-cursor .cursor-quadrat {
+    display: block;
+    left: 0;
+    top: 0;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    background: var(--akzent);
+    border: 1px solid var(--akzent);
+    opacity: 0;
+    transition: width 0.25s ease, height 0.25s ease, margin 0.25s ease, background-color 0.25s ease, opacity 0.2s ease;
+  }
+  .hat-cursor .cursor-quadrat.sichtbar { opacity: 1; }
+  /* über Links und Bildern: größer, als Fadenkreuz */
+  .hat-cursor .cursor-quadrat.gross {
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    background:
+      linear-gradient(var(--akzent), var(--akzent)) center / 100% 1px no-repeat,
+      linear-gradient(var(--akzent), var(--akzent)) center / 1px 100% no-repeat;
+  }
+  .hat-cursor, .hat-cursor a, .hat-cursor button { cursor: none; }
+</style>
+
+<script>
+  import { eigenschaftAlsRgb } from '../scripts/farbe';
+  const wurzel = document.documentElement;
+  const fein = window.matchMedia('(pointer: fine)').matches;
+  const quadrat = document.querySelector<HTMLElement>('.cursor-quadrat');
+  const leinwand = document.querySelector<HTMLCanvasElement>('.cursor-spur');
+  const stift = leinwand?.getContext('2d');
+
+  if (fein && wurzel.classList.contains('anim') && quadrat && leinwand && stift) {
+    const DAUER = 520; // ms, so lange bleibt die Spur sichtbar
+    const spur: { x: number; y: number; t: number }[] = [];
+    let zielX = -100, zielY = -100, x = -100, y = -100;
+    let aktiv = false;
+    let dpr = 1;
+    // Spur in der Projektfarbe der Seite (--akzent aus dem Farbsystem)
+    const rgb = eigenschaftAlsRgb('--akzent').join(', ');
+
+    const anpassen = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      leinwand.width = Math.round(window.innerWidth * dpr);
+      leinwand.height = Math.round(window.innerHeight * dpr);
+    };
+    anpassen();
+    window.addEventListener('resize', anpassen);
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      zielX = e.clientX;
+      zielY = e.clientY;
+      if (!aktiv) {
+        aktiv = true;
+        x = zielX;
+        y = zielY;
+        wurzel.classList.add('hat-cursor');
+        quadrat.classList.add('sichtbar');
+      }
+      const ziel = e.target as Element | null;
+      quadrat.classList.toggle('gross', !!ziel?.closest('a, button, img, [data-cursor]'));
+      los();
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => quadrat.classList.remove('sichtbar'));
+    document.addEventListener('pointerenter', () => aktiv && quadrat.classList.add('sichtbar'));
+
+    const bild = (jetzt: number) => {
+      // Trägheit: das Quadrat läuft der Maus weich hinterher
+      x += (zielX - x) * 0.2;
+      y += (zielY - y) * 0.2;
+      quadrat.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+
+      const letzter = spur[spur.length - 1];
+      if (!letzter || Math.hypot(letzter.x - x, letzter.y - y) > 1.5) spur.push({ x, y, t: jetzt });
+      while (spur.length && jetzt - spur[0].t > DAUER) spur.shift();
+
+      stift.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stift.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      stift.lineWidth = 1;
+      stift.lineCap = 'round';
+      // geschwungene Linie durch die Punkte, nach hinten ausblendend
+      for (let i = 1; i < spur.length - 1; i++) {
+        const a = spur[i - 1], b = spur[i], c = spur[i + 1];
+        const alter = (jetzt - b.t) / DAUER;
+        stift.strokeStyle = `rgba(${rgb}, ${Math.max(0, 1 - alter) * 0.9})`;
+        stift.beginPath();
+        stift.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2);
+        stift.quadraticCurveTo(b.x, b.y, (b.x + c.x) / 2, (b.y + c.y) / 2);
+        stift.stroke();
+      }
+      // Runde 6b: im Stillstand (Spur verblasst, Quadrat angekommen) ruht die Schleife bis zur nächsten Bewegung
+      if (spur.length > 1 || Math.abs(zielX - x) + Math.abs(zielY - y) > 0.3) requestAnimationFrame(bild);
+      else laeuft = false;
+    };
+    let laeuft = false;
+    const los = () => { if (!laeuft) { laeuft = true; requestAnimationFrame(bild); } };
+  }
+</script>

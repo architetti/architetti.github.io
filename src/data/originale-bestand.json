@@ -1,0 +1,3401 @@
+{
+ "urzelle": {
+  "07 Pikto Nutzungen.pdf": {
+   "mb": 0.2,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "EG Nutzungen",
+     "sichtbar": true
+    },
+    {
+     "name": "Bestand Entwurf",
+     "sichtbar": true
+    },
+    {
+     "name": "Bestand",
+     "sichtbar": true
+    },
+    {
+     "name": "Besondere Nutzungen",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1684,
+     "hoehePt": 1191,
+     "formatMm": [
+      594,
+      420
+     ],
+     "art": "Vektor (+Bilder)",
+     "pfade": 6409,
+     "striche": 5036,
+     "fuellungen": 1373,
+     "bilder": 1,
+     "bildMax": [
+      945,
+      228
+     ],
+     "textobjekte": 12,
+     "ebenenImInhalt": [
+      "Besondere Nutzungen",
+      "Bestand",
+      "Bestand Entwurf",
+      "EG Nutzungen"
+     ],
+     "farben": [
+      "#af4524 (Linie):1512",
+      "#af4524:433",
+      "#832c04:64"
+     ],
+     "vorschau": "07 Pikto Nutzungen.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Erschließung.pdf": {
+   "mb": 2.3,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 842,
+     "hoehePt": 595,
+     "formatMm": [
+      297,
+      210
+     ],
+     "art": "Vektor",
+     "pfade": 16959,
+     "striche": 0,
+     "fuellungen": 16959,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 1"
+     ],
+     "farben": [
+      "#7f2b28:9"
+     ],
+     "vorschau": "Erschließung.jpg"
+    }
+   ],
+   "sek": 0.2
+  },
+  "Lageplan 1000.pdf": {
+   "mb": 3.1,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 595,
+     "hoehePt": 842,
+     "formatMm": [
+      210,
+      297
+     ],
+     "art": "Vektor",
+     "pfade": 18394,
+     "striche": 0,
+     "fuellungen": 18394,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 1"
+     ],
+     "farben": [
+      "#822410:45",
+      "#611503:26",
+      "#4d1003:20",
+      "#975849:1"
+     ],
+     "vorschau": "Lageplan 1000.jpg"
+    }
+   ],
+   "sek": 0.2
+  },
+  "Pikto_Bestand.pdf": {
+   "mb": 1.3,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 2",
+     "sichtbar": false
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 842,
+     "hoehePt": 595,
+     "formatMm": [
+      297,
+      210
+     ],
+     "art": "Vektor",
+     "pfade": 2922,
+     "striche": 0,
+     "fuellungen": 2922,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 1",
+      "Ebene 2"
+     ],
+     "farben": [
+      "#82240e:163",
+      "#924b3a:93",
+      "#561100:29"
+     ],
+     "vorschau": "Pikto_Bestand.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Plätze Pikto.pdf": {
+   "mb": 0.4,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 595,
+     "hoehePt": 842,
+     "formatMm": [
+      210,
+      297
+     ],
+     "art": "Vektor",
+     "pfade": 127,
+     "striche": 0,
+     "fuellungen": 127,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 1"
+     ],
+     "farben": [
+      "#822410:21"
+     ],
+     "vorschau": "Plätze Pikto.jpg"
+    }
+   ],
+   "sek": 0
+  },
+  "Präsentation_Städtebau Entwurf_kleine größe - Kopie.pdf": {
+   "mb": 12.6,
+   "typ": "pdf",
+   "seiten": 22,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 44,
+     "striche": 0,
+     "fuellungen": 44,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 5,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s1.jpg"
+    },
+    {
+     "seite": 2,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 1,
+     "striche": 0,
+     "fuellungen": 1,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 1,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s2.jpg"
+    },
+    {
+     "seite": 3,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 44,
+     "striche": 0,
+     "fuellungen": 44,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 3,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s3.jpg"
+    },
+    {
+     "seite": 4,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor (+Bilder)",
+     "pfade": 4081,
+     "striche": 0,
+     "fuellungen": 4081,
+     "bilder": 2,
+     "bildMax": [
+      945,
+      228
+     ],
+     "textobjekte": 3,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s4.jpg"
+    },
+    {
+     "seite": 5,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 71,
+     "striche": 60,
+     "fuellungen": 11,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 5,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s5.jpg"
+    },
+    {
+     "seite": 6,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 76,
+     "striche": 63,
+     "fuellungen": 13,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 6,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s6.jpg"
+    },
+    {
+     "seite": 7,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 18969,
+     "striche": 0,
+     "fuellungen": 18969,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 4,
+     "ebenenImInhalt": [],
+     "farben": [
+      "#914430:9"
+     ],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s7.jpg"
+    },
+    {
+     "seite": 8,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 110,
+     "striche": 0,
+     "fuellungen": 110,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 4,
+     "ebenenImInhalt": [],
+     "farben": [
+      "#914430:3"
+     ],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s8.jpg"
+    },
+    {
+     "seite": 9,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 71,
+     "striche": 60,
+     "fuellungen": 11,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 6,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s9.jpg"
+    },
+    {
+     "seite": 10,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 129,
+     "striche": 0,
+     "fuellungen": 129,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 4,
+     "ebenenImInhalt": [],
+     "farben": [
+      "#914430:22"
+     ],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s10.jpg"
+    },
+    {
+     "seite": 11,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Pixel",
+     "pfade": 16,
+     "striche": 15,
+     "fuellungen": 1,
+     "bilder": 1,
+     "bildMax": [
+      853,
+      854
+     ],
+     "textobjekte": 34,
+     "ebenenImInhalt": [],
+     "farben": [
+      "#9b4f34 (Linie):15"
+     ],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s11.jpg"
+    },
+    {
+     "seite": 12,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 285,
+     "striche": 0,
+     "fuellungen": 285,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 5,
+     "ebenenImInhalt": [],
+     "farben": [
+      "#914430:4",
+      "#9d6355:2"
+     ],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s12.jpg"
+    },
+    {
+     "seite": 13,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 1,
+     "striche": 0,
+     "fuellungen": 1,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 1,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s13.jpg"
+    },
+    {
+     "seite": 14,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 32132,
+     "striche": 28131,
+     "fuellungen": 4001,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 5,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s14.jpg"
+    },
+    {
+     "seite": 15,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Pixel",
+     "pfade": 2,
+     "striche": 0,
+     "fuellungen": 2,
+     "bilder": 1,
+     "bildMax": [
+      2041,
+      2038
+     ],
+     "textobjekte": 3,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s15.jpg"
+    },
+    {
+     "seite": 16,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 1,
+     "striche": 0,
+     "fuellungen": 1,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 44,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s16.jpg"
+    },
+    {
+     "seite": 17,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Pixel",
+     "pfade": 4,
+     "striche": 2,
+     "fuellungen": 2,
+     "bilder": 1,
+     "bildMax": [
+      2041,
+      2038
+     ],
+     "textobjekte": 5,
+     "ebenenImInhalt": [],
+     "farben": [
+      "#91442f (Linie):2"
+     ],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s17.jpg"
+    },
+    {
+     "seite": 18,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Pixel",
+     "pfade": 4,
+     "striche": 2,
+     "fuellungen": 2,
+     "bilder": 1,
+     "bildMax": [
+      2041,
+      2038
+     ],
+     "textobjekte": 5,
+     "ebenenImInhalt": [],
+     "farben": [
+      "#91442f (Linie):2"
+     ],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s18.jpg"
+    },
+    {
+     "seite": 19,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Pixel",
+     "pfade": 2,
+     "striche": 0,
+     "fuellungen": 2,
+     "bilder": 1,
+     "bildMax": [
+      3402,
+      2039
+     ],
+     "textobjekte": 3,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s19.jpg"
+    },
+    {
+     "seite": 20,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Pixel",
+     "pfade": 2,
+     "striche": 0,
+     "fuellungen": 2,
+     "bilder": 1,
+     "bildMax": [
+      3402,
+      2039
+     ],
+     "textobjekte": 3,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s20.jpg"
+    },
+    {
+     "seite": 21,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Pixel",
+     "pfade": 2,
+     "striche": 0,
+     "fuellungen": 2,
+     "bilder": 1,
+     "bildMax": [
+      3404,
+      2040
+     ],
+     "textobjekte": 3,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s21.jpg"
+    },
+    {
+     "seite": 22,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Pixel",
+     "pfade": 2,
+     "striche": 0,
+     "fuellungen": 2,
+     "bilder": 1,
+     "bildMax": [
+      3404,
+      2039
+     ],
+     "textobjekte": 3,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe - Kopie_s22.jpg"
+    }
+   ],
+   "sek": 0.7
+  },
+  "Präsentation_Städtebau Entwurf_kleine größe_Entwurf.pdf": {
+   "mb": 1,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Pixel",
+     "pfade": 2,
+     "striche": 0,
+     "fuellungen": 2,
+     "bilder": 1,
+     "bildMax": [
+      2041,
+      2038
+     ],
+     "textobjekte": 3,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe_Entwurf.jpg"
+    }
+   ],
+   "sek": 0
+  },
+  "Präsentation_Städtebau Entwurf_kleine größe_Erschließung.pdf": {
+   "mb": 1.9,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 18963,
+     "striche": 0,
+     "fuellungen": 18963,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 1"
+     ],
+     "farben": [
+      "#914430:9"
+     ],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe_Erschließung.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Präsentation_Städtebau Entwurf_kleine größe_Pikots 2.pdf": {
+   "mb": 0,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 44,
+     "striche": 0,
+     "fuellungen": 44,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 3,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe_Pikots 2.jpg"
+    }
+   ],
+   "sek": 0
+  },
+  "Präsentation_Städtebau Entwurf_kleine größe_Pikots 3.pdf": {
+   "mb": 0,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 285,
+     "striche": 0,
+     "fuellungen": 285,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 5,
+     "ebenenImInhalt": [],
+     "farben": [
+      "#914430:4",
+      "#9d6355:2"
+     ],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe_Pikots 3.jpg"
+    }
+   ],
+   "sek": 0
+  },
+  "Präsentation_Städtebau Entwurf_kleine größe_Piktos.pdf": {
+   "mb": 0,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 71,
+     "striche": 60,
+     "fuellungen": 11,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 5,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe_Piktos.jpg"
+    }
+   ],
+   "sek": 0
+  },
+  "Präsentation_Städtebau Entwurf_kleine größe_Sachwarz.pdf": {
+   "mb": 0.4,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor",
+     "pfade": 32132,
+     "striche": 28131,
+     "fuellungen": 4001,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 5,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe_Sachwarz.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Präsentation_Städtebau Entwurf_kleine größe_Zanders.pdf": {
+   "mb": 0.2,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1701,
+     "hoehePt": 1134,
+     "formatMm": [
+      600,
+      400
+     ],
+     "art": "Vektor (+Bilder)",
+     "pfade": 4081,
+     "striche": 0,
+     "fuellungen": 4081,
+     "bilder": 2,
+     "bildMax": [
+      945,
+      228
+     ],
+     "textobjekte": 3,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Präsentation_Städtebau Entwurf_kleine größe_Zanders.jpg"
+    }
+   ],
+   "sek": 0
+  },
+  "SEK_Projektentwurf1_WS22-23_Entwurf.pdf": {
+   "mb": 33.9,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 3685,
+     "hoehePt": 3685,
+     "formatMm": [
+      1300,
+      1300
+     ],
+     "art": "Vektor (+Bilder)",
+     "pfade": 741129,
+     "striche": 2,
+     "fuellungen": 741127,
+     "bilder": 1,
+     "bildMax": [
+      947,
+      230
+     ],
+     "textobjekte": 118,
+     "ebenenImInhalt": [],
+     "farben": [
+      "#822410:872",
+      "#611503:733",
+      "#5f2114:68",
+      "#4d1003:34",
+      "#924b3b:15",
+      "#89280f:9",
+      "#972600:9",
+      "#71a05b:7"
+     ],
+     "vorschau": "SEK_Projektentwurf1_WS22-23_Entwurf.jpg"
+    }
+   ],
+   "sek": 5.2
+  },
+  "SEK_Projektentwurf1_WS22-23_Entwurf_2.pdf": {
+   "mb": 85.4,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 3685,
+     "hoehePt": 3685,
+     "formatMm": [
+      1300,
+      1300
+     ],
+     "art": "Vektor",
+     "pfade": 740272,
+     "striche": 2,
+     "fuellungen": 740270,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 1,
+     "ebenenImInhalt": [
+      "Ebene 1"
+     ],
+     "farben": [
+      "#822410:872",
+      "#611503:733",
+      "#5f2114:68",
+      "#4d1003:34",
+      "#924b3b:15",
+      "#89280f:9",
+      "#972600:9",
+      "#71a05b:7"
+     ],
+     "vorschau": "SEK_Projektentwurf1_WS22-23_Entwurf_2.jpg"
+    }
+   ],
+   "sek": 5.4
+  },
+  "SEK_Projektentwurf1_WS22-23_Greis,Pritzkau,Passetschnik;Chirchietti_2.pdf": {
+   "mb": 32.6,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1757,
+     "hoehePt": 3458,
+     "formatMm": [
+      620,
+      1220
+     ],
+     "art": "Vektor (+Bilder)",
+     "pfade": 81439,
+     "striche": 87,
+     "fuellungen": 81352,
+     "bilder": 61,
+     "bildMax": [
+      415,
+      2512
+     ],
+     "textobjekte": 118,
+     "ebenenImInhalt": [],
+     "farben": [
+      "#82240e:287",
+      "#924b3a:93",
+      "#913420 (Linie):87",
+      "#561100:29",
+      "#822410:9",
+      "#972600:8"
+     ],
+     "vorschau": "SEK_Projektentwurf1_WS22-23_Greis,Pritzkau,Passetschnik;Chirchietti_2.jpg"
+    }
+   ],
+   "sek": 1
+  },
+  "SEK_Projektentwurf1_WS22-23_S4.pdf": {
+   "mb": 3.2,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1191,
+     "hoehePt": 3458,
+     "formatMm": [
+      420,
+      1220
+     ],
+     "art": "Vektor (+Bilder)",
+     "pfade": 42078,
+     "striche": 2,
+     "fuellungen": 42076,
+     "bilder": 1,
+     "bildMax": [
+      730,
+      479
+     ],
+     "textobjekte": 43,
+     "ebenenImInhalt": [],
+     "farben": [
+      "#82240e:6055",
+      "#822410:79",
+      "#611503:26",
+      "#4d1003:20",
+      "#975849:1"
+     ],
+     "vorschau": "SEK_Projektentwurf1_WS22-23_S4.jpg"
+    }
+   ],
+   "sek": 0.4
+  },
+  "SW_Entwurf.pdf": {
+   "mb": 1.5,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 2",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 1",
+     "sichtbar": false
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 842,
+     "hoehePt": 595,
+     "formatMm": [
+      297,
+      210
+     ],
+     "art": "Vektor",
+     "pfade": 4000,
+     "striche": 0,
+     "fuellungen": 4000,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 1",
+      "Ebene 2"
+     ],
+     "farben": [],
+     "vorschau": "SW_Entwurf.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "SW_Zanders.pdf": {
+   "mb": 1.5,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 2",
+     "sichtbar": false
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 842,
+     "hoehePt": 595,
+     "formatMm": [
+      297,
+      210
+     ],
+     "art": "Vektor (+Bilder)",
+     "pfade": 3487,
+     "striche": 0,
+     "fuellungen": 3487,
+     "bilder": 1,
+     "bildMax": [
+      16,
+      16
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 1",
+      "Ebene 2"
+     ],
+     "farben": [
+      "#54a04a:1"
+     ],
+     "vorschau": "SW_Zanders.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Schnitt_2000.pdf": {
+   "mb": 3.8,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 595,
+     "hoehePt": 842,
+     "formatMm": [
+      210,
+      297
+     ],
+     "art": "Vektor",
+     "pfade": 19240,
+     "striche": 0,
+     "fuellungen": 19240,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 2,
+     "ebenenImInhalt": [
+      "Ebene 1"
+     ],
+     "farben": [
+      "#82240e:6055",
+      "#822410:34"
+     ],
+     "vorschau": "Schnitt_2000.jpg"
+    }
+   ],
+   "sek": 0.2
+  },
+  "WhatsApp Bild 2024-06-27 um 13.41.31_08ab1b5e.jpg": {
+   "mb": 0.1,
+   "typ": "bild",
+   "breitPx": 1024,
+   "hoehePx": 768,
+   "vorschau": "WhatsApp Bild 2024-06-27 um 13.41.31_08ab1b5e.jpg"
+  },
+  "WhatsApp Bild 2024-06-27 um 13.42.20_59ef9f14.jpg": {
+   "mb": 0.4,
+   "typ": "bild",
+   "breitPx": 1200,
+   "hoehePx": 1600,
+   "vorschau": "WhatsApp Bild 2024-06-27 um 13.42.20_59ef9f14.jpg"
+  },
+  "WhatsApp Bild 2024-06-27 um 13.42.21_6712a7e5.jpg": {
+   "mb": 0.3,
+   "typ": "bild",
+   "breitPx": 1600,
+   "hoehePx": 1200,
+   "vorschau": "WhatsApp Bild 2024-06-27 um 13.42.21_6712a7e5.jpg"
+  },
+  "WhatsApp Bild 2024-06-27 um 13.42.21_a37a0a21.jpg": {
+   "mb": 0.3,
+   "typ": "bild",
+   "breitPx": 1200,
+   "hoehePx": 1600,
+   "vorschau": "WhatsApp Bild 2024-06-27 um 13.42.21_a37a0a21.jpg"
+  },
+  "WhatsApp Bild 2024-06-27 um 13.42.21_e0416245.jpg": {
+   "mb": 0.3,
+   "typ": "bild",
+   "breitPx": 1200,
+   "hoehePx": 1600,
+   "vorschau": "WhatsApp Bild 2024-06-27 um 13.42.21_e0416245.jpg"
+  },
+  "WhatsApp Bild 2024-06-27 um 13.43.18_3c4fbe19.jpg": {
+   "mb": 0.2,
+   "typ": "bild",
+   "breitPx": 1600,
+   "hoehePx": 1200,
+   "vorschau": "WhatsApp Bild 2024-06-27 um 13.43.18_3c4fbe19.jpg"
+  }
+ },
+ "wohnen-wachsen": {
+  "2. OG 100_30.pdf": {
+   "mb": 16.1,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Stütze",
+     "sichtbar": true
+    },
+    {
+     "name": "Wand Mauerwerk tragend",
+     "sichtbar": true
+    },
+    {
+     "name": "Türen",
+     "sichtbar": true
+    },
+    {
+     "name": "Beschriften",
+     "sichtbar": true
+    },
+    {
+     "name": "ceco.net 257",
+     "sichtbar": true
+    },
+    {
+     "name": "OG (zwischengeschoss)",
+     "sichtbar": true
+    },
+    {
+     "name": "Füllfläche",
+     "sichtbar": true
+    },
+    {
+     "name": "20 Bodenaufbau",
+     "sichtbar": true
+    },
+    {
+     "name": "Attika",
+     "sichtbar": true
+    },
+    {
+     "name": "Schatten",
+     "sichtbar": true
+    },
+    {
+     "name": "10 Wand außen",
+     "sichtbar": true
+    },
+    {
+     "name": "Innenhof",
+     "sichtbar": true
+    },
+    {
+     "name": "90 Allgemein Dokumentation",
+     "sichtbar": true
+    },
+    {
+     "name": "Gebaude",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 2384,
+     "hoehePt": 2384,
+     "formatMm": [
+      841,
+      841
+     ],
+     "art": "gemischt",
+     "pfade": 1428,
+     "striche": 909,
+     "fuellungen": 519,
+     "bilder": 136,
+     "bildMax": [
+      4862,
+      7204
+     ],
+     "textobjekte": 14,
+     "ebenenImInhalt": [
+      "Gebaude",
+      "90 Allgemein Dokumentation",
+      "Innenhof",
+      "10 Wand außen",
+      "Schatten",
+      "Attika",
+      "20 Bodenaufbau",
+      "Füllfläche",
+      "OG (zwischengeschoss)",
+      "ceco.net 257",
+      "Beschriften",
+      "Türen",
+      "Wand Mauerwerk tragend",
+      "Stütze"
+     ],
+     "farben": [],
+     "vorschau": "2. OG 100_30.jpg"
+    }
+   ],
+   "sek": 0.3
+  },
+  "2000 Platz Erschließung_58.pdf": {
+   "mb": 0.5,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 567,
+     "hoehePt": 425,
+     "formatMm": [
+      200,
+      150
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      4717,
+      3540
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "2000 Platz Erschließung_58.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "2000 Platz Intimität_60.pdf": {
+   "mb": 0.6,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 567,
+     "hoehePt": 425,
+     "formatMm": [
+      200,
+      150
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      4717,
+      3540
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "2000 Platz Intimität_60.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "2000 Platz Zusammenspiel_59.pdf": {
+   "mb": 0.4,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 567,
+     "hoehePt": 425,
+     "formatMm": [
+      200,
+      150
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      4717,
+      3540
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "2000 Platz Zusammenspiel_59.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "500 Erschließung_54.pdf": {
+   "mb": 0.8,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 850,
+     "hoehePt": 850,
+     "formatMm": [
+      300,
+      300
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      7079,
+      7084
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "500 Erschließung_54.jpg"
+    }
+   ],
+   "sek": 0.2
+  },
+  "500 Orientierung_56.pdf": {
+   "mb": 1,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 850,
+     "hoehePt": 850,
+     "formatMm": [
+      300,
+      300
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      7079,
+      7084
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "500 Orientierung_56.jpg"
+    }
+   ],
+   "sek": 0.3
+  },
+  "500 Schwelle_55.pdf": {
+   "mb": 1.5,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 850,
+     "hoehePt": 850,
+     "formatMm": [
+      300,
+      300
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      7079,
+      7084
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "500 Schwelle_55.jpg"
+    }
+   ],
+   "sek": 0.2
+  },
+  "Ansicht Nord 200_24.pdf": {
+   "mb": 11.4,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1191,
+     "hoehePt": 595,
+     "formatMm": [
+      420,
+      210
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      9914,
+      4958
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Ansicht Nord 200_24.jpg"
+    }
+   ],
+   "sek": 0.2
+  },
+  "Ansicht Ost 200_25.pdf": {
+   "mb": 15.9,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1191,
+     "hoehePt": 595,
+     "formatMm": [
+      420,
+      210
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      9914,
+      4958
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Ansicht Ost 200_25.jpg"
+    }
+   ],
+   "sek": 0.3
+  },
+  "Ansicht SÜD 100_21.pdf": {
+   "mb": 34.2,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 2384,
+     "hoehePt": 1134,
+     "formatMm": [
+      841,
+      400
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      19859,
+      9446
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Ansicht SÜD 100_21.jpg"
+    }
+   ],
+   "sek": 0.8
+  },
+  "Ansicht WEST 100_22.pdf": {
+   "mb": 61,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 2384,
+     "hoehePt": 1134,
+     "formatMm": [
+      841,
+      400
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      19859,
+      9446
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Ansicht WEST 100_22.jpg"
+    }
+   ],
+   "sek": 1
+  },
+  "Detail_35.pdf": {
+   "mb": 115.3,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1191,
+     "hoehePt": 3574,
+     "formatMm": [
+      420,
+      1261
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      9914,
+      29785
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Detail_35.jpg"
+    }
+   ],
+   "sek": 1.8
+  },
+  "Grundrisse 200_32.pdf": {
+   "mb": 0.8,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Stütze",
+     "sichtbar": true
+    },
+    {
+     "name": "Türen",
+     "sichtbar": true
+    },
+    {
+     "name": "Beschriften",
+     "sichtbar": true
+    },
+    {
+     "name": "Wand Mauerwerk tragend",
+     "sichtbar": true
+    },
+    {
+     "name": "ceco.net 156",
+     "sichtbar": true
+    },
+    {
+     "name": "0",
+     "sichtbar": true
+    },
+    {
+     "name": "ceco.net 257",
+     "sichtbar": true
+    },
+    {
+     "name": "ceco.net 506 - plant pot",
+     "sichtbar": true
+    },
+    {
+     "name": "Ceco.NET 17",
+     "sichtbar": true
+    },
+    {
+     "name": "OG (zwischengeschoss)",
+     "sichtbar": true
+    },
+    {
+     "name": "Füllfläche",
+     "sichtbar": true
+    },
+    {
+     "name": "10 Wand außen",
+     "sichtbar": true
+    },
+    {
+     "name": "Attika",
+     "sichtbar": true
+    },
+    {
+     "name": "Bäume",
+     "sichtbar": true
+    },
+    {
+     "name": "90 Allgemein Dokumentation",
+     "sichtbar": true
+    },
+    {
+     "name": "Gebaude",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 2384,
+     "hoehePt": 2384,
+     "formatMm": [
+      841,
+      841
+     ],
+     "art": "Vektor",
+     "pfade": 6028,
+     "striche": 3904,
+     "fuellungen": 2124,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 40,
+     "ebenenImInhalt": [
+      "Gebaude",
+      "90 Allgemein Dokumentation",
+      "Bäume",
+      "Attika",
+      "10 Wand außen",
+      "Füllfläche",
+      "OG (zwischengeschoss)",
+      "Ceco.NET 17",
+      "ceco.net 506 - plant pot",
+      "ceco.net 257",
+      "0",
+      "ceco.net 156",
+      "Wand Mauerwerk tragend",
+      "Beschriften",
+      "Türen",
+      "Stütze"
+     ],
+     "farben": [],
+     "vorschau": "Grundrisse 200_32.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Lageplan 1000_62.pdf": {
+   "mb": 4.1,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1191,
+     "hoehePt": 1191,
+     "formatMm": [
+      420,
+      420
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      9914,
+      9918
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Lageplan 1000_62.jpg"
+    }
+   ],
+   "sek": 0.5
+  },
+  "Nolliplan 2000_63.pdf": {
+   "mb": 0.2,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 567,
+     "hoehePt": 425,
+     "formatMm": [
+      200,
+      150
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      4717,
+      3540
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Nolliplan 2000_63.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Pikto Stufen der intimität _ 1. OG_42.pdf": {
+   "mb": 0.2,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 283,
+     "hoehePt": 283,
+     "formatMm": [
+      100,
+      100
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      2355,
+      2359
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Pikto Stufen der intimität _ 1. OG_42.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Pikto Stufen der intimität _ 2. OG_43.pdf": {
+   "mb": 0.2,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 283,
+     "hoehePt": 283,
+     "formatMm": [
+      100,
+      100
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      2355,
+      2359
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Pikto Stufen der intimität _ 2. OG_43.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Pikto Stufen der intimität _ 3. OG_44.pdf": {
+   "mb": 0.1,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 283,
+     "hoehePt": 283,
+     "formatMm": [
+      100,
+      100
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      2355,
+      2359
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Pikto Stufen der intimität _ 3. OG_44.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Pikto Stufen der intimität _ EG_40.pdf": {
+   "mb": 0.1,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 283,
+     "hoehePt": 283,
+     "formatMm": [
+      100,
+      100
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      2355,
+      2359
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Pikto Stufen der intimität _ EG_40.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Pikto Stufen der intimität _ ZG_41.pdf": {
+   "mb": 0.1,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 283,
+     "hoehePt": 283,
+     "formatMm": [
+      100,
+      100
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      2355,
+      2359
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Pikto Stufen der intimität _ ZG_41.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Schnitt A_26.pdf": {
+   "mb": 6.4,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1191,
+     "hoehePt": 595,
+     "formatMm": [
+      420,
+      210
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      9914,
+      4958
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Schnitt A_26.jpg"
+    }
+   ],
+   "sek": 0.2
+  },
+  "Schnitt B_27.pdf": {
+   "mb": 6,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1191,
+     "hoehePt": 595,
+     "formatMm": [
+      420,
+      210
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      9914,
+      4958
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Schnitt B_27.jpg"
+    }
+   ],
+   "sek": 0.2
+  },
+  "Schnitt Belichtung_51.pdf": {
+   "mb": 0.2,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 567,
+     "hoehePt": 283,
+     "formatMm": [
+      200,
+      100
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      4717,
+      2359
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Schnitt Belichtung_51.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Schnitt Belichtung_52.pdf": {
+   "mb": 0.6,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 567,
+     "hoehePt": 283,
+     "formatMm": [
+      200,
+      100
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      4717,
+      2359
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Schnitt Belichtung_52.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Schnitt Durchlüftung_49.pdf": {
+   "mb": 0.1,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 567,
+     "hoehePt": 283,
+     "formatMm": [
+      200,
+      100
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      4717,
+      2359
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Schnitt Durchlüftung_49.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Schnitt Luftzug_50.pdf": {
+   "mb": 1,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 567,
+     "hoehePt": 283,
+     "formatMm": [
+      200,
+      100
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      4717,
+      2359
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Schnitt Luftzug_50.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Schnitt Nutzung_46.pdf": {
+   "mb": 0.1,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 283,
+     "hoehePt": 283,
+     "formatMm": [
+      100,
+      100
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      2355,
+      2359
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Schnitt Nutzung_46.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Schnitt Sokel_47.pdf": {
+   "mb": 0.1,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 283,
+     "hoehePt": 283,
+     "formatMm": [
+      100,
+      100
+     ],
+     "art": "Pixel",
+     "pfade": 0,
+     "striche": 0,
+     "fuellungen": 0,
+     "bilder": 1,
+     "bildMax": [
+      2355,
+      2359
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [],
+     "farben": [],
+     "vorschau": "Schnitt Sokel_47.jpg"
+    }
+   ],
+   "sek": 0.1
+  }
+ },
+ "freitreppe-ebertplatz": {
+  "230114_WS2223_WM_InterventionEbertplatz_rhino6_master_GRUNDRISS_ANSICHT_SCHNITT_FERTIG.pdf": {
+   "mb": 28.4,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 8",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 6",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 7",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 2",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 5",
+     "sichtbar": false
+    },
+    {
+     "name": "Ebene 3",
+     "sichtbar": false
+    },
+    {
+     "name": "Ebene 4",
+     "sichtbar": false
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1684,
+     "hoehePt": 1191,
+     "formatMm": [
+      594,
+      420
+     ],
+     "art": "gemischt",
+     "pfade": 87,
+     "striche": 2,
+     "fuellungen": 85,
+     "bilder": 8,
+     "bildMax": [
+      7016,
+      4961
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 2",
+      "Ebene 4",
+      "Ebene 1",
+      "Ebene 3",
+      "Ebene 5",
+      "Ebene 7",
+      "Ebene 6",
+      "Ebene 8"
+     ],
+     "farben": [
+      "#ef7d1a:83",
+      "#ef7d1a (Linie):1"
+     ],
+     "vorschau": "230114_WS2223_WM_InterventionEbertplatz_rhino6_master_GRUNDRISS_ANSICHT_SCHNITT_FERTIG.jpg"
+    }
+   ],
+   "sek": 0.4
+  },
+  "230114_WS2223_WM_InterventionEbertplatz_rhino6_master_GRUNDRISS_Fertig.pdf": {
+   "mb": 23.3,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 3",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 2",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 6",
+     "sichtbar": false
+    },
+    {
+     "name": "Ebene 7",
+     "sichtbar": false
+    },
+    {
+     "name": "Ebene 5",
+     "sichtbar": false
+    },
+    {
+     "name": "Ebene 4",
+     "sichtbar": false
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 1684,
+     "hoehePt": 1191,
+     "formatMm": [
+      594,
+      420
+     ],
+     "art": "gemischt",
+     "pfade": 559,
+     "striche": 487,
+     "fuellungen": 72,
+     "bilder": 20,
+     "bildMax": [
+      7016,
+      4961
+     ],
+     "textobjekte": 1,
+     "ebenenImInhalt": [
+      "Ebene 1",
+      "Ebene 4",
+      "Ebene 5",
+      "Ebene 2",
+      "Ebene 3",
+      "Ebene 7",
+      "Ebene 6"
+     ],
+     "farben": [
+      "#ff7f00:8",
+      "#fde394:1"
+     ],
+     "vorschau": "230114_WS2223_WM_InterventionEbertplatz_rhino6_master_GRUNDRISS_Fertig.jpg"
+    }
+   ],
+   "sek": 0.3
+  },
+  "A3_Grundriss_1_200.pdf": {
+   "mb": 1.4,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "_Passage_Wand",
+     "sichtbar": true
+    },
+    {
+     "name": "_Gelaender 6_16 Handlaufe 6_10",
+     "sichtbar": true
+    },
+    {
+     "name": "_Weiss",
+     "sichtbar": true
+    },
+    {
+     "name": "_Bestand",
+     "sichtbar": true
+    },
+    {
+     "name": "_Achsen",
+     "sichtbar": true
+    },
+    {
+     "name": "_Bäume",
+     "sichtbar": true
+    },
+    {
+     "name": "_Treppenstufen ",
+     "sichtbar": true
+    },
+    {
+     "name": "_Umgebung",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 842,
+     "hoehePt": 1191,
+     "formatMm": [
+      297,
+      420
+     ],
+     "art": "Vektor",
+     "pfade": 59097,
+     "striche": 58875,
+     "fuellungen": 222,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 2,
+     "ebenenImInhalt": [
+      "_Umgebung",
+      "_Treppenstufen ",
+      "_Bäume",
+      "_Achsen",
+      "_Bestand",
+      "_Weiss",
+      "_Gelaender 6_16 Handlaufe 6_10",
+      "_Passage_Wand"
+     ],
+     "farben": [],
+     "vorschau": "A3_Grundriss_1_200.jpg"
+    }
+   ],
+   "sek": 0.3
+  },
+  "A3_Grundriss_1_200_leer.pdf": {
+   "mb": 1.4,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "_Bestand",
+     "sichtbar": true
+    },
+    {
+     "name": "_Bäume",
+     "sichtbar": true
+    },
+    {
+     "name": "_Umgebung",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 842,
+     "hoehePt": 1191,
+     "formatMm": [
+      297,
+      420
+     ],
+     "art": "Vektor",
+     "pfade": 58320,
+     "striche": 58205,
+     "fuellungen": 115,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 2,
+     "ebenenImInhalt": [
+      "_Umgebung",
+      "_Bäume",
+      "_Bestand"
+     ],
+     "farben": [],
+     "vorschau": "A3_Grundriss_1_200_leer.jpg"
+    }
+   ],
+   "sek": 0.3
+  },
+  "A3_Lageplan_1_500.pdf": {
+   "mb": 2.6,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "_Passage_Wand",
+     "sichtbar": true
+    },
+    {
+     "name": "_Gelaender 6_16 Handlaufe 6_10",
+     "sichtbar": true
+    },
+    {
+     "name": "_Weiss",
+     "sichtbar": true
+    },
+    {
+     "name": "_Bestand",
+     "sichtbar": true
+    },
+    {
+     "name": "_Achsen",
+     "sichtbar": true
+    },
+    {
+     "name": "_Bäume",
+     "sichtbar": true
+    },
+    {
+     "name": "_Treppenstufen ",
+     "sichtbar": true
+    },
+    {
+     "name": "_Umgebung",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 842,
+     "hoehePt": 1191,
+     "formatMm": [
+      297,
+      420
+     ],
+     "art": "Vektor",
+     "pfade": 122263,
+     "striche": 121881,
+     "fuellungen": 382,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 2,
+     "ebenenImInhalt": [
+      "_Umgebung",
+      "_Treppenstufen ",
+      "_Bäume",
+      "_Achsen",
+      "_Bestand",
+      "_Weiss",
+      "_Gelaender 6_16 Handlaufe 6_10",
+      "_Passage_Wand"
+     ],
+     "farben": [],
+     "vorschau": "A3_Lageplan_1_500.jpg"
+    }
+   ],
+   "sek": 0.5
+  },
+  "A3_Lageplan_1_500_leer.pdf": {
+   "mb": 2.6,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "_Bestand",
+     "sichtbar": true
+    },
+    {
+     "name": "_Bäume",
+     "sichtbar": true
+    },
+    {
+     "name": "_Umgebung",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 842,
+     "hoehePt": 1191,
+     "formatMm": [
+      297,
+      420
+     ],
+     "art": "Vektor",
+     "pfade": 121485,
+     "striche": 121210,
+     "fuellungen": 275,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 2,
+     "ebenenImInhalt": [
+      "_Umgebung",
+      "_Bäume",
+      "_Bestand"
+     ],
+     "farben": [],
+     "vorschau": "A3_Lageplan_1_500_leer.jpg"
+    }
+   ],
+   "sek": 0.5
+  },
+  "Isometrie_Gesamt_1701.pdf": {
+   "mb": 4,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 3",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    },
+    {
+     "name": "Bäume",
+     "sichtbar": true
+    },
+    {
+     "name": "gestrichelt",
+     "sichtbar": true
+    },
+    {
+     "name": "outline orange",
+     "sichtbar": true
+    },
+    {
+     "name": "orange",
+     "sichtbar": true
+    },
+    {
+     "name": "beige ausprobieren",
+     "sichtbar": true
+    },
+    {
+     "name": "beige outline",
+     "sichtbar": true
+    },
+    {
+     "name": "Outline",
+     "sichtbar": true
+    },
+    {
+     "name": "Kunsträume",
+     "sichtbar": true
+    },
+    {
+     "name": "Podeste ergänzt",
+     "sichtbar": true
+    },
+    {
+     "name": "Podeste INhalt",
+     "sichtbar": true
+    },
+    {
+     "name": "blau",
+     "sichtbar": true
+    },
+    {
+     "name": "korrektur",
+     "sichtbar": true
+    },
+    {
+     "name": "Zebrastreifen",
+     "sichtbar": true
+    },
+    {
+     "name": "Linien ergänzen",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 842,
+     "hoehePt": 1184,
+     "formatMm": [
+      297,
+      418
+     ],
+     "art": "gemischt",
+     "pfade": 389,
+     "striche": 105,
+     "fuellungen": 284,
+     "bilder": 3,
+     "bildMax": [
+      3508,
+      2478
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Linien ergänzen",
+      "Zebrastreifen",
+      "korrektur",
+      "blau",
+      "Podeste INhalt",
+      "Podeste ergänzt",
+      "Kunsträume",
+      "Outline",
+      "beige outline",
+      "beige ausprobieren",
+      "orange",
+      "outline orange",
+      "gestrichelt",
+      "Bäume",
+      "Ebene 1",
+      "Ebene 3"
+     ],
+     "farben": [
+      "#ef7d19:233",
+      "#ef7d19 (Linie):25",
+      "#eac0a7 (Linie):25",
+      "#eac0a7:5"
+     ],
+     "vorschau": "Isometrie_Gesamt_1701.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "PerspektiveLichthofe_1701.pdf": {
+   "mb": 5.7,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Lichthof",
+     "sichtbar": true
+    },
+    {
+     "name": "Bänder",
+     "sichtbar": true
+    },
+    {
+     "name": "outline",
+     "sichtbar": true
+    },
+    {
+     "name": "Menschen",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 4",
+     "sichtbar": false
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 775,
+     "hoehePt": 573,
+     "formatMm": [
+      273,
+      202
+     ],
+     "art": "Vektor (+Bilder)",
+     "pfade": 240,
+     "striche": 34,
+     "fuellungen": 206,
+     "bilder": 1,
+     "bildMax": [
+      3230,
+      2386
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 1",
+      "Menschen",
+      "outline",
+      "Ebene 4",
+      "Bänder",
+      "Lichthof"
+     ],
+     "farben": [
+      "#ef7d1a:69",
+      "#ef7d19 (Linie):15"
+     ],
+     "vorschau": "PerspektiveLichthofe_1701.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Perspektive_Podeste_1701.pdf": {
+   "mb": 1.2,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 4",
+     "sichtbar": true
+    },
+    {
+     "name": "outline",
+     "sichtbar": true
+    },
+    {
+     "name": "blau",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 842,
+     "hoehePt": 595,
+     "formatMm": [
+      297,
+      210
+     ],
+     "art": "gemischt",
+     "pfade": 137,
+     "striche": 3,
+     "fuellungen": 134,
+     "bilder": 1,
+     "bildMax": [
+      3508,
+      2478
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 1",
+      "blau",
+      "outline",
+      "Ebene 4"
+     ],
+     "farben": [
+      "#ef7d1a:26"
+     ],
+     "vorschau": "Perspektive_Podeste_1701.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Perspektive_Treppe_1701.pdf": {
+   "mb": 2.7,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "MENSCHEN",
+     "sichtbar": true
+    },
+    {
+     "name": "Bäume1",
+     "sichtbar": true
+    },
+    {
+     "name": "Bäume",
+     "sichtbar": true
+    },
+    {
+     "name": "Outline",
+     "sichtbar": true
+    },
+    {
+     "name": "blau",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 844,
+     "hoehePt": 598,
+     "formatMm": [
+      298,
+      211
+     ],
+     "art": "Vektor (+Bilder)",
+     "pfade": 208,
+     "striche": 2,
+     "fuellungen": 206,
+     "bilder": 1,
+     "bildMax": [
+      3508,
+      2478
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 1",
+      "blau",
+      "Outline",
+      "Bäume",
+      "Bäume1",
+      "MENSCHEN"
+     ],
+     "farben": [
+      "#ef7d1a:73"
+     ],
+     "vorschau": "Perspektive_Treppe_1701.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Picto_01.pdf": {
+   "mb": 3.8,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 4",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 3",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 8",
+     "sichtbar": true
+    },
+    {
+     "name": "Pfeil",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 11",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 2",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 12",
+     "sichtbar": true
+    },
+    {
+     "name": "Pikto_1",
+     "sichtbar": true
+    },
+    {
+     "name": "Achse",
+     "sichtbar": true
+    },
+    {
+     "name": "Zebra",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 6",
+     "sichtbar": false
+    },
+    {
+     "name": "Vrolage",
+     "sichtbar": false
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 432,
+     "hoehePt": 296,
+     "formatMm": [
+      152,
+      104
+     ],
+     "art": "Vektor",
+     "pfade": 192,
+     "striche": 168,
+     "fuellungen": 24,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Zebra",
+      "Achse",
+      "Vrolage",
+      "Pikto_1",
+      "Ebene 12",
+      "Ebene 2",
+      "Ebene 11",
+      "Pfeil",
+      "Ebene 8",
+      "Ebene 6",
+      "Ebene 3",
+      "Ebene 4"
+     ],
+     "farben": [
+      "#ff6700:22",
+      "#ff6700 (Linie):3"
+     ],
+     "vorschau": "Picto_01.jpg"
+    }
+   ],
+   "sek": 0
+  },
+  "Picto_02_Isometric.pdf": {
+   "mb": 4.9,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 4",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 3",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 2",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 842,
+     "hoehePt": 595,
+     "formatMm": [
+      297,
+      210
+     ],
+     "art": "Pixel",
+     "pfade": 13,
+     "striche": 5,
+     "fuellungen": 8,
+     "bilder": 1,
+     "bildMax": [
+      3507,
+      2480
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 1",
+      "Ebene 2",
+      "Ebene 3",
+      "Ebene 4"
+     ],
+     "farben": [
+      "#eac0a7:2",
+      "#ff6700:2",
+      "#ff6700 (Linie):1"
+     ],
+     "vorschau": "Picto_02_Isometric.jpg"
+    }
+   ],
+   "sek": 0.1
+  },
+  "Picto_03.pdf": {
+   "mb": 3.6,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 4",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 3",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 8",
+     "sichtbar": true
+    },
+    {
+     "name": "Pfeil",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 11",
+     "sichtbar": true
+    },
+    {
+     "name": "Hexagon",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 2",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 12",
+     "sichtbar": true
+    },
+    {
+     "name": "Pikto_1",
+     "sichtbar": true
+    },
+    {
+     "name": "Achse",
+     "sichtbar": true
+    },
+    {
+     "name": "Zebra",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 6",
+     "sichtbar": false
+    },
+    {
+     "name": "Vrolage",
+     "sichtbar": false
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 245,
+     "hoehePt": 238,
+     "formatMm": [
+      86,
+      84
+     ],
+     "art": "Vektor",
+     "pfade": 65,
+     "striche": 64,
+     "fuellungen": 1,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Zebra",
+      "Achse",
+      "Vrolage",
+      "Pikto_1",
+      "Ebene 12",
+      "Ebene 2",
+      "Hexagon",
+      "Ebene 11",
+      "Pfeil",
+      "Ebene 8",
+      "Ebene 6",
+      "Ebene 3",
+      "Ebene 4"
+     ],
+     "farben": [
+      "#ff6700 (Linie):2",
+      "#eac0a7:1"
+     ],
+     "vorschau": "Picto_03.jpg"
+    }
+   ],
+   "sek": 0
+  },
+  "Picto_04.pdf": {
+   "mb": 0.3,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 595,
+     "hoehePt": 842,
+     "formatMm": [
+      210,
+      297
+     ],
+     "art": "Vektor",
+     "pfade": 54,
+     "striche": 27,
+     "fuellungen": 27,
+     "bilder": 0,
+     "bildMax": [
+      0,
+      0
+     ],
+     "textobjekte": 0,
+     "ebenenImInhalt": [
+      "Ebene 1"
+     ],
+     "farben": [
+      "#ff4e10 (Linie):2",
+      "#ff4e10:2"
+     ],
+     "vorschau": "Picto_04.jpg"
+    }
+   ],
+   "sek": 0
+  },
+  "Picto_06_laufen_sitzen.pdf": {
+   "mb": 5,
+   "typ": "pdf",
+   "seiten": 1,
+   "ocg": [
+    {
+     "name": "Ebene 6",
+     "sichtbar": true
+    },
+    {
+     "name": "linie",
+     "sichtbar": true
+    },
+    {
+     "name": "laufen",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 3",
+     "sichtbar": true
+    },
+    {
+     "name": "Outline",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 2",
+     "sichtbar": true
+    },
+    {
+     "name": "sitzen",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 9",
+     "sichtbar": true
+    },
+    {
+     "name": "Ebene 1",
+     "sichtbar": true
+    }
+   ],
+   "details": [
+    {
+     "seite": 1,
+     "breitPt": 842,
+     "hoehePt": 595,
+     "formatMm": [
+      297,
+      210
+     ],
+     "art": "gemischt",
+     "pfade": 37,
+     "striche": 5,
+     "fuellungen": 32,
+     "bilder": 1,
+     "bildMax": [
+      3507,
+      2480
+     ],
+     "textobjekte": 2,
+     "ebenenImInhalt": [
+      "Ebene 1",
+      "Ebene 9",
+      "sitzen",
+      "Ebene 2",
+      "Outline",
+      "Ebene 3",
+      "laufen",
+      "linie",
+      "Ebene 6"
+     ],
+     "farben": [
+      "#ff6700:13",
+      "#eac0a7:10",
+      "#ff6700 (Linie):1"
+     ],
+     "vorschau": "Picto_06_laufen_sitzen.jpg"
+    }
+   ],
+   "sek": 0.1
+  }
+ }
+}

@@ -1,0 +1,40 @@
+---
+// Runde 5 Teil D: Kapitelmarke der Erzählung Ort → Idee → Entwurf → Konstruktion und Detail → Ergebnis.
+// Planblatt-Streifen in Schwarzweiß; sobald die Marke im Bild ist, färbt sich das Nummernfeld in der Projektfarbe und die
+// Maßlinie zieht sich auf (weich, 400 ms). Ohne Bewegung: sofort im Endzustand. Der Bezug nennt den folgenden Inhalt
+// mit seinen vorhandenen Titeln.
+import { story } from '../../data/projektstory';
+interface Props { id: string; schritt: number }
+const { id, schritt } = Astro.props;
+const k = story(id).kapitel[schritt - 1];
+---
+
+<section class="blatt kapitelmarke" id={`kapitel-${k.nr}`} aria-labelledby={`kapitel-${k.nr}-t`} data-kapitelmarke>
+  <div class="rahmen"><i></i><i></i><i></i><i></i></div>
+  <div class="km-in">
+    <p class="km-nr mono" aria-hidden="true"><b>{k.nr}</b><span>/ 05</span></p>
+    <h2 class="km-titel" id={`kapitel-${k.nr}-t`}><span class="sr-only">Kapitel {k.nr}: </span>{k.name}</h2>
+    <p class="km-bezug mono">{k.bezug}</p>
+    <i class="km-linie" aria-hidden="true"><i></i></i>
+  </div>
+</section>
+
+<style is:global>
+  .kapitelmarke { position: relative; padding: calc(3 * var(--grid)) calc(var(--rand) + var(--grid)) calc(2 * var(--grid)); }
+  .km-in { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--grid); align-items: end; border-top: 1.5px solid var(--text); padding-top: var(--grid); }
+  .km-nr { grid-row: span 2; display: flex; align-items: baseline; gap: 6px; margin: 0; }
+  .km-nr b { display: grid; place-items: center; min-width: 3.2em; height: 3.2em; border: 1.5px solid var(--text); font-size: 1rem; font-weight: 600; transition: background-color 0.4s cubic-bezier(0.23, 1, 0.32, 1), color 0.4s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+  .km-nr span { font-size: 0.75rem; color: var(--grau); }
+  .km-titel { margin: 0; font-size: clamp(2.25rem, 6vw, 5.5rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.035em; text-transform: uppercase; overflow-wrap: anywhere; hyphens: auto; }
+  .km-bezug { margin: 10px 0 0; font-size: 0.8125rem; color: var(--grau); }
+  /* Maßlinie unter der Marke: zieht sich beim Aktivieren auf */
+  .km-linie { grid-column: 1 / -1; position: relative; display: block; height: 14px; margin-top: var(--grid); }
+  .km-linie::before, .km-linie::after { content: ''; position: absolute; top: 0; width: 1px; height: 14px; background: var(--text); }
+  .km-linie::before { left: 0; } .km-linie::after { right: 0; }
+  .km-linie i { position: absolute; left: 0; right: 0; top: 7px; height: 1px; background: var(--text); transform-origin: 0 50%; }
+  .anim .kapitelmarke .km-linie i { transform: scaleX(0); transition: transform 0.9s cubic-bezier(0.23, 1, 0.32, 1); }
+  .anim .kapitelmarke.an .km-linie i { transform: none; }
+  .kapitelmarke.an .km-nr b, html:not(.anim) .km-nr b { background: var(--akzent-flaeche); color: var(--akzent-auf); border-color: var(--akzent-flaeche); }
+  @media (max-width: 600px) { .km-in { grid-template-columns: 1fr; } .km-nr { grid-row: auto; margin-bottom: 12px; } .kapitelmarke { padding-top: calc(2 * var(--grid)); } }
+  @media (prefers-reduced-motion: reduce) { .kapitelmarke * { transition: none !important; } }
+</style>
